@@ -1550,3 +1550,14 @@ Not decided: whether a coordinator should call a look less when his men grade po
 **Third down.** On third and fourth down the caller leans to concepts whose routes break at or past the line to gain (`conceptReach`, `TUNE.sticks`). On third and 7 or more the routes thrown run 12.0 yards deep against 11.6 before (11.3 on first down); what those passes gain did not change.
 
 **Checked, the same 8 leagues on the committed code and on this** (league generation draws the same numbers, so the pairs hold): 22.65 to 22.47 points a team-game (-0.18, standard error 0.21); 4.48 a carry both; passes 6.28 to 6.24 yards; sacks 6.5% to 6.7%. A save from the committed code loads and plays two seasons; three seasons with offseasons run clean.
+
+## 78. The depth chart, one position at a time
+
+The page showed every job, every man, a drawing of the field and a card at once, and buried the one decision being made. It is now a menu and two lists (`js/depthpage.js`).
+
+- **The band is the menu.** The position's name opens every position your system uses, by side and group; the arrows step through them. A position short of a man says so.
+- **Your order on the left, every man on the team on the right, best fit first.** The ranking is the staff's own (`staffRead`; `jobValue` for the kicking units), then the other side of the ball, then whoever cannot play there. Each row is a large name, his position, his level at this job, and a note only when it matters: hurt, sitting, new to the job, starting somewhere else.
+- **Drag to order.** Right to left puts him in, within the left reorders, off the left (or ×) takes him out. A mouse drags from anywhere on the row; a finger from the grip or the number, or after holding the row, so a swipe still scrolls. A click on a name opens his card.
+- **Everything else is behind More:** the practice order, how much the next man plays, the green dot, the emergency quarterback, handing the side back to the staff.
+
+Gone from the page: the field drawing and placing a man for one look only (placements in an older save still play; More clears them), sitting a man (one already sat can be put back from his row), "if he goes down", the copy buttons between the game and practice orders, and exhibition minutes job by job (each man's card still has Normal, Feature and Hold out).
