@@ -109,7 +109,7 @@ function franchiseTag(pid) {
 }
 function extensionDue(p) {
   const c = p.contract;
-  if (p.tid < 0 || c.yrs !== 1 || c.next || c.tagged || p.expiring) return false;
+  if (p.tid < 0 || c.yrs !== 1 || c.next || p.expiring) return false; // tagged players can extend too: it starts after the tag year
   if (c.rookie && c.opt5 === 'pending') return false; // option decision comes first
   return ['RESIGN', 'FA', 'DRAFT', 'PRESEASON'].includes(state.phase) || (state.phase === 'REG' && state.week <= TRADE_DEADLINE);
 }
