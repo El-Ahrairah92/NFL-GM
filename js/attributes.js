@@ -6,7 +6,7 @@
 
 // key: [label, short, aging group (E explosive / P power / T technique / M mental), pool]
 const ATTRS = {
-  spd: ['Speed', 'SPD', 'E', 'ath'], bur: ['Burst', 'BUR', 'E', 'ath'], agi: ['Agility', 'AGI', 'E', 'ath'], str: ['Strength', 'STR', 'P', 'ath'],
+  spd: ['Speed', 'SPD', 'E', 'ath'], bur: ['Burst', 'BUR', 'E', 'ath'], agi: ['Agility', 'AGI', 'E', 'ath'], str: ['Strength', 'STR', 'P', 'ath'], jmp: ['Leaping', 'JMP', 'E', 'ath'],
   sacc: ['Short Accuracy', 'SAC', 'T', 'pass'], dacc: ['Deep Accuracy', 'DAC', 'T', 'pass'], arm: ['Arm Strength', 'ARM', 'P', 'pass'],
   proc: ['Processing', 'PRO', 'M', 'pass'], dec: ['Decision-Making', 'DEC', 'M', 'pass'], pkt: ['Pocket Presence', 'PKT', 'M', 'pass'], tor: ['Throw on the Run', 'TOR', 'T', 'pass'],
   vis: ['Vision', 'VIS', 'M', 'carry'], elu: ['Elusiveness', 'ELU', 'T', 'carry'], bal: ['Contact Balance', 'BAL', 'T', 'carry'], bsec: ['Ball Security', 'BSC', 'T', 'carry'],
@@ -15,10 +15,11 @@ const ATTRS = {
   prsh: ['Pass Rush', 'PRU', 'T', 'def'], shed: ['Block Shedding', 'SHD', 'T', 'def'], tkl: ['Tackling', 'TKL', 'T', 'def'], strp: ['Ball Stripping', 'STP', 'T', 'def'],
   prec: ['Play Recognition', 'PRC', 'M', 'def'], man: ['Man Coverage', 'MAN', 'T', 'def'], zone: ['Zone Coverage', 'ZON', 'T', 'def'], prs: ['Press', 'PRS', 'T', 'def'], bsk: ['Ball Skills', 'BSK', 'T', 'def'],
   kcon: ['Kick Consistency', 'KCN', 'T', 'kick'], krng: ['Comfort Range', 'KRG', 'P', 'kick'], kfal: ['Range Falloff', 'KFL', 'T', 'kick'], ktrj: ['Trajectory', 'TRJ', 'T', 'kick'],
+  st: ['Special Teams', 'ST', 'T', 'teams'],
   pdis: ['Punt Distance', 'PDS', 'P', 'punt'], pplc: ['Directional Placement', 'PPL', 'T', 'punt'], phng: ['Hang Time', 'HNG', 'P', 'punt'], pspn: ['Spin Control', 'SPN', 'T', 'punt'],
 };
-const POOL_LABELS = { ath: 'Athletic', pass: 'Passing', carry: 'Ball Carrying', recv: 'Receiving', block: 'Blocking', def: 'Defense', kick: 'Kicking', punt: 'Punting' };
-const SIDE_POOLS = { off: ['ath', 'pass', 'carry', 'recv', 'block'], def: ['ath', 'def'], k: ['ath', 'kick'], p: ['ath', 'punt'] };
+const POOL_LABELS = { ath: 'Athletic', pass: 'Passing', carry: 'Ball Carrying', recv: 'Receiving', block: 'Blocking', def: 'Defense', kick: 'Kicking', punt: 'Punting', teams: 'Special Teams' };
+const SIDE_POOLS = { off: ['ath', 'pass', 'carry', 'recv', 'block', 'teams'], def: ['ath', 'def', 'teams'], k: ['ath', 'kick'], p: ['ath', 'punt'] };
 const ATH_KEYS = ['spd', 'bur', 'agi', 'str'];
 const AGE_GROUPS = ['E', 'P', 'T', 'M'];
 const AGE_GROUP_LABEL = { E: 'Explosive', P: 'Power', T: 'Technique', M: 'Mental' };
@@ -133,6 +134,17 @@ function rawSpotValue(a, spot) {
   for (const k in w) { s += w[k] * attrVal(a, k); n += w[k]; }
   return s / n;
 }
+// how high he gets off the ground: what a starter at each spot brings
+const JMP_T = { QB: 55, RB: 78, FB: 62, WRX: 82, WRZ: 82, SLOT: 78, TEY: 68, TEH: 74, LT: 45, LG: 42, C: 42, RG: 42, RT: 44, NT: 42, DT: 50, DE: 60, EDGE: 68, MLB: 70, WLB: 72, CB: 84, NCB: 82, FS: 82, SS: 78, K: 40, P: 40 };
+for (const s in JMP_T) if (SPOTS[s]) SPOTS[s].t.jmp = JMP_T[s];
+const tMean = t => Array.isArray(t) ? t[0] : t;
+// older players were built before leaping was a rating: read it from the vertical he was measured at, against the rest of his workout
+function ensureLeap(p) {
+  if (!p || !p.a || p.a.jmp !== undefined || !SPOTS[p.spot]) return;
+  const S = SPOTS[p.spot], tb = S.t.bur !== undefined ? tMean(S.t.bur) : p.a.bur;
+  const d = p.m && p.m.vert !== undefined && p.m.ten !== undefined ? clamp(((p.m.vert - 14) / 0.26 - (1.98 - p.m.ten) / 0.0055) * 0.6, -12, 12) : hashGauss(p.id || 0, 93, 1) * 5;
+  p.a.jmp = clamp(Math.round(S.t.jmp + ((p.a.bur || tb) - tb) * 0.75 + d), 15, 99);
+}
 // template (average starter) attribute sets, used to center ratings at 74
 const TEMPLATE_A = {}, TEMPLATE_RAW = {};
 for (const s of SPOT_KEYS) {
@@ -147,7 +159,12 @@ function spotRating(p, spot, a) {
 }
 
 // ---------- labels ----------
+// On defense a man is one of five positions, read off the spots he plays best: interior line (nose, 3-technique, 5-technique),
+// edge, linebacker, corner, safety. A tweener is a man whose best spots belong to two of them (a 5-technique who is as good at
+// the 9 is IDL/EDGE). Where along the line or in the secondary he fits best is on his card, spot by spot.
+const DEF_POSITION = { NT: 'IDL', DT: 'IDL', DE: 'IDL', EDGE: 'EDGE', MLB: 'LB', WLB: 'LB', CB: 'CB', NCB: 'CB', FS: 'S', SS: 'S' };
 function positionLabel(elig) {
+  if (DEF_POSITION[elig[0]]) return [...new Set(elig.map(s => DEF_POSITION[s]).filter(Boolean))].slice(0, 2).join('/');
   const has = s => elig.includes(s);
   const used = new Set(), tokens = [];
   const take = (spots, label) => { tokens.push(label); spots.forEach(s => used.add(s)); };
@@ -185,9 +202,41 @@ const SPOT_NEIGHBORS = {
   NT: ['DT'], DT: ['NT', 'DE'], DE: ['DT', 'EDGE'], EDGE: ['DE', 'WLB'], MLB: ['WLB'], WLB: ['MLB', 'EDGE', 'SS'],
   CB: ['NCB', 'FS'], NCB: ['CB', 'SS', 'FS'], FS: ['SS', 'NCB'], SS: ['FS', 'WLB', 'NCB'], K: ['P'], P: ['K'],
 };
-function comfortOf(p, s) { return p.cf ? (p.cf[s] || 0) : (s === p.spot ? 100 : 0); }
+// Jobs that sit next to each other share most of what a man has to know. Along the line (nose - tackle - end - edge), from the
+// box to the deep middle (middle linebacker - weak side - strong safety - free safety) and from outside in (corner - slot - strong
+// safety), a man is never less at home than what carries over from the next job along: about two fifths of it one step away.
+const CARRY_EDGES = [['NT', 'DT'], ['DT', 'DE'], ['DE', 'EDGE'], ['MLB', 'WLB'], ['WLB', 'SS'], ['SS', 'FS'], ['CB', 'NCB'], ['NCB', 'SS']];
+const CARRY_NEXT = {}; for (const [a, b] of CARRY_EDGES) { (CARRY_NEXT[a] = CARRY_NEXT[a] || []).push(b); (CARRY_NEXT[b] = CARRY_NEXT[b] || []).push(a); }
+function comfortOwn(p, s) { return p.cf ? (p.cf[s] || 0) : (s === p.spot ? 100 : 0); }
+function comfortOf(p, s) { let c = comfortOwn(p, s); const n = CARRY_NEXT[s]; if (n && c < 40) for (const k of n) c = Math.max(c, comfortOwn(p, k) * 0.4); return c; }
 function comfortLabel(c) { return c >= 85 ? 'Natural' : c >= 60 ? 'Comfortable' : c >= 30 ? 'Decent' : c > 0 ? 'Raw' : 'Unfamiliar'; }
 function comfortPen(p, s) { return Math.round(16 * Math.pow(1 - comfortOf(p, s) / 100, 1.6) * 10) / 10; }
+// ---------- the defensive line is one line ----------
+// Nose, 3-technique, 5-technique and 9-technique are four points along it, not four positions. A man's rating and his comfort
+// anywhere on the line are read between the points on either side: a 2i asks for some of what a nose does and some of what a
+// 3-technique does, and a 7 or a 6 over the tight end is the big end, part 5-technique and part edge. ax is how far from the
+// center he lines up (the same scale the fronts use); outside the 9 is all edge.
+const LINE_ANCHORS = [['NT', 0.2], ['DT', 1.35], ['DE', 2.3], ['EDGE', 3.3]];
+const LINE_SPOTS = new Set(LINE_ANCHORS.map(a => a[0]));
+function linePos(ax) {
+  const A = LINE_ANCHORS; if (ax <= A[0][1]) return 0;
+  for (let i = 1; i < A.length; i++) if (ax <= A[i][1]) return i - 1 + (ax - A[i - 1][1]) / (A[i][1] - A[i - 1][1]);
+  return A.length - 1;
+}
+function lineBlend(ax) { const u = linePos(ax), i = Math.min(LINE_ANCHORS.length - 2, Math.floor(u)), f = u - i; return f <= 0.001 ? [[LINE_ANCHORS[i][0], 1]] : f >= 0.999 ? [[LINE_ANCHORS[i + 1][0], 1]] : [[LINE_ANCHORS[i][0], 1 - f], [LINE_ANCHORS[i + 1][0], f]]; }
+// comfort: what he has learned at the points either side, and never less than what carries over from the spot he knows best
+// (a step along the line is a different job, half a step is nearly the same one)
+function lineComfort(p, ax) {
+  const u = linePos(ax); let lin = 0, best = 0;
+  LINE_ANCHORS.forEach(([s], i) => { const c = comfortOwn(p, s), d = Math.abs(u - i); lin += Math.max(0, 1 - d) * c; best = Math.max(best, c * Math.max(0, 1 - 0.6 * d)); });
+  return clamp(Math.max(lin, best), 0, 100);
+}
+function penOfComfort(c) { return Math.round(16 * Math.pow(1 - c / 100, 1.6) * 10) / 10; }
+function linePen(p, ax) { return penOfComfort(lineComfort(p, ax)); }
+function lineRating(p, ax) { let r = 0; for (const [s, w] of lineBlend(ax)) r += w * spotRating(p, s); return r; }
+// how heavy he is for the spot, in steps of twelve pounds: a 256-pound edge at nose is six short, a 330-pound nose out wide is six over
+function lineMass(p, ax) { if (!p || !p.m) return 0; let w = 0; for (const [k, v] of lineBlend(ax)) w += v * SPOTS[k].body[2]; return clamp((p.m.wt - w) / 12, -4, 4); }
+function lineSlotRating(p, ax) { return p.a ? lineRating(p, ax) - linePen(p, ax) - (p.rook || 0) : p.ovr || 40; }
 // history at neighboring spots: most players have a little, veterans more; true utility men are rare
 // nearly the same job: most players at one have real reps at the other
 const CLOSE_PAIRS = new Set(['DT>DE', 'DE>DT', 'DT>NT', 'NT>DT', 'LG>RG', 'RG>LG', 'LT>RT', 'RT>LT', 'MLB>WLB', 'WLB>MLB', 'FS>SS', 'SS>FS', 'WRX>WRZ', 'WRZ>WRX', 'TEY>TEH', 'TEH>TEY', 'CB>NCB', 'NCB>CB']);
@@ -200,30 +249,31 @@ function genComfort(p) {
   if (rand() < 0.06) { const two = (SPOT_NEIGHBORS[pick(SPOT_NEIGHBORS[p.spot].length ? SPOT_NEIGHBORS[p.spot] : [p.spot])] || []).filter(s => s !== p.spot && !cf[s]); if (two.length) cf[pick(two)] = Math.round(clamp(gauss(40, 15), 10, 80)); }
   p.cf = cf;
 }
-// how fast he picks up a new spot: hidden Adaptability, football IQ, youth, and his coaches
-function learnRate(p) {
-  const iq = Math.max(p.a.proc || 0, p.a.prec || 0, p.a.bawr || 0, 50);
-  const dev = p.tid >= 0 && typeof teamDev === 'function' ? teamDev(p.tid) : null;
-  return clamp((0.55 + ((p.h && p.h.adapt) || 55) / 100) * (1 + (iq - 60) * 0.006) * (p.age <= 24 ? 1.1 : p.age >= 31 ? 0.75 : 1) * (dev ? dev.grow('prec') : 1), 0.35, 1.9);
+// how fast he picks up a new spot: hidden Adaptability and Intelligence, football IQ, youth, and his coaches.
+// book: the playbook instead, which is Intelligence alone
+function learnRate(p, book) {
+  const iq = Math.max(p.a.proc || 0, p.a.prec || 0, p.a.bawr || 0, 50), h = p.h || {}, int = h.int === undefined ? 55 : h.int;
+  const dev = p.tid >= 0 && typeof teamDev === 'function' ? teamDev(p.tid, p.pos) : null;
+  return clamp((0.55 + (book ? int : ((h.adapt === undefined ? 55 : h.adapt) + int) / 2) / 100) * (1 + (iq - 60) * 0.006) * (p.age <= 24 ? 1.1 : p.age >= 31 ? 0.75 : 1) * (dev ? dev.grow('prec') : 1), 0.35, 1.9);
 }
 // add comfort points (slower as he nears Natural); returns true if his level changed
 function learnSpot(p, s, pts) {
   if (!p.cf) genComfort(p);
-  const c = p.cf[s] || 0, before = comfortLabel(c);
+  const c = Math.max(p.cf[s] || 0, comfortOf(p, s)), before = comfortLabel(c); // he starts from what already carries over
   p.cf[s] = Math.min(100, Math.round((c + pts * (c < 60 ? 1 : c < 85 ? 0.8 : 0.5)) * 10) / 10);
   return comfortLabel(p.cf[s]) !== before;
 }
 
 // Expected best rating over the rest of his career (no random shocks): the hidden Ceiling
 function projectCeiling(p) {
-  const q = { a: Object.assign({}, p.a), grow: Object.assign({}, p.grow), age: p.age, spot: p.spot, ag: p.ag, h: p.h, m: p.m };
+  const q = { a: Object.assign({}, p.a), grow: Object.assign({}, p.grow), age: p.age, spot: p.spot, ag: p.ag, h: p.h, m: p.m, dc: p.dc, lateTo: p.lateTo };
   let best = spotRating(q, p.spot);
   for (let i = 0; i < 12 && q.age < 36; i++) {
     for (const g of AGE_GROUPS) {
-      const pk = peakAge(q, g);
+      const pk = growPeak(q, g), ds = declStart(q, g);
       let d = 0;
-      if (q.age < pk - 0.5 && q.grow[g] > 0) { d = pk - q.age <= 1 ? q.grow[g] : q.grow[g] / Math.max(1, pk - q.age); q.grow[g] -= d; }
-      else if (q.age >= pk) d = -declineAt(g, Math.floor(q.age - pk) + 1) * q.ag[g][1];
+      if (q.age >= ds) d = -(declineAt(g, Math.floor(q.age - ds) + 1) * declRate(q) + (q.dc && q.dc.t === 'c' ? CLIFF_EXTRA[g] : 0));
+      else if (q.age < pk - 0.5 && q.grow[g] > 0) { const s = pk - q.age <= 1 ? q.grow[g] : q.grow[g] / Math.max(1, pk - q.age); q.grow[g] -= s; d = s * (g === 'E' || g === 'P' ? DEV.expectP : DEV.expect); } // the scouts assume a typical path
       if (d) for (const k in q.a) if (ATTRS[k] && ATTRS[k][2] === g) q.a[k] = clamp(q.a[k] + d, 10, 99);
     }
     q.age++;
@@ -250,10 +300,11 @@ function updateRatings(p) {
   p.pos = SPOTS[best].g; // legacy group used by the current engine/AI
   p.ovr = clamp(Math.round(top), 20, 99);
   p.pot = clamp(Math.round(projectCeiling(p)), p.ovr, 99);
+  if (typeof trackPeak === 'function' && typeof state !== 'undefined' && state) trackPeak(p);
 }
 
 // ---------- aging ----------
-const BASE_PEAK = { E: 25, P: 28, T: 27.5, M: 31 };
+const BASE_PEAK = { E: 24, P: 26, T: 25, M: 27 }; // most players are near their best by 25 or 26 (the real league's starters are youngest at 24-26)
 const GROW_RATE = { E: 1.0, P: 1.8, T: 2.4, M: 2.0 }; // points per year still to grow before peak
 function peakAge(p, g) {
   let pk = BASE_PEAK[g] + p.ag[g][0];
@@ -278,48 +329,37 @@ function shiftGroup(p, g, delta, noise, mf) {
 }
 function fatTail(sd, p, mult) { return gauss(0, sd) * (rand() < p ? mult : 1); }
 
-// One offseason of development. dev = teamDev(tid): per-attribute coaching multipliers (or null). Returns ovr change.
-function progressPlayer(p, dev) {
-  const old = p.ovr, age = p.age;
-  for (const g of AGE_GROUPS) {
-    const pk = peakAge(p, g);
-    if (age < pk - 0.5 && p.grow[g] > 0) {
-      const yrsLeft = Math.max(1, pk - age);
-      let r = p.grow[g] / yrsLeft * Math.max(0, gauss(1, 0.35));
-      if (p.h.curve === 'early') r *= 1.3; else if (p.h.curve === 'late') r *= 0.8;
-      r = Math.min(p.grow[g], r);
-      if (pk - age <= 1) r = p.grow[g];
-      p.grow[g] = Math.max(0, p.grow[g] - r);
-      shiftGroup(p, g, r, 0.8, dev && dev.grow);
-    } else if (age >= pk) {
-      const y = Math.floor(age - pk) + 1;
-      shiftGroup(p, g, -declineAt(g, y) * p.ag[g][1], 0.7, dev && dev.decl);
-    }
-  }
-  // random shocks: breakouts, stalls, cliffs
-  if (age <= 26 && rand() < 0.06) { const g = pick(['T', 'M', 'T']); shiftGroup(p, g, gauss(6, 2), 1); p.grow[g] += randInt(0, 3); }
-  else if (age <= 26 && rand() < 0.07) { p.grow.T *= 0.4; p.grow.M *= 0.5; }
-  if (age >= 28 && rand() < (p.spot === 'RB' ? 0.1 : 0.05)) { shiftGroup(p, 'E', -gauss(6, 2), 1); shiftGroup(p, 'T', -gauss(2, 1), 0.5); }
-  p.age++;
-  p.exp++;
-  updateRatings(p);
-  return p.ovr - old;
-}
+// One offseason of development lives in develop.js (progressPlayer): growth is earned there.
 
 // ---------- generation ----------
+// character (DESIGN section 5): the traits overlap on purpose, so no one number is the whole man
+//   pas  Passion        practice, offseason training, the combine, how long he holds off decline
+//   amb  Ambition       offseason training, the playbook, the combine
+//   disc Discipline     penalties, blown assignments, a little of practice
+//   int  Intelligence   the playbook, new spots, blown assignments
+//   lead Leadership     the tone of his room: he spreads his own habits
+//   temp Temperament    after-the-whistle fouls (high is even-keeled)
+//   cond Conduct        the dirty fouls (high is clean)
+//   ego  Ego            (high is a big one; nothing uses it yet)
+function genCharacter() {
+  // (a trait that leans on another keeps its own full spread: rho is how far it leans)
+  const r = (m, sd) => clamp(gauss(m, sd), 5, 99), lean = (x, m, sd, xm, xsd, rho) => clamp(m + sd * (rho * (x - xm) / xsd + Math.sqrt(1 - rho * rho) * gauss(0, 1)), 5, 99);
+  const pas = r(56, 17), amb = lean(pas, 56, 17, 56, 17, 0.35), temp = r(56, 17);
+  return {
+    pas: Math.round(pas), amb: Math.round(amb), disc: Math.round(clamp(0.35 * pas + 0.65 * gauss(56, 17), 5, 99)), int: Math.round(r(55, 18)),
+    lead: Math.round(r(45, 20)), temp: Math.round(temp), cond: Math.round(lean(temp, 56, 17, 56, 17, 0.45)), ego: Math.round(lean(amb, 45, 20, 56, 17, 0.3)),
+  };
+}
 function genHidden() {
   return {
     dur: Math.round(clamp(gauss(55, 18), 5, 99)),
     cons: Math.round(clamp(gauss(55, 18), 5, 99)),
     stam: Math.round(clamp(gauss(60, 15), 10, 99)),
     curve: weightedPick(['early', 'normal', 'late'], [2, 6, 2]),
-    adapt: Math.round(clamp(gauss(55, 18), 5, 99)), // learns new positions / schemes
-    prof: Math.round(clamp(gauss(55, 18), 5, 99)),  // professionalism: preparation, work habits, how he carries himself
-    disc: Math.round(clamp(gauss(55, 18), 5, 99)),  // discipline: penalties (false starts, holds, late hits)
+    adapt: Math.round(clamp(gauss(55, 18), 5, 99)), // handles change: a new spot, a new system, a new club, the pro game
+    ...genCharacter(),
   };
 }
-// saves that predate professionalism & discipline
-function ensureHidden(p) { if (p.h && p.h.prof === undefined) { p.h.prof = Math.round(clamp(gauss(55, 18), 5, 99)); p.h.disc = Math.round(clamp(gauss(55, 18), 5, 99)); } }
 function genAging() {
   const ag = {};
   for (const g of AGE_GROUPS) {
@@ -331,32 +371,69 @@ function genAging() {
   return ag;
 }
 function fmtHeight(inches) { return `${Math.floor(inches / 12)}'${inches % 12}"`; }
-function genMeasurables(a, ht, wt, arm) {
-  // combine readings: taken around age 22 (≈2 pts below explosive peak) with measurement noise
-  const sp = a.spd - 2, bu = a.bur - 2, ag = a.agi - 2;
-  return {
-    ht, wt, arm,
-    forty: round2(clamp(5.55 - 0.0125 * sp + gauss(0, 0.035), 4.2, 5.8)),
-    ten: round2(clamp(1.98 - 0.0055 * bu + gauss(0, 0.025), 1.38, 2.0)),
-    cone: round2(clamp(8.2 - 0.016 * ag + gauss(0, 0.08), 6.4, 8.4)),
-    shut: round2(clamp(4.95 - 0.009 * ag + gauss(0, 0.05), 3.9, 5.0)),
-    bench: Math.max(0, Math.round((a.str - 20) * 0.45 + gauss(0, 2.5))),
-    vert: round1(clamp(14 + bu * 0.26 + gauss(0, 1.6), 22, 45)),
-    broad: Math.round(clamp(70 + bu * 0.55 + gauss(0, 3), 90, 145)),
-  };
+// ---------- the workout ----------
+// Each drill has a raw mark set by what it tests (per: the drill's units per rating point). Passion and Ambition set how far above the raw mark he can go
+// (the ceiling: two months of rehearsed starts and turns), consistency how far below it (the floor). The result is drawn from inside that range,
+// so a workout lies downward more easily than upward: a slow man cannot fake a fast time, but a fast man can run a bad one.
+const DRILLS = {
+  forty: { base: 5.55, per: -0.0125, mix: { spd: 0.7, bur: 0.3 }, main: 'spd', up: [0.02, 0.08], dn: [0.03, 0.10], lo: 4.2, hi: 5.8, r: round2 },
+  ten: { base: 1.98, per: -0.0055, mix: { bur: 0.75, str: 0.25 }, main: 'bur', up: [0.01, 0.03], dn: [0.01, 0.04], lo: 1.38, hi: 2.0, r: round2 },
+  vert: { base: 14, per: 0.26, mix: { jmp: 0.75, bur: 0.25 }, main: 'jmp', up: [0.5, 1.5], dn: [1, 3], lo: 20, hi: 46, r: v => Math.round(v * 2) / 2 },
+  broad: { base: 70, per: 0.55, mix: { jmp: 0.5, bur: 0.3, str: 0.2 }, main: 'jmp', up: [1, 3], dn: [2, 6], lo: 88, hi: 147, r: Math.round },
+  cone: { base: 8.2, per: -0.016, mix: { agi: 0.75, bur: 0.25 }, main: 'agi', up: [0.04, 0.16], dn: [0.05, 0.18], lo: 6.4, hi: 8.5, r: round2 },
+  shut: { base: 4.95, per: -0.009, mix: { agi: 0.55, bur: 0.45 }, main: 'agi', up: [0.02, 0.08], dn: [0.03, 0.10], lo: 3.85, hi: 5.05, r: round2 },
+  bench: { base: -9, per: 0.45, mix: { str: 1 }, main: 'str', up: [1, 5], dn: [1, 4], lo: 0, hi: 45, r: Math.round },
+};
+const DRILL_KEYS = Object.keys(DRILLS);
+for (const k of DRILL_KEYS) DRILLS[k].k = 1 / Math.sqrt(Object.values(DRILLS[k].mix).reduce((s, w) => s + w * w, 0)); // a blend of several ratings spreads men as widely as one would
+// the raw mark, as a rating: a starter at his spot, moved by how he differs from one in what the drill tests, and by his build
+// (taken around age 22, about two points short of his explosive peak)
+function drillRaw(p, k) {
+  const D = DRILLS[k], S = SPOTS[p.spot], t = S.t, a = p.a, T = j => t[j] !== undefined ? tMean(t[j]) : a[j] !== undefined ? a[j] : 40;
+  let dev = 0; for (const j in D.mix) dev += D.mix[j] * ((a[j] !== undefined ? a[j] : T(j)) - T(j));
+  let r = T(D.main) + dev * D.k - 2;
+  const b = S.body, dh = p.m.ht - b[0];
+  if (k === 'broad') r += dh * 0.9;          // long legs
+  else if (k === 'cone') r -= dh * 0.5;      // a tall man bends worse
+  else if (k === 'bench') r += ((p.m.wt - b[2]) / 15 - ((p.m.arm || b[4]) - (b[4] + dh * 0.35))) * 2.2; // long arms cost about a rep an inch; mass helps
+  return r;
 }
-// older players were measured before jumps were recorded: fill them in from their explosiveness
+function drillRange(p, k) {
+  const D = DRILLS[k], h = p.h || {}, wq = clamp((((h.pas === undefined ? 56 : h.pas) + (h.amb === undefined ? 56 : h.amb)) / 2 - 20) / 70, 0, 1), cq = clamp(((h.cons === undefined ? 55 : h.cons) - 20) / 70, 0, 1);
+  return { up: D.up[0] + (D.up[1] - D.up[0]) * wq, dn: D.dn[1] - (D.dn[1] - D.dn[0]) * cq, cq };
+}
+// day: how his whole day is going (shared by every drill he runs)
+function drillDraw(p, k, day) {
+  const D = DRILLS[k], g = drillRange(p, k), good = D.per > 0 ? 1 : -1;
+  let off = -g.dn + clamp(0.5 + (day || 0) * 0.1 + gauss(0, 0.17), 0, 1) * (g.up + g.dn);
+  if (rand() < 0.02 + 0.05 * (1 - g.cq)) off = -g.dn * (1.3 + rand()); // a slip or a false step: the one way to land under his floor
+  return D.r(clamp(D.base + D.per * drillRaw(p, k) + good * off, D.lo, D.hi));
+}
+const HAND_T = { QB: 9.6, RB: 9.2, FB: 9.5, WRX: 9.6, WRZ: 9.3, SLOT: 9.2, TEY: 10, TEH: 9.9, LT: 10.2, LG: 10.1, C: 10, RG: 10.1, RT: 10.2, NT: 10.1, DT: 10, DE: 10, EDGE: 9.9, MLB: 9.7, WLB: 9.6, CB: 9.2, NCB: 9.1, FS: 9.3, SS: 9.4, K: 9.1, P: 9.2 };
+function handSize(spot, ht, z) { return Math.round(clamp((HAND_T[spot] || 9.5) + (ht - SPOTS[spot].body[0]) * 0.07 + z * 0.4, 8, 11.75) * 8) / 8; }
+function genMeasurables(p) {
+  const day = gauss(0, 1); for (const k of DRILL_KEYS) p.m[k] = drillDraw(p, k, day);
+  return p.m;
+}
+// older players were measured before jumps were recorded: fill them in from their explosiveness (a drill a man chose not to do stays blank)
 function ensureJumps(p) {
-  if (!p.m || p.m.vert !== undefined || !p.a) return;
+  if (!p.m || p.m.vert !== undefined || !p.a || p.m.x) return;
   const bu = p.a.bur - 2;
   p.m.vert = Math.round(clamp(14 + bu * 0.26 + hashGauss(p.id, 91, 1) * 1.6, 22, 45) * 10) / 10;
   p.m.broad = Math.round(clamp(70 + bu * 0.55 + hashGauss(p.id, 92, 1) * 3, 90, 145));
+}
+// and before hands were measured: sized to his position and height, a little bigger on a sure-handed man
+function ensureHand(p) {
+  if (!p || !p.m || p.m.hand !== undefined || !SPOTS[p.spot]) return;
+  const t = SPOTS[p.spot].t, tilt = p.a && p.a.hnd !== undefined && t.hnd !== undefined ? clamp((p.a.hnd - tMean(t.hnd)) / 12, -1, 1) * 0.4 : 0;
+  p.m.hand = handSize(p.spot, p.m.ht, clamp(hashGauss(p.id || 0, 94, 1) * 0.9 + tilt, -2.6, 2.6));
 }
 // Relative Athletic Score: each test as a 0–10 percentile against his position, averaged (size, speed, explosion, agility, strength)
 const RAS_CACHE = {};
 function rasOf(p, peers) {
   if (!p.m) return null;
   ensureJumps(p);
+  if (DRILL_KEYS.filter(k => p.m[k] !== undefined).length < 4) return null; // too little of a workout to score
   const tests = [['ht', 1], ['wt', 1], ['forty', -1], ['ten', -1], ['vert', 1], ['broad', 1], ['cone', -1], ['shut', -1], ['bench', 1]];
   // sorted test results per position, cached briefly (a draft board asks for hundreds of these at once)
   const now = Date.now();
@@ -370,7 +447,7 @@ function rasOf(p, peers) {
   let s = 0, n = 0;
   for (const [k, dir] of tests) {
     const vals = RAS_CACHE.by[key][k];
-    if (vals.length < 5) continue;
+    if (vals.length < 5 || p.m[k] === undefined) continue;
     const below = vals.filter(v => v < p.m[k]).length, eq = vals.filter(v => v === p.m[k]).length;
     const pct = (below + eq / 2) / vals.length;
     s += (dir > 0 ? pct : 1 - pct) * 10; n++;
@@ -379,45 +456,63 @@ function rasOf(p, peers) {
 }
 
 // Create a player at `spot` with peak talent q (0 = average starter, +1 ≈ +5 OVR) and current age.
-function genPlayer(spot, q, age) {
+// gf: hidden growth factor (prospects only): how much of the usual room is really there
+// raw: extra polish a prospect still lacks on draft day (he is further from his peak than his age alone says)
+// Skills that do not follow a player's overall quality as closely as the rest: [how far quality moves them, how wide the individual roll is].
+// A back's hands, routes, pass protection and strength are his own: a modest runner can catch and block, a feature back may not.
+// That spread is what gives the league its passing-down backs and its short-yardage backs, with every shade in between.
+// Skills in the same family share one roll per player (a back is a receiver or he is not), plus a smaller roll of their own.
+const GEN_LOOSE = { RB: { hnd: [2.5, 6, 'rec'], rte: [2.5, 6, 'rec'], pbk: [2.5, 6, 'rec'], str: [1.5, 9] } }, GEN_BENT = { rec: 15 };
+// Talent by position group, on the q scale (about 5 rating points to 1). The game engine is tuned to each group's level of play;
+// this keeps every group there under the league's aging curve (a group that peaks before it declines would otherwise run hot).
+const GEN_POS_Q = { QB: -0.08, RB: -0.6, WR: -0.12, TE: -0.08, OL: -0.16, DL: 0, LB: 0, CB: -0.1, S: -0.07 };
+function genPlayer(spot, q, age, gf, raw) {
   const S = SPOTS[spot];
-  const [first, last] = randomName();
+  if (typeof q === 'number') q += GEN_POS_Q[S.g] || 0;
+  const [first, last] = randomName(S.g);
   const ht = Math.round(gauss(S.body[0], S.body[1]));
   const wt = Math.round(gauss(S.body[2], S.body[3]));
   const arm = Math.round((S.body[4] + (ht - S.body[0]) * 0.35 + gauss(0, 0.6)) * 8) / 8;
   const dw = (wt - S.body[2]) / S.body[3];
-  const a = {};
+  const a = {}, bent = {};
   for (const pool of SIDE_POOLS[S.side]) for (const k in ATTRS) {
     if (ATTRS[k][3] !== pool) continue;
     const t = S.t[k], ath = pool === 'ath';
     let v;
-    if (t === undefined) v = gauss(30, 8);
+    if (k === 'st') v = genST(spot, q); // its own skill: tied to the position, barely to how good he is from scrimmage
+    else if (t === undefined) v = gauss(30, 8);
     else {
-      const [mean, sd] = Array.isArray(t) ? t : [t, ath ? 6 : 5];
-      v = mean + q * (ath ? 3 : 6) + gauss(0, sd);
+      const [mean, sd] = Array.isArray(t) ? t : [t, ath ? 6 : 5], L = GEN_LOOSE[spot] && GEN_LOOSE[spot][k];
+      v = mean + q * (L ? L[0] : ath ? 3 : 6) + gauss(0, L ? L[1] : sd);
+      if (L && L[2]) v += bent[L[2]] !== undefined ? bent[L[2]] : (bent[L[2]] = gauss(0, GEN_BENT[L[2]]));
     }
     a[k] = v;
   }
+  a.jmp += (a.bur - tMean(S.t.bur !== undefined ? S.t.bur : 30) - q * 3) * 0.45 - dw * 2; // an explosive man jumps; a heavy one less so
   a.spd -= dw * 2; a.agi -= dw * 1.5; a.str += dw * 3;
+  // hands: big ones hold on to the ball. A quarterback's most of all.
+  const hz = clamp(gauss(0, 1), -2.6, 2.6);
+  for (const [k, v] of [['hnd', 1.5], ['bsec', S.g === 'QB' ? 2 : 1.5], ['cth', 1], ['bsk', 1]]) if (a[k] !== undefined) a[k] += hz * v;
   for (const k in a) a[k] = clamp(Math.round(a[k]), 15, 99);
   a.siz = sizeScore(ht, wt, arm);
   const p = {
     id: state.nextPid++, first, last, age, spot, pos: S.g, lbl: S.l, a,
-    m: genMeasurables(a, ht, wt, arm), h: genHidden(), ag: genAging(), grow: { E: 0, P: 0, T: 0, M: 0 },
-    ovr: 0, pot: 0, fit: {}, tid: -1, college: pick(COLLEGES),
+    m: { ht, wt, arm, hand: handSize(spot, ht, hz) }, h: genHidden(), ag: genAging(), grow: { E: 0, P: 0, T: 0, M: 0 },
+    ovr: 0, pot: 0, fit: {}, tid: -1, college: pickSchool(clamp(1 + ((q || 60) - 62) / 20, 0.85, 1.6)),
     contract: { amt: MIN_SALARY, yrs: 1 }, injury: null, stats: {}, career: [], draft: null, exp: 0,
   };
+  genMeasurables(p);
+  genDecline(p);
   // age the peak profile back (still growing) or forward (declining) to the current age
   for (const g of AGE_GROUPS) {
     const pk = peakAge(p, g);
     if (age < pk) {
-      const gap = Math.max(0, (pk - age) * GROW_RATE[g] * Math.max(0.45, gauss(1, 0.3)));
-      p.grow[g] = round1(gap);
+      const gap = Math.max(0, (pk - age) * GROW_RATE[g] * Math.max(0.45, gauss(1, 0.3))) + (raw && (g === 'T' || g === 'M') ? raw : 0);
+      p.grow[g] = round1(gap * (g === 'E' || g === 'P' ? DEV.roomP : DEV.room * (gf || 1))); // more is on offer than a typical player keeps
       shiftGroup(p, g, -gap, 1);
     } else {
-      let d = 0;
-      for (let y = 1; y <= Math.floor(age - pk); y++) d += declineAt(g, y);
-      shiftGroup(p, g, -d * p.ag[g][1], 1);
+      const d = declineTotal(p, g, age); // a plateau between his peak and the age his decline starts
+      if (d) shiftGroup(p, g, -d, 1);
     }
   }
   state.players[p.id] = p; if (typeof rostersDirty === 'function') rostersDirty();

@@ -4,18 +4,18 @@
 // =====================================================================
 const PHASE_LABEL = {
   REG: 'Regular Season', PLAYOFFS: 'Playoffs', RECAP: 'Season Recap', COACHES: 'Coaching Carousel',
-  RESIGN: 'Re-sign Players', FA: 'Free Agency', DRAFT: 'Draft', PRESEASON: 'Preseason',
+  RESIGN: 'Re-sign Players', FA: 'Free Agency', DRAFT: 'Draft', UDFA: 'Rookie Free Agency', PRESEASON: 'Preseason', CUTDOWN: 'Cutdown Day', WAIVERS: 'Waiver Claims',
 };
 const ROUND_NAMES = ['Wild Card', 'Divisional', 'Conference Final', 'Championship'];
 
 function newLeague(userTid) {
   state = {
-    version: SAVE_VERSION, season: START_SEASON, phase: 'REG', week: 1, userTid,
+    version: SAVE_VERSION, devV: 1, ageV: 2, cp: 0, retired: {}, season: START_SEASON, phase: 'REG', week: 1, userTid,
     teams: [], players: {}, coaches: {}, schedule: [], games: {}, playoffs: null,
     picks: [], draft: null, news: [], history: [], teamHist: {}, faWave: 0,
     nextPid: 1, nextCid: 1, nextGid: 1, nextPickId: 1, settings: { autoUser: false, showTrue: false },
   };
-  state.cap = BASE_CAP; syncEconomy();
+  state.cap = BASE_CAP; state.lvl = 1; syncEconomy();
   TEAMS.forEach((t, i) => {
     state.teams.push({ id: i, region: t[0], name: t[1], abbr: t[2], conf: t[3], div: t[4], color: t[5], hc: null, oc: null, dc: null, stc: null, sc: null, dead: 0 });
     state.teamHist[i] = [];
@@ -27,19 +27,33 @@ function newLeague(userTid) {
         setTid(p, t.id);
       }
     }
+    for (const p of rosterOf(t.id)) if (p.age >= 31 && p.contract.yrs > 0) p.contract.yrs = Math.min(p.contract.yrs, p.age >= 34 ? 1 : p.age >= 32 ? 2 : 3); // nobody gives a 34-year-old five years
     // fit under the cap
     let pay = payroll(t.id), target = CAP * (0.86 + rand() * 0.1);
     if (pay > target) for (const p of rosterOf(t.id)) p.contract.amt = round2(Math.max(MIN_SALARY, p.contract.amt * target / pay));
     genStaff(t);
   }
   fillCoachPool(9);
+  seedGMs();
   updateSystems();
   for (const t of state.teams) { t.sys.O.yrs = 1; t.sys.D.yrs = 1; } // existing staffs: systems already installed
-  topUpFreeAgents(FA_POOL_MIN);
+  for (let i = 0; i < 70; i++) {
+    const pos = weightedPick(POSITIONS, POSITIONS.map(p => ROSTER_TEMPLATE[p]));
+    const p = genVeteran(pos, rand() < 0.25 ? 'backup' : 'fringe');
+    setTid(p, -1); p.ask = marketValue(p);
+  }
   ensurePicks();
   state.schedule = genSchedule();
   state.ratingsVer = typeof DERIVED !== 'undefined' ? DERIVED.version : 0;
+  ensureDraftClass(START_SEASON + 1);
   computeThresholds(); seasonStartSnapshot();
+  for (const t of shuffle(state.teams.slice())) fillPS(t.id); // every club starts with a practice squad in place, yours included
+  for (const p of Object.values(state.players)) if (p.tid >= 0 || p.tid === -3) { const tid = p.tid >= 0 ? p.tid : p.psTid; p.pbTid = tid; p.pb = p.exp === 0 ? 82 : 96 + Math.round(rand() * 4); if (tid === userTid) p.seenW = p.exp === 0 ? 4 : 16; }
+  ensureCoachContracts(); seedWeb(); snapPlaybooks();
+  seedStaffKnow(state, true); state.skV = 1; // a new league: every club already knows the men it has
+  state.lvl = 1.3; // from here the market pays what a full cap buys
+  practiceWeekAll();
+  setQbOutlooks(); gmSeasonStart(); // what each roster is expected to do this year
   addNews(`Welcome to the ${START_SEASON} season. You are the GM of the ${teamName(userTid)}.`, [userTid]);
   return state;
 }
@@ -47,7 +61,20 @@ function newLeague(userTid) {
 const SAVE_VERSION = 3;
 // bring older saves up to date
 function migrateState(st) {
+  for (const id in st.players) { ensureLeap(st.players[id]); ensureHand(st.players[id]); } // saves from before leaping was a rating, and before hands were measured
+  for (const id in st.retired || {}) ensureLeap(st.retired[id]);
+  if (typeof ensureST === 'function') for (const id in st.players) ensureST(st.players[id]); // older leagues: everyone gets a special teams skill
   state = st;
+  if (!st.prePlan) st.prePlan = { starters: 'auto', feat: {}, hold: {} }; // saves from before the preseason plan
+  if (!st.devV) { // saves from before earned growth: everyone gets his own decline, and the young have more on offer than they will keep
+    st.devV = 1; st.cp = st.cp || 0; st.retired = st.retired || {};
+    for (const id in st.players) { const p = st.players[id]; if (!p.a || !p.grow || !p.h) continue; if (!p.dc) genDecline(p); for (const g of AGE_GROUPS) if (p.grow[g] > 0) p.grow[g] = round1(p.grow[g] * (g === 'E' || g === 'P' ? DEV.roomP : DEV.room)); updateRatings(p); }
+  }
+  st._needWeb = st.teams.some(t => t.staffBud === undefined);
+  if (st.teams.some(t => !t.asst) && st.coaches && Object.keys(st.coaches).length) { for (const t of st.teams) ensureAssistants(t, true); fillAsstPool(3); for (const c of Object.values(st.coaches)) updateCoachOvr(c); addNews('League updated: every staff now has specialists and position coaches. Player development has moved from the coordinators to the position coaches.'); }
+  if (st.coaches) for (const c of Object.values(st.coaches)) migrateCoach(c, st.teams, st.coaches); // coach ratings rebuilt (DESIGN section 52)
+  for (const id in st.players) { const p = st.players[id]; if (p.h && p.h.work === undefined && p.h.pas === undefined) { ensureCharacter(p); if (p.tid >= 0) { p.pbTid = p.tid; p.pb = p.exp === 0 ? 80 : 96; p.seenW = p.tid === st.userTid ? 16 : 0; } } }
+  for (const id in st.players) ensureCharacter(st.players[id]); // the character rework: the new traits, work ethic carried over as passion
   if (st.version === 2) {
     // v3: five-coach staffs with knobs & tendencies — regenerate all coaches
     st.coaches = {}; st.nextCid = 1;
@@ -59,8 +86,14 @@ function migrateState(st) {
     st.version = 3;
   }
   // calibrated position weights changed: recompute every player's ratings
+  // clubs' reads of their own men (older saves: they already know the men they have had)
+  if (st.version === SAVE_VERSION && !st.skV) { seedStaffKnow(st); st.skV = 1; }
+  // comfort the kicking units should never have taught (see cleanSTComfort)
+  if (st.version === SAVE_VERSION && !st.stCf) { const n = cleanSTComfort(st); st.stCf = 1; if (n) (st.news = st.news || []).unshift({ s: st.season, when: 'Staff', text: `Position comfort picked up only on the kicking units has been taken back (${n} spot${n === 1 ? '' : 's'}).`, tids: [st.userTid], type: 'prog' }); }
   const rv = typeof DERIVED !== 'undefined' ? DERIVED.version : 0;
   if (st.version === SAVE_VERSION && st.ratingsVer !== rv) { for (const id in st.players) if (st.players[id].a) updateRatings(st.players[id]); st.ratingsVer = rv; }
+  // defensive positions are read off the spots a man plays best (IDL, EDGE, LB, CB, S): relabel everyone once
+  if (st.version === SAVE_VERSION && !st.posV) { for (const id in st.players) { const p = st.players[id]; if (p.a && SPOTS[p.spot] && SPOTS[p.spot].side === 'def') updateRatings(p); } st.posV = 1; }
   // Phase 6: cap growth, guarantees, practice squads, IR stays
   if (st.version === SAVE_VERSION && !st.cap) {
     st.cap = BASE_CAP; syncEconomy();
@@ -73,8 +106,21 @@ function migrateState(st) {
     for (const t of st.teams) fillPS(t.id);
   }
   syncEconomy();
+  if (st._needWeb) { ensureCoachContracts(); seedWeb(); } delete st._needWeb;
+  if (st.phase === 'COACHES' && !st.car) startCarousel();
+  if (st.teams.some(t => !t.pkSnap)) snapPlaybooks();
+  if (!st.gms) seedGMs(); // saves from before general managers: every other club gets one already in the job
+  if (st.version === SAVE_VERSION && (st.phase === 'REG' || st.phase === 'PLAYOFFS' || st.phase === 'RECAP')) ensureDraftClass(st.season + 1);
   // positional comfort & adaptability for saves that predate them
-  if (st.version === SAVE_VERSION) for (const id in st.players) { const p = st.players[id]; if (!p.a) continue; ensureHidden(p); if (p.h && p.h.adapt === undefined) p.h.adapt = Math.round(clamp(gauss(55, 18), 5, 99)); if (!p.cf) { genComfort(p); updateRatings(p); } }
+  if (st.version === SAVE_VERSION) for (const id in st.players) { const p = st.players[id]; if (!p.a) continue; if (p.h && p.h.adapt === undefined) p.h.adapt = Math.round(clamp(gauss(55, 18), 5, 99)); if (!p.cf) { genComfort(p); updateRatings(p); } }
+  // the league's aging curve (players peak at 25-26 and slip from the late 20s, as the real league's starters do): every player keeps
+  // his own decline age relative to his position, moved by the change in that position's typical age, and his ceiling is re-read
+  if (st.version === SAVE_VERSION && (st.ageV || 0) < 2) {
+    const OLD_DECL = { QB: 33, RB: 27, FB: 29, WRX: 29, WRZ: 29, SLOT: 29, TEY: 30, TEH: 30, LT: 31, LG: 31, C: 31, RG: 31, RT: 31, NT: 30, DT: 30, DE: 29.5, EDGE: 29, MLB: 29, WLB: 29, CB: 28, NCB: 28, FS: 30, SS: 30, K: 36, P: 36 };
+    for (const id in st.players) { const p = st.players[id]; if (!p.a || !p.dc) continue; p.dc.a = round1(p.dc.a + (DECL_SPOT[p.spot] || 29) - (OLD_DECL[p.spot] || 29)); updateRatings(p); }
+    st.ageV = 2;
+    addNews('League updated: players now develop faster and peak around 25-26, with veterans slipping from their late twenties (each on his own timeline). Rookies have a learning curve in their first season.');
+  }
   // Phase 5: perception (fog, hype, labels) for saves that predate it
   if (st.version === SAVE_VERSION) {
     st.settings.showTrue = !!st.settings.showTrue;
@@ -85,13 +131,17 @@ function migrateState(st) {
 }
 
 function teamName(tid) { const t = T(tid); return t.region + ' ' + t.name; }
+// Out of season only the 51 biggest contracts count (camp bodies are free to carry); once the games start, every one does.
+const CAP_TOP = 51; let CAP_ALL = false;
+function capCountsAll() { return CAP_ALL || !state || state.phase === 'REG' || state.phase === 'PLAYOFFS'; }
 function payroll(tid) {
-  let s = T(tid).dead || 0;
-  for (const p of rosterOf(tid)) if (p.contract.yrs > 0) s += p.contract.amt;
+  let s = T(tid).dead || 0; const ro = rosterOf(tid);
+  if (!capCountsAll() && ro.length > CAP_TOP) { const a = []; for (const p of ro) if (p.contract.yrs > 0) a.push(p.contract.amt); a.sort((x, y) => y - x); for (let i = 0; i < a.length && i < CAP_TOP; i++) s += a[i]; }
+  else for (const p of ro) if (p.contract.yrs > 0) s += p.contract.amt;
   for (const p of psOf(tid)) s += p.contract.amt;
   return round2(s);
 }
-function capRoom(tid) { return round2(CAP - payroll(tid)); }
+function capRoom(tid) { return round2((typeof capOf === 'function' ? capOf(tid) : CAP) - payroll(tid)); } // the league cap plus the club's carryover
 
 function ensurePicks() {
   for (const yr of [state.season + 1, state.season + 2]) {
@@ -102,8 +152,8 @@ function ensurePicks() {
 }
 function pickLabel(pk) {
   const own = pk.orig === pk.owner ? '' : ` (${T(pk.orig).abbr})`;
-  const slot = typeof pickSlot === 'function' ? pickSlot(pk) : null;
-  return `${pk.season} Rd ${pk.round}${slot ? ' #' + slot.pick : ''}${own}`;
+  const o = state.draft && pk.season === state.draft.year ? state.draft.order.find(z => z.pickId === pk.id) : null; // once the order is set, the slot
+  return `${pk.season} Rd ${pk.round}${o ? ` · pick ${o.pick}` : ''}${own}`;
 }
 
 function addNews(text, tids = [], type = '') {
@@ -140,7 +190,9 @@ function genSchedule() {
     }
     weeks.push(wk);
   }
-  shuffle(weeks);
+  // the order of the weeks is random, but the two meetings with a division rival are kept apart
+  const tooClose = () => { const last = {}; for (let w = 0; w < weeks.length; w++) for (const m of weeks[w]) { const k = key(m.h, m.a); if (last[k] !== undefined && w - last[k] < 4) return true; last[k] = w; } return false; };
+  for (let tries = 0; tries < 400; tries++) { shuffle(weeks); if (!tooClose()) break; }
   return weeks.map(wk => shuffle(wk).map(m => ({ h: m.h, a: m.a, gid: null, score: null })));
 }
 function matchAll(divOf, met, key) {
@@ -210,21 +262,30 @@ function confSeeds(conf) {
 // ---------- weekly sim ----------
 function simWeek() {
   if (state.phase !== 'REG') return;
+  inSeasonWaivers(); // claims settle before kickoff
   refreshChart(state.userTid); // auto units follow the staff; departed players drop off
   const wk = state.schedule[state.week - 1];
+  gameDayElevations(wk.flatMap(m => [m.h, m.a]), false);
   for (const m of wk) {
     const box = simGame(m.h, m.a, { week: state.week, pbp: m.h === state.userTid || m.a === state.userTid });
     m.gid = box.id; m.score = [box.score[0], box.score[1]];
     state.games[box.id] = box;
     applyBox(box, false);
   }
+  revertElevations(); // the men brought up go back to the squad
+  if (state.elev) state.elev = {}; // your picks were for this game
+  pruneWatchFrames();
   irPlacements();
   injuryTick();
   irActivations();
   weeklyRecovery();
   practiceReps(state.userTid);
+  for (const id in state.players) { const p = state.players[id]; if (p.rook && (p.tid >= 0 || p.tid === -3)) rookieLearn(p, 0, true); } // a week of practice
+  if (state.week === TRADE_DEADLINE && typeof setStances === 'function') setStances(true); // the record speaks: a sinking contender starts selling
   inSeasonMoves();
+  { const i = CP_WEEKS.indexOf(state.week); if (i >= 0) devCheckpoint(state.week >= SEASON_WEEKS ? 'final' : 'season', state.week - (i ? CP_WEEKS[i - 1] : 0)); } // growth earned over the last month
   state.week++;
+  practiceWeekAll(); // the week of work leading into the next game
   refreshPerception();
   if (state.week > SEASON_WEEKS) startPlayoffs();
 }
@@ -232,18 +293,21 @@ function simWeek() {
 function applyBox(box, playoff) {
   filmUpdate(box); // every snap on tape sharpens the league's read on who played
   repsLearning(box); // game reps at a spot build positional comfort
+  staffLearnBox(box); // and every snap shows his own staff a little more of what he is
   recordForm(box); // rolling game grades feed the star rating
   // advanced charting: season totals for players and teams (regular season); full detail kept for your games and the playoffs
   if (box.adv) {
     if (!playoff) {
       for (const pid in box.adv) { const p = P(pid); if (!p) continue; p.advS = p.advS || {}; addAdv(p.advS, box.adv[pid]); }
-      box.tids.forEach((tid, s) => { const t = T(tid); t.advS = t.advS || {}; addAdv(t.advS, box.tadv[s]); });
+      box.tids.forEach((tid, s) => { const t = T(tid); t.advS = t.advS || {}; addAdv(t.advS, box.tadv[s]); if (box.tplay) addAdv(t.advS, box.tplay[s]); });
     }
     if (!playoff && !box.tids.includes(state.userTid)) delete box.adv;
   }
+  delete box.tplay; // the plays by name live on the season's totals, not on every box
   for (const pid in box.stats) {
     const p = P(pid);
     if (!p) continue;
+    if (p.rust && (box.stats[pid].snp || 0) >= 15) { p.rust = Math.round((p.rust - 0.5) * 100) / 100; if (p.rust <= 0) delete p.rust; } // a game or two of real snaps and the rust is gone
     if (playoff) { p.pstats = p.pstats || {}; addStats(p.pstats, box.stats[pid]); }
     else addStats(p.stats, box.stats[pid]);
     if (p.tid >= 0) addWear(p, box.stats[pid], p.tid);
@@ -264,7 +328,11 @@ function injuryTick() {
     if (!p.injury) continue;
     if (p.injury.fresh) { p.injury.fresh = false; continue; }
     p.injury.weeks--;
-    if (p.injury.weeks <= 0) p.injury = null;
+    if (p.injury.weeks <= 0) {
+      // your own men: you hear when one is cleared (a man on injured reserve still has to be activated)
+      if (typeof addNews === 'function' && state.phase === 'REG' && (p.tid === state.userTid || (p.tid === -3 && p.psTid === state.userTid))) addNews(`${p.lbl} ${pname(p)} is healthy again${p.ir ? ' and can come off injured reserve when his stay is up' : ' and back at practice'}.`, [state.userTid], 'inj');
+      p.injury = null;
+    }
   }
 }
 
@@ -299,10 +367,13 @@ function playoffMatchups() {
   return matchups;
 }
 function simPlayoffRound() {
+  inSeasonWaivers();
   const po = state.playoffs;
   const r = po.round;
   const matchups = playoffMatchups();
+  pruneWatchFrames();
   const results = [];
+  gameDayElevations(matchups.flatMap(x => [x[0], x[1]]), true);
   for (const [h, a] of matchups) {
     const box = simGame(h, a, { playoff: ROUND_NAMES[r], neutral: r === 3, pbp: true });
     state.games[box.id] = box;
@@ -313,6 +384,7 @@ function simPlayoffRound() {
     results.push({ h, a, gid: box.id, score: box.score, win });
     addNews(`${ROUND_NAMES[r]}: ${T(win).abbr} ${Math.max(...box.score)}, ${T(lose).abbr} ${Math.min(...box.score)}`, [win, lose]);
   }
+  revertElevations(); if (state.elev) state.elev = {};
   injuryTick();
   po.rounds.push(results);
   po.round++;
@@ -333,6 +405,7 @@ function repsLearning(box) {
       let changed = false;
       const L = learnRate(p);
       p.spSeason = p.spSeason || {};
+      if (p.rook) rookieLearn(p, l.snp || 0, false); // the rookie year: game snaps teach fastest
       for (const s in l.sp) {
         p.spSeason[s] = (p.spSeason[s] || 0) + l.sp[s];
         if (comfortOf(p, s) < 100 && learnSpot(p, s, l.sp[s] * 0.015 * L)) changed = true;
@@ -341,4 +414,10 @@ function repsLearning(box) {
     }
     delete l.sp;
   }
+}
+// the line-ups that let you watch a game are large: only your newest game keeps them
+function pruneWatchFrames() {
+  if (!state || !state.games) return; const u = state.userTid; let keep = -1;
+  for (const id in state.games) { const b = state.games[id]; if (b && b.pbp && b.tids.includes(u) && b.id > keep && b.pbp.some(e => e.f)) keep = b.id; }
+  for (const id in state.games) { const b = state.games[id]; if (!b || !b.pbp || b.id === keep) continue; for (const e of b.pbp) if (e.f) delete e.f; }
 }
