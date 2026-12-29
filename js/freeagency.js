@@ -63,9 +63,9 @@ function faExp(p) { return round2(Math.max(MIN_SALARY, marketValue(p) * (state.f
 // on cut day, what is left of his market
 function faRange(p) { const e = state.fa && state.fa.cut && !state.fa.over ? faFloor(p, state.fa.day) : faExp(p); return [round2(Math.max(MIN_SALARY, e * 0.9)), round2(Math.max(MIN_SALARY, e * 1.1))]; }
 function faInMarket(p) { return !!(state.fa && !state.fa.over && state.fa.in[p.id] && p.tid === -1); }
-// Three kinds of negotiation sit at the same table: a free agent on the market, one of your own players whose deal is up, and an
-// extension for a man entering his last year. Only the first has other clubs in it.
-function negMode(p) { const u = state.userTid; return !p ? null : faInMarket(p) ? 'fa' : p.tid === u && p.expiring && state.phase === 'RESIGN' ? 'resign' : p.tid === u && !p.expiring && extensionDue(p) && !(p.contract.role && p.contract.role.s === state.season + 1 && state.phase !== 'REG') ? 'extend' : null; } // not a deal signed this same offseason
+// Four kinds of negotiation sit at the same table: a free agent on the market, one of your own players whose deal is up, a tagged
+// player's long-term deal (it replaces the tag), and an extension for a man entering his last year. Only the first has other clubs in it.
+function negMode(p) { const u = state.userTid; return !p ? null : faInMarket(p) ? 'fa' : p.tid === u && p.expiring && state.phase === 'RESIGN' ? 'resign' : p.tid === u && tagDealDue(p) ? 'tag' : p.tid === u && !p.expiring && extensionDue(p) && !(p.contract.role && p.contract.role.s === state.season + 1 && state.phase !== 'REG') ? 'extend' : null; } // not a deal signed this same offseason
 function negTalks(mode) { if (mode === 'fa') return state.fa.talks; return (state.neg || (state.neg = { talks: {} })).talks; }
 function negTalkOf(p) { const m = negMode(p); return m ? negTalks(m)[p.id] || null : null; }
 function negStamp() { return state.season + ':' + state.phase + ':' + (state.week || 0); }
@@ -479,7 +479,7 @@ function faTalk(pid) {
       t.closed = a.d[0] > 0.6 ? 'done' : 'day';
       t.log.push({ w: 'a', t: `He has looked at your roster. You have ${who || 'your man'} at ${at}, and he is not coming to sit behind him. ${t.closed === 'done' ? 'We have nothing to talk about.' : 'Call me if that changes.'}` });
       return t; }
-    let line = faSay(a, 'open') + (mode === 'fa' ? ' He has looked at your roster. ' : mode === 'resign' ? ' He knows this roster as well as you do. ' : ' You want to get ahead of this, and so does he. ');
+    let line = faSay(a, 'open') + (mode === 'fa' ? ' He has looked at your roster. ' : mode === 'resign' ? ' He knows this roster as well as you do. ' : mode === 'tag' ? ' He will play on the tag if he has to, but he would rather have something longer. ' : ' You want to get ahead of this, and so does he. ');
     line += rd.role === 'start' ? (who ? `He sees ${at} as his job to lose.` : `He sees ${at} wide open.`)
       : rd.role === 'compete' ? `He sees a competition with ${who || 'your man'} at ${at}${proven ? ', and he thinks the job should be his outright. The deal will have to say so.' : ', and he has never run from one.'}`
       : `He knows he would be behind ${who || 'your starter'} at ${at}${proven ? '. It will cost you to have him sit.' : '.'}`;
@@ -506,6 +506,7 @@ function faSayCommit(pid, yrs, bonus) {
   const a = agentOf(p), lev = leverageOf(p), py = faPrefYears(p, t.role, t.share), lim = lev >= 0.8 ? 1 : lev >= 0.55 ? 2 : 3, maxY = clamp((['QB', 'K', 'P'].includes(p.pos) ? 40 : 36) - p.age, 1, 5);
   yrs = clamp(Math.round(yrs), 1, 5); bonus = round2(Math.max(0, bonus));
   t.log.push({ w: 'u', t: `${yrs} year${yrs === 1 ? '' : 's'}, with ${fmtMoney(bonus)} to sign.` });
+  if (negMode(p) === 'tag' && yrs < 2) { t.log.push({ w: 'a', t: 'He already has one year: the tag, and every dollar of it is guaranteed. We are here for a longer deal.' }); faTire(p, t); return null; }
   if (yrs > Math.max(py, maxY)) { t.log.push({ w: 'a', t: 'Nobody is signing for that long at his age. Be serious.' }); faTire(p, t); return null; }
   if (Math.abs(yrs - py) > lim && !(yrs > py && p.age >= 30)) { t.log.push({ w: 'a', t: yrs < py ? `He wants security, not a short look. ${a.d[1] > 0.4 ? `Think ${py} years.` : 'Longer.'}` : `He is not locking himself up that long. ${a.d[1] > 0.4 ? `Think ${py} years.` : 'Shorter.'}` }); faTire(p, t); return null; }
   const need = faGtdNeed(p, t, yrs);
@@ -533,6 +534,7 @@ function faConcede(p, t, k) { const a = agentOf(p), TH = faTrue(p), c = (0.22 + 
 function faUserFits(p, o) {
   const u = state.userTid, mode = negMode(p);
   if (mode === 'resign') return faHit(o) > capRoom(u) ? 'Not enough cap room' : null;
+  if (mode === 'tag') return faHit(o) > capRoom(u) + p.contract.amt ? 'Not enough cap room' : null; // the tag comes off the books
   if (mode === 'extend') return payrollNext(u) + faHit(o) > state.cap * 1.06 ? 'It would not fit under next year\'s cap' : null;
   const mine = faOffers(p).find(x => x.tid === u), com = faCommitted(u), y1 = faHit(o), old = mine ? faHit(mine) : 0;
   if (y1 - old > capRoom(u) - com.amt) return 'Not enough cap room with your other offers out';
@@ -546,7 +548,7 @@ function negSign(p, o, mode) {
   if (mode === 'extend') { c.role.s = state.season + 1 + p.contract.yrs; p.contract.next = c; }
   else { p.contract = c; p.expiring = false; delete p.ask; }
   agentNote(a, p, 'signed', o.aav, 0); delete negTalks(mode)[p.id];
-  addNews(`${T(p.tid).abbr} ${mode === 'extend' ? 'extended' : 're-signed'} ${p.lbl} ${pname(p)}: ${o.yrs} yr, ${fmtMoney((o.sal !== undefined ? o.sal : o.aav) * o.yrs + (o.sal !== undefined ? o.gtd : 0))}, ${fmtMoney(c.gtd)} signing bonus${c.inc ? ', plus incentives' : ''}.`, [p.tid], 'sign');
+  addNews(`${T(p.tid).abbr} ${mode === 'extend' ? 'extended' : mode === 'tag' ? 'signed franchise-tagged' : 're-signed'} ${p.lbl} ${pname(p)}: ${o.yrs} yr, ${fmtMoney((o.sal !== undefined ? o.sal : o.aav) * o.yrs + (o.sal !== undefined ? o.gtd : 0))}, ${fmtMoney(c.gtd)} signing bonus${c.inc ? ', plus incentives' : ''}.`, [p.tid], 'sign');
 }
 
 function faAgree(p, t, o, viaPlayer) {

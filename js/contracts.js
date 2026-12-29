@@ -113,6 +113,12 @@ function extensionDue(p) {
   if (c.rookie && c.opt5 === 'pending') return false; // option decision comes first
   return ['RESIGN', 'FA', 'DRAFT', 'PRESEASON', 'CUTDOWN'].includes(state.phase) || (state.phase === 'REG' && state.week <= TRADE_DEADLINE);
 }
+// A tagged man can still sign a long-term deal, which replaces the tag, until the season starts (the league's July deadline).
+// Kept apart from extensionDue: this is a new contract from this year, not one that starts after the present deal.
+function tagDealDue(p) {
+  const c = p.contract;
+  return p.tid >= 0 && !!c.tagged && c.yrs === 1 && !c.next && !p.expiring && ['RESIGN', 'FA', 'DRAFT', 'UDFA', 'PRESEASON', 'CUTDOWN'].includes(state.phase);
+}
 // ---------- negotiating leverage ----------
 // The more the league wants a player, the more he dictates the terms. A fringe player takes whatever length you offer;
 // a star wants his deal, charges for anything else, and refuses lengths far from what he has in mind.
