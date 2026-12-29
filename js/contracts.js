@@ -109,12 +109,13 @@ function franchiseTag(pid) {
 }
 function extensionDue(p) {
   const c = p.contract;
-  if (p.tid < 0 || c.yrs !== 1 || c.next || p.expiring) return false; // tagged players can extend too: it starts after the tag year
+  if (p.tid < 0 || c.yrs !== 1 || c.next || p.expiring) return false;
   if (c.rookie && c.opt5 === 'pending') return false; // option decision comes first
-  return ['RESIGN', 'FA', 'DRAFT', 'PRESEASON'].includes(state.phase) || (state.phase === 'REG' && state.week <= TRADE_DEADLINE);
+  // tagged players can only sign long-term before the season (the NFL's July deadline); after that they play on the tag
+  return ['RESIGN', 'FA', 'DRAFT', 'PRESEASON'].includes(state.phase) || (!c.tagged && state.phase === 'REG' && state.week <= TRADE_DEADLINE);
 }
 function extensionAsk(p) {
-  const yrs = Math.max(2, contractYears({ age: p.age + 1 }));
+  const yrs = Math.max(2, contractYears({ age: p.age + (p.contract.tagged ? 0 : 1) }));
   // cap is expected to grow; players price in the bump and the security of signing early
   return { amt: round2(marketValue(p) * (1.04 + hashGauss(p.id, 3, state.season) * 0.03)), yrs };
 }
@@ -122,6 +123,15 @@ function extendPlayer(pid) {
   const p = P(pid);
   if (!p || !extensionDue(p)) return 'Not eligible for an extension';
   const a = extensionAsk(p);
+  if (p.contract.tagged) { // tag-and-extend: the new deal replaces the tag right away and guarantees at least what the tag did
+    const tagAmt = p.contract.amt;
+    if (a.amt - tagAmt > capRoom(p.tid)) return 'Not enough cap room';
+    const deal = makeContract(p, a.amt, a.yrs);
+    deal.gtd = round2(Math.min(deal.amt * deal.yrs, Math.max(deal.gtd, tagAmt)));
+    p.contract = deal;
+    addNews(`${T(p.tid).abbr} signed franchise-tagged ${p.lbl} ${pname(p)} to a long-term deal: ${deal.yrs} yr, ${fmtMoney(deal.amt)}/yr (${fmtMoney(deal.gtd)} gtd).`, [p.tid], 'sign');
+    return null;
+  }
   if (payrollNext(p.tid) + a.amt > state.cap * 1.06) return 'Would not fit under next year\'s cap';
   p.contract.next = makeContract(p, a.amt, a.yrs);
   addNews(`${T(p.tid).abbr} extended ${p.lbl} ${pname(p)}: ${a.yrs} yr, ${fmtMoney(p.contract.next.amt)}/yr (${fmtMoney(p.contract.next.gtd)} gtd).`, [p.tid], 'sign');
