@@ -79,6 +79,7 @@ Phase 6 notes (`js/contracts.js`):
   - Round 1 is fully guaranteed, round 2 50–75%, later rounds ~8%.
   - 1st-rounders carry a **5th-year option**, decided before year 4 at the average of the position's 3rd–20th salaries, fully guaranteed. Exercised for stars, and for starters when the price is at or below their market. About 55–65% get exercised.
 - **Franchise tag:** one per team per year, one fully guaranteed year.
+  - Until the season starts you can negotiate a long-term deal with a tagged player at the same table as any other contract (`negMode` 'tag'). It replaces the tag at once. He will not discuss a single year. Computer clubs do not do this yet.
   - Price: 1st tag = max(top-5 average at the position, 120% of last salary); 2nd = 120% of last; 3rd = 144% of last or the QB tag.
   - The AI never tags a third time and caps a second tag at 15% of the cap. About 2–6 tags league-wide per year.
 - **Extensions:** for players entering their final year, any time from re-signing season through the trade deadline. They start next league year (`contract.next`). Asks run about market +4%. The AI extends up to 2 core players per year: about 40–60 extensions league-wide.
