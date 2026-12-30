@@ -1628,7 +1628,9 @@ function faControlsHTML(p) {
   const num = (fk, w, extra) => `<input type="number" step="0.1" min="0" data-fain="${fk}" data-pid="${p.id}" ${extra || ''} value="${fk === 'amt' ? '' : i[fk]}" style="width:${w}px">`;
   if (!t) return '';
   if (faAgreedMine(p)) return '<div class="small muted" style="margin-top:8px">He has agreed to terms with you. It becomes official when the league year opens, unless his old club beats it first.</div>';
-  if (t.closed) return `<div class="small muted" style="margin-top:8px">${t.closed === 'done' ? 'The agent will not take your calls about this player again.' : onMkt ? 'The meeting is over for today. Advance the day to talk again.' : 'He has heard enough for now. Come back to it once some time has passed.'}</div>${onMkt ? `<div class="row" style="gap:6px;margin-top:8px"><button class="sm danger" data-action="faWalkA" data-pid="${p.id}">Walk away for good</button></div>` : ''}`;
+  const un = onMkt && t.closed ? faUnsent(p) : null; // the meeting ended with your number unanswered: you can still leave it with him
+  if (t.closed) return (un ? `<div class="callout" style="margin-top:8px">He did not take your last number, <b>${un.yrs} yr at ${fmtMoney(un.aav)} a year</b>, and it is <b>not</b> on the table. Leave it and he can still say yes if nothing better comes.
+    <div class="row" style="gap:6px;margin-top:8px"><button class="sm primary" data-action="faLeaveA" data-pid="${p.id}" title="Leave your last offer live. It is binding.">Leave it on the table</button><button class="sm" data-action="faLeaveA" data-dl="1" data-pid="${p.id}" title="He must answer tonight or the offer is gone">Deadline: tonight</button></div></div>` : '') + `<div class="small muted" style="margin-top:8px">${t.closed === 'done' ? 'The agent will not take your calls about this player again.' : onMkt ? 'The meeting is over for today. Advance the day to talk again.' : 'He has heard enough for now. Come back to it once some time has passed.'}</div>${onMkt ? `<div class="row" style="gap:6px;margin-top:8px"><button class="sm danger" data-action="faWalkA" data-pid="${p.id}">Walk away for good</button></div>` : ''}`;
   let h = '';
   if (t.step === 1) h += `<div class="fa-step"><div class="fa-h">1 · Length and signing bonus</div>
       <div class="fa-ctl"><label>Length</label>${seg('yrs', [1, 2, 3, 4, 5].map(y => [y, y + (y === 1 ? ' yr' : ' yrs')]))}</div>
@@ -3268,7 +3270,8 @@ function rosterBlock() {
 }
 
 // ---------- actions ----------
-const faAct = fn => d => { const pid = +d.pid, was = negMode(P(pid)), err = fn(pid, d); if (err) toast(err); const p = P(pid); if (p && p.tid === state.userTid && was && !negMode(p) && !err) toast('Signed!'); save(); render(); if (ui.faNeg === pid) faNegotiate(pid, true); const lg = document.getElementById('faLog'); if (lg) lg.scrollTop = lg.scrollHeight; };
+const faAct = fn => d => { const pid = +d.pid, atTable = ui.faNeg === pid && !!document.querySelector('#modal:not(.hidden) .fa-neg'), // only when the meeting is what he is looking at
+  was = negMode(P(pid)), err = fn(pid, d); if (err) toast(err); const p = P(pid); if (p && p.tid === state.userTid && was && !negMode(p) && !err) toast('Signed!'); save(); render(); if (atTable) faNegotiate(pid, true); const lg = document.getElementById('faLog'); if (lg) lg.scrollTop = lg.scrollHeight; };
 const actions = {
   faPick: d => { ui.faSel = +d.pid; render(); const lg = document.getElementById('faLog'); if (lg) lg.scrollTop = lg.scrollHeight; const fr = isPhone() && document.querySelector('.fa-right, .px-far'); if (fr) fr.scrollIntoView({ block: 'start' }); }, // a phone jumps to his file
   faGo: d => { ui.faSel = +d.pid; ui.faView = 'now'; ui.faPos = 'ALL'; ui.faF = null; view = 'fa'; closeModal(); render(); },
