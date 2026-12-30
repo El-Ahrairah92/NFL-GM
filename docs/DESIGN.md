@@ -134,7 +134,7 @@ Round 2:
   - SLOT CB / SLOT CB2 names.
   - The passing-down rush unit is split into edge and interior rush specialists (`RUSHE`/`RUSHI`; old `RUSH` lists migrate).
 - **Free agency:** RB and FB are separate families. New columns: YOE, previous team, previous AAV, market value.
-- **Player card:** RAS (0–10, mean of positional percentiles on height, weight, 40, 10, vertical, broad, 3-cone, shuttle, bench; jumps were added to the combine and backfilled from explosiveness), plus a grades-by-game chart (season game log, last season kept through the offseason). RAS also shows on the draft board.
+- **Player card:** RAS (0–10: positional percentiles on height, weight, 40, 10, vertical, broad, 3-cone, shuttle, bench, averaged, then graded on the position's own curve as the real score is, so about one man in ten is a 9; positions are the real score's, so a guard is not measured against tackles nor an edge rusher against nose tackles; jumps were added to the combine and backfilled from explosiveness), plus a grades-by-game chart (season game log, last season kept through the offseason). RAS also shows on the draft board.
 - **Light theme** by default (Settings → Theme for dark). Scripts and the stylesheet load with a cache-busting query string, and render or runtime errors show in an on-screen banner.
 
 Round 3:
@@ -1198,7 +1198,9 @@ What decides a ball in the air is catch radius: height, arm length and how high 
 
 **Private workouts.** Twelve a class. The prospect runs every drill again for you alone, including any he skipped: a second draw from the same range. The numbers are yours and sit beside the combine's.
 
-Players measured before this keep their numbers. Not built: clubs that weigh workouts differently from each other.
+**Real numbers.** The marks are placed on the real combine's scale, position by position: averages and spreads from every combine since 2010 (`REAL_DRILLS`; the 10-yard split and kickers' drills are estimates). Before this, broad jumps ran 10 to 20 inches short and verticals 2 to 6. Only the printed number moved: who tests better than whom, and what the league makes of a 40, are as they were. A second draw (a private workout, a pro day 40) now comes from the same body as the first; it used to be taken after his room to grow had been subtracted, so it always came out worse.
+
+Players measured before this keep their numbers, and are scored on the scale they were measured on. Not built: clubs that weigh workouts differently from each other.
 
 ## 55. The numbers a player is read by
 

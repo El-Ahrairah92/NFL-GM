@@ -385,12 +385,41 @@ const DRILLS = {
   bench: { base: -9, per: 0.45, mix: { str: 1 }, main: 'str', up: [1, 5], dn: [1, 4], lo: 0, hi: 45, r: Math.round },
 };
 const DRILL_KEYS = Object.keys(DRILLS);
+// The numbers on the sheet are the real combine's. What a drill reads of a man is worked out on the scale above, then placed at the same distance from the
+// middle of his position on the real one. Per position: [real average, real spread, ours, ours], and for the broad jump ours as it used to be floored
+// (men measured before this have no m.rv and are judged on the scale they were measured on). Real: every combine since 2010 (nflverse); the ten-yard
+// split and the kickers' drills are not in that record and are estimates. sd: the spread of a man's average percentile, for the athletic score.
+const REAL_DRILLS = {
+  QB: { sd: 0.172, ht: [75.469, 1.522], wt: [221.848, 10.178], arm: [31.981, 0.813], hand: [9.594, 0.411], forty: [4.79, 0.17, 4.998, 0.161], ten: [1.66, 0.06, 1.724, 0.062], vert: [31.6, 3.2, 24.785, 3.073], broad: [113.2, 6.9, 91.625, 7.026, 93.016, 5.102], cone: [7.1, 0.2, 7.456, 0.194], shut: [4.33, 0.15, 4.546, 0.113] },
+  RB: { sd: 0.167, ht: [70.534, 1.576], wt: [214.351, 10.02], arm: [31.014, 0.823], hand: [9.2, 0.41], forty: [4.55, 0.11, 4.639, 0.105], ten: [1.58, 0.05, 1.563, 0.046], vert: [34.6, 3.1, 31.612, 2.497], broad: [119.6, 5.3, 106.791, 5.661, 106.806, 5.72], cone: [7.06, 0.19, 7.058, 0.141], shut: [4.29, 0.15, 4.319, 0.083], bench: [19.2, 4.5, 16.134, 5.027] },
+  FB: { sd: 0.161, ht: [71.98, 1.165], wt: [244.781, 7.723], arm: [31.99, 0.743], hand: [9.487, 0.402], forty: [4.79, 0.13, 4.897, 0.102], ten: [1.67, 0.05, 1.67, 0.043], vert: [33.2, 3.1, 28.436, 2.328], broad: [113.9, 5.1, 100.209, 5.136, 99.898, 5.377], cone: [7.22, 0.19, 7.411, 0.143], shut: [4.36, 0.14, 4.513, 0.082], bench: [22.8, 5.3, 22.75, 4.041] },
+  WR: { sd: 0.161, ht: [72.735, 2.117], wt: [200.781, 11.921], arm: [31.789, 1.048], hand: [9.392, 0.447], forty: [4.5, 0.1, 4.583, 0.106], ten: [1.55, 0.05, 1.562, 0.046], vert: [35.6, 3.1, 32.685, 2.532], broad: [122.3, 5.9, 108.894, 5.702, 108.956, 5.625], cone: [6.96, 0.21, 7.001, 0.154], shut: [4.25, 0.15, 4.285, 0.088], bench: [14.5, 4.2, 10.559, 4.181] },
+  TE: { sd: 0.157, ht: [76.521, 1.256], wt: [251.851, 9.44], arm: [33.331, 0.768], hand: [9.964, 0.417], forty: [4.73, 0.14, 4.836, 0.121], ten: [1.65, 0.06, 1.662, 0.05], vert: [33.7, 3.1, 29.403, 2.633], broad: [117.6, 5.8, 101.648, 6.086, 101.595, 5.949], cone: [7.16, 0.2, 7.291, 0.168], shut: [4.38, 0.14, 4.452, 0.094], bench: [20.2, 4.3, 16.982, 4.929] },
+  OT: { sd: 0.161, ht: [77.75, 1.072], wt: [317.276, 8.938], arm: [34.461, 0.706], hand: [10.201, 0.401], forty: [5.2, 0.18, 5.269, 0.097], ten: [1.8, 0.07, 1.765, 0.042], vert: [28.6, 3.3, 23.526, 2.347], broad: [105.2, 6.7, 89.645, 5.335, 90.958, 3.541], cone: [7.81, 0.29, 7.351, 0.151], shut: [4.76, 0.19, 4.48, 0.083], bench: [24.2, 4.8, 24.138, 4.136] },
+  OG: { sd: 0.169, ht: [76.482, 1.024], wt: [318.195, 8.776], arm: [33.549, 0.705], hand: [10.096, 0.406], forty: [5.25, 0.18, 5.292, 0.099], ten: [1.81, 0.07, 1.766, 0.046], vert: [27.6, 3.2, 23.119, 2.456], broad: [102.8, 6.7, 88.957, 5.662, 90.768, 3.568], cone: [7.82, 0.29, 7.455, 0.139], shut: [4.78, 0.2, 4.539, 0.081], bench: [26.2, 5.4, 26.223, 4.014] },
+  C: { sd: 0.164, ht: [75.51, 1.037], wt: [304.504, 7.893], arm: [32.777, 0.714], hand: [10.004, 0.414], forty: [5.21, 0.16, 5.289, 0.101], ten: [1.79, 0.06, 1.756, 0.044], vert: [28.2, 3, 23.172, 2.437], broad: [103.6, 6.5, 89.006, 5.515, 90.712, 3.621], cone: [7.67, 0.26, 7.402, 0.146], shut: [4.66, 0.16, 4.506, 0.082], bench: [26, 4.9, 24.373, 4.148] },
+  NT: { sd: 0.16, ht: [75.094, 1.28], wt: [326.343, 14.401], arm: [33.509, 0.771], hand: [10.069, 0.411], forty: [5.22, 0.17, 5.228, 0.104], ten: [1.8, 0.07, 1.692, 0.054], vert: [27.8, 3.1, 23.402, 2.321], broad: [101.8, 6.3, 89.429, 5.54, 91.084, 3.683], cone: [7.89, 0.24, 7.524, 0.151], shut: [4.8, 0.19, 4.573, 0.087], bench: [28.2, 5.6, 27.706, 4.24] },
+  DT: { sd: 0.169, ht: [75.468, 1.244], wt: [299.181, 9.719], arm: [33.623, 0.739], hand: [10.006, 0.411], forty: [5.08, 0.15, 5.117, 0.101], ten: [1.75, 0.06, 1.612, 0.044], vert: [29.1, 2.9, 25.224, 2.507], broad: [106, 5.4, 93.643, 5.382, 94.108, 4.698], cone: [7.67, 0.25, 7.287, 0.14], shut: [4.68, 0.15, 4.44, 0.078], bench: [27.4, 5.3, 24.449, 4.129] },
+  DE: { sd: 0.159, ht: [76.435, 1.193], wt: [288.699, 10.886], arm: [33.989, 0.728], hand: [9.996, 0.42], forty: [4.93, 0.15, 5.004, 0.121], ten: [1.7, 0.06, 1.639, 0.046], vert: [31.3, 2.8, 27.699, 2.669], broad: [111.9, 5.6, 98.747, 6.036, 98.709, 5.769], cone: [7.44, 0.27, 7.349, 0.142], shut: [4.53, 0.18, 4.477, 0.083], bench: [25.6, 4.4, 24.913, 4.28] },
+  EDGE: { sd: 0.17, ht: [75.971, 1.234], wt: [256.211, 9.974], arm: [34.008, 0.743], hand: [9.893, 0.411], forty: [4.73, 0.14, 4.771, 0.103], ten: [1.64, 0.06, 1.558, 0.042], vert: [33.9, 3.1, 29.751, 2.429], broad: [118.3, 6.2, 102.962, 5.537, 103.039, 5.551], cone: [7.18, 0.21, 7.17, 0.139], shut: [4.38, 0.16, 4.375, 0.077], bench: [23.2, 4.4, 20.702, 4.08] },
+  LB: { sd: 0.173, ht: [73.663, 1.044], wt: [234.933, 8.129], arm: [32.425, 0.723], hand: [9.64, 0.4], forty: [4.67, 0.13, 4.773, 0.132], ten: [1.61, 0.05, 1.626, 0.051], vert: [34.4, 3.2, 30.087, 2.73], broad: [119.1, 6, 103.099, 6.359, 103.274, 6.255], cone: [7.12, 0.21, 7.236, 0.165], shut: [4.32, 0.15, 4.414, 0.096], bench: [21.2, 4.2, 15.952, 4.794] },
+  CB: { sd: 0.163, ht: [71.455, 1.52], wt: [190.503, 7.444], arm: [31.305, 0.813], hand: [9.157, 0.415], forty: [4.49, 0.09, 4.568, 0.104], ten: [1.54, 0.04, 1.555, 0.046], vert: [36, 2.8, 33.58, 2.471], broad: [123.2, 5.7, 111.002, 5.591, 110.993, 5.562], cone: [6.92, 0.19, 6.956, 0.148], shut: [4.17, 0.14, 4.256, 0.085], bench: [14.5, 4, 9.235, 4.025] },
+  S: { sd: 0.159, ht: [72.468, 1.22], wt: [203.656, 8.213], arm: [31.883, 0.764], hand: [9.335, 0.416], forty: [4.54, 0.1, 4.61, 0.112], ten: [1.57, 0.05, 1.577, 0.043], vert: [35.5, 3, 32.836, 2.584], broad: [121.9, 6, 109.339, 5.744, 109.381, 5.68], cone: [6.96, 0.2, 7.108, 0.141], shut: [4.22, 0.13, 4.344, 0.081], bench: [16.8, 4, 14.722, 4.758] },
+  K: { sd: 0.174, ht: [72.551, 1.933], wt: [194.415, 11.72], arm: [31.036, 0.904], hand: [9.087, 0.385], forty: [4.92, 0.14, 5.038, 0.101], ten: [1.72, 0.05, 1.753, 0.04], vert: [31, 2.5, 23.094, 2.199], broad: [112, 5, 89.051, 5.107, 90.614, 3.666], cone: [7.25, 0.2, 7.541, 0.135], shut: [4.42, 0.15, 4.582, 0.081] },
+  P: { sd: 0.175, ht: [74.353, 1.967], wt: [215.078, 12.365], arm: [32.061, 0.907], hand: [9.183, 0.42], forty: [4.89, 0.16, 5.038, 0.106], ten: [1.71, 0.05, 1.749, 0.048], vert: [31.6, 2.3, 23.081, 2.453], broad: [114.1, 4.5, 88.994, 5.701, 90.772, 3.699], cone: [7.25, 0.2, 7.533, 0.155], shut: [4.42, 0.15, 4.582, 0.091] },
+};
+const DRILL_GROUP = { LT: 'OT', RT: 'OT', LG: 'OG', RG: 'OG', WRX: 'WR', WRZ: 'WR', SLOT: 'WR', TEY: 'TE', TEH: 'TE', MLB: 'LB', WLB: 'LB', NCB: 'CB', FS: 'S', SS: 'S' };
+function drillGroup(spot) { return DRILL_GROUP[spot] || spot; }
+const DRILL_PEERS = { QB: 'quarterbacks', RB: 'running backs', FB: 'fullbacks', WR: 'receivers', TE: 'tight ends', OT: 'tackles', OG: 'guards', C: 'centers', NT: 'nose tackles', DT: 'defensive tackles', DE: 'defensive ends', EDGE: 'edge rushers', LB: 'linebackers', CB: 'corners', S: 'safeties', K: 'kickers', P: 'punters' };
+const REAL_LIMITS = { forty: [4.21, 6], ten: [1.4, 2.1], vert: [18, 46], broad: [78, 147], cone: [6.42, 9], shut: [3.81, 5.6], bench: [2, 49] };
+function drillReal(group, k, v) { const r = (REAL_DRILLS[group] || {})[k]; return r ? clamp(r[0] + (v - r[2]) / r[3] * r[1], ...REAL_LIMITS[k]) : v; }
+function drillOurs(p, k) { const r = p.m.rv && (REAL_DRILLS[p.m.rv] || {})[k]; return r ? r[2] + (p.m[k] - r[0]) / r[1] * r[3] : p.m[k]; } // back again, for whatever reads the stopwatch
 for (const k of DRILL_KEYS) DRILLS[k].k = 1 / Math.sqrt(Object.values(DRILLS[k].mix).reduce((s, w) => s + w * w, 0)); // a blend of several ratings spreads men as widely as one would
 // the raw mark, as a rating: a starter at his spot, moved by how he differs from one in what the drill tests, and by his build
 // (taken around age 22, about two points short of his explosive peak)
-function drillRaw(p, k) {
-  const D = DRILLS[k], S = SPOTS[p.spot], t = S.t, a = p.a, T = j => t[j] !== undefined ? tMean(t[j]) : a[j] !== undefined ? a[j] : 40;
-  let dev = 0; for (const j in D.mix) dev += D.mix[j] * ((a[j] !== undefined ? a[j] : T(j)) - T(j));
+function drillRaw(p, k, grown) { // grown: with the room he still has to grow added back, as he was measured the first time
+  const D = DRILLS[k], S = SPOTS[p.spot], t = S.t, a = p.a, back = j => grown && p.grow && ATTRS[j] ? (p.grow[ATTRS[j][2]] || 0) / DEV.roomP : 0, T = j => t[j] !== undefined ? tMean(t[j]) : a[j] !== undefined ? a[j] : 40;
+  let dev = 0; for (const j in D.mix) dev += D.mix[j] * ((a[j] !== undefined ? a[j] + back(j) : T(j)) - T(j));
   let r = T(D.main) + dev * D.k - 2;
   const b = S.body, dh = p.m.ht - b[0];
   if (k === 'broad') r += dh * 0.9;          // long legs
@@ -407,11 +436,13 @@ function drillDraw(p, k, day) {
   const D = DRILLS[k], g = drillRange(p, k), good = D.per > 0 ? 1 : -1;
   let off = -g.dn + clamp(0.5 + (day || 0) * 0.1 + gauss(0, 0.17), 0, 1) * (g.up + g.dn);
   if (rand() < 0.02 + 0.05 * (1 - g.cq)) off = -g.dn * (1.3 + rand()); // a slip or a false step: the one way to land under his floor
-  return D.r(clamp(D.base + D.per * drillRaw(p, k) + good * off, D.lo, D.hi));
+  const v = D.base + D.per * drillRaw(p, k, 1) + good * off;
+  return D.r(p.m.rv ? drillReal(p.m.rv, k, v) : clamp(v, D.lo, D.hi));
 }
 const HAND_T = { QB: 9.6, RB: 9.2, FB: 9.5, WRX: 9.6, WRZ: 9.3, SLOT: 9.2, TEY: 10, TEH: 9.9, LT: 10.2, LG: 10.1, C: 10, RG: 10.1, RT: 10.2, NT: 10.1, DT: 10, DE: 10, EDGE: 9.9, MLB: 9.7, WLB: 9.6, CB: 9.2, NCB: 9.1, FS: 9.3, SS: 9.4, K: 9.1, P: 9.2 };
 function handSize(spot, ht, z) { return Math.round(clamp((HAND_T[spot] || 9.5) + (ht - SPOTS[spot].body[0]) * 0.07 + z * 0.4, 8, 11.75) * 8) / 8; }
 function genMeasurables(p) {
+  p.m.rv = drillGroup(p.spot);
   const day = gauss(0, 1); for (const k of DRILL_KEYS) p.m[k] = drillDraw(p, k, day);
   return p.m;
 }
@@ -428,31 +459,21 @@ function ensureHand(p) {
   const t = SPOTS[p.spot].t, tilt = p.a && p.a.hnd !== undefined && t.hnd !== undefined ? clamp((p.a.hnd - tMean(t.hnd)) / 12, -1, 1) * 0.4 : 0;
   p.m.hand = handSize(p.spot, p.m.ht, clamp(hashGauss(p.id || 0, 94, 1) * 0.9 + tilt, -2.6, 2.6));
 }
-// Relative Athletic Score: each test as a 0–10 percentile against his position, averaged (size, speed, explosion, agility, strength)
-const RAS_CACHE = {};
-function rasOf(p, peers) {
+// Relative Athletic Score, the way the real one works: each test as a percentile against his position, averaged, and the average itself
+// graded on the curve of the position, so a 5 is ordinary, one man in ten is a 9 and one in ten is under a 1.
+const RAS_TESTS = ['ht', 'wt', ...DRILL_KEYS], LOW_BEST = { forty: 1, ten: 1, cone: 1, shut: 1 };
+function drillNorm(p, k) { const R = REAL_DRILLS[drillGroup(p.spot)], r = R && R[k]; return !r ? null : r.length === 2 || p.m.rv ? r : r.slice(r.length === 6 ? 4 : 2); }
+// 0 to 1, better is higher; v: another number for the same test (a private workout)
+function testPct(p, k, v) {
+  if (v === undefined) v = p.m && p.m[k]; const n = v === undefined || v === null ? null : drillNorm(p, k); if (!n) return null;
+  return normCdf((LOW_BEST[k] ? -1 : 1) * (v - n[0]) / n[1]);
+}
+function rasOf(p) {
   if (!p.m) return null;
   ensureJumps(p);
   if (DRILL_KEYS.filter(k => p.m[k] !== undefined).length < 4) return null; // too little of a workout to score
-  const tests = [['ht', 1], ['wt', 1], ['forty', -1], ['ten', -1], ['vert', 1], ['broad', 1], ['cone', -1], ['shut', -1], ['bench', 1]];
-  // sorted test results per position, cached briefly (a draft board asks for hundreds of these at once)
-  const now = Date.now();
-  if (!RAS_CACHE.t || now - RAS_CACHE.t > 3000 || RAS_CACHE.st !== state) { RAS_CACHE.t = now; RAS_CACHE.st = state; RAS_CACHE.by = {}; }
-  const key = p.pos;
-  if (!RAS_CACHE.by[key]) {
-    const pool = peers || Object.values(state.players).filter(q => q.m && q.pos === p.pos);
-    RAS_CACHE.by[key] = {};
-    for (const [k] of tests) RAS_CACHE.by[key][k] = pool.map(q => { ensureJumps(q); return q.m[k]; }).filter(v => v !== undefined).sort((x, y) => x - y);
-  }
-  let s = 0, n = 0;
-  for (const [k, dir] of tests) {
-    const vals = RAS_CACHE.by[key][k];
-    if (vals.length < 5 || p.m[k] === undefined) continue;
-    const below = vals.filter(v => v < p.m[k]).length, eq = vals.filter(v => v === p.m[k]).length;
-    const pct = (below + eq / 2) / vals.length;
-    s += (dir > 0 ? pct : 1 - pct) * 10; n++;
-  }
-  return n ? Math.round(s / n * 100) / 100 : null;
+  let s = 0, n = 0; for (const k of RAS_TESTS) { const q = testPct(p, k); if (q !== null) { s += q; n++; } }
+  return n < 6 ? null : clamp(Math.round(1000 * normCdf((s / n - 0.5) / REAL_DRILLS[drillGroup(p.spot)].sd)) / 100, 0.01, 10);
 }
 
 // Create a player at `spot` with peak talent q (0 = average starter, +1 ≈ +5 OVR) and current age.

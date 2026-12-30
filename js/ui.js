@@ -2416,10 +2416,10 @@ function workoutNoteHTML(p) {
 }
 function medPill(p) { const g = p.tid === -2 && p.m ? p.m.med : null; return g === 'flag' ? '<span class="pill bad" title="The doctors flagged him. They are not always right.">Medical flag</span>' : g === 'minor' ? '<span class="pill warn" title="The doctors noted a minor concern.">Medical: minor</span>' : ''; }
 function rasColor(r) { return r >= 9 ? '#1f8a4c' : r >= 8 ? '#2fa35f' : r >= 6.5 ? '#7cae3a' : r >= 5 ? '#c9a227' : r >= 3 ? '#d9822b' : '#c94a3a'; }
-function rasHTML(p, peers) {
-  const r = rasOf(p, peers);
+function rasHTML(p) {
+  const r = rasOf(p);
   if (r === null) return '';
-  return `<span class="ras" style="background:${rasColor(r)}" title="Relative Athletic Score: combine results as 0–10 percentiles against every ${p.pos} in the league, averaged">RAS ${r.toFixed(2)}</span>`;
+  return `<span class="ras" style="background:${rasColor(r)}" title="Relative Athletic Score: his size and drills against ${DRILL_PEERS[drillGroup(p.spot)]}, graded on a curve. 5 is ordinary, one in ten is a 9">RAS ${r.toFixed(2)}</span>`;
 }
 // grades by game: one row for each job he did, one column for each game
 const gcBand = v => v >= 80 ? 'e' : v >= 70 ? 'g' : v >= 60 ? '' : v >= 50 ? 'w' : 'b';
@@ -2435,16 +2435,14 @@ function gameLogHTML(p) {
     <tr class="gc-sn"><th>Snaps</th>${log.map(x => `<td>${x.s || 0}</td>`).join('')}<td>${Math.round(avg(log.map(x => x.s || 0)) || 0)}</td></tr></tbody></table></div>
     <div class="sc-fine">80 elite · 70 good starter · 60 decent starter · 50 rotation · below that a liability. A dot is a game where he did too little of that job to grade.${cats.length ? '' : ' Grades by job are charted from his next game on.'}</div>`;
 }
-// combine numbers shaded by percentile against everyone at his position group
+// combine numbers and his size, shaded by percentile against his position
 function physRowsHTML(p) {
-  const peers = Object.values(state.players).filter(q => q.m && q.pos === p.pos);
-  ensureJumps(p); peers.forEach(ensureJumps); ensureHand(p);
-  const x = p.m.x || {}, pw = p.pw || {};
-  return COMBINE.map(([k, l, f, dir], i) => { const v = p.m[k], mine = pw[k];
+  ensureJumps(p); ensureHand(p);
+  const x = p.m.x || {}, pw = p.pw || {}, who = DRILL_PEERS[drillGroup(p.spot)];
+  return COMBINE.map(([k, l, f], i) => { const v = p.m[k], mine = pw[k];
     if (v === undefined) { const w = DRILL_WHY[x[k]] || ['—', '']; return `<div class="ph-r" ${w[1] ? `data-tip="${esc(w[1])}"` : ''}><span>${l}</span><b class="${mine !== undefined ? '' : 'muted'}">${mine !== undefined ? f(mine) + '†' : w[0]}</b></div>`; }
-    const vals = peers.map(q => q.m[k]).filter(z => z !== undefined && z !== null), below = vals.filter(z => z < v).length, raw = vals.length > 1 ? below / (vals.length - 1) : 0.5, pct = Math.round(100 * (dir > 0 ? raw : 1 - raw));
-    const size = k === 'ht' || k === 'wt' || k === 'arm' || k === 'hand';
-    return `<div class="ph-r ${size ? '' : 'hi hi' + (i % 4)}" ${size ? '' : `style="${hiStyle(pct)}"`} data-tip="${ordinal(pct)} percentile among ${esc(p.pos)}s${x[k] === 'p' ? ' · pro day' : ''}${mine !== undefined ? ' · your workout: ' + f(mine) : ''}"><span>${l}</span><b>${f(v)}${x[k] === 'p' ? '*' : ''}${mine !== undefined ? `<em>${f(mine)}†</em>` : ''}</b></div>`; }).join('');
+    const q = testPct(p, k), pct = q === null ? null : Math.round(clamp(100 * q, 1, 99));
+    return `<div class="ph-r ${pct === null ? '' : 'hi hi' + (i % 4)}" ${pct === null ? '' : `style="${hiStyle(pct)}"`} data-tip="${pct === null ? 'Not a drill for his position' : `${ordinal(pct)} percentile among ${who}`}${x[k] === 'p' ? ' · pro day' : ''}${mine !== undefined ? ' · your workout: ' + f(mine) : ''}"><span>${l}</span><b>${f(v)}${x[k] === 'p' ? '*' : ''}${mine !== undefined ? `<em>${f(mine)}†</em>` : ''}</b></div>`; }).join('');
 }
 // the physical sheet for a panel: the same highlighted rows as the player file, in two columns
 function combineHTML(p) { return `<div class="ph-rows two">${physRowsHTML(p)}</div>${workoutNoteHTML(p)}`; }
@@ -2534,22 +2532,23 @@ function advPreK() { const gms = state.phase === 'PRESEASON' && state.pre ? Math
 function cardAdvSrc(p) { if (ui.advScope === 'pre' && p.preS && p.preS.adv && p.preS.snp) return { a: p.preS.adv, season: p.preS.season || state.season, cur: false, pre: true }; return cardAdv(p); }
 function advTag(m) { const q = Math.round(100 * m.pct); return m.dir === 0 ? (q >= 85 ? 'Among the highest' : q <= 15 ? 'Among the lowest' : ordinal(q) + ' percentile') : q >= 90 ? `Top ${Math.max(1, 100 - q)}%` : q <= 10 ? `Bottom ${Math.max(1, q)}%` : ordinal(q) + ' percentile'; }
 function advTone(m) { return m.dir === 0 || m.z === null ? '' : m.z >= 0.8 ? 'good' : m.z <= -0.8 ? 'bad' : ''; }
-// the five drills as a web, each spoke his percentile against his own position
-const SPIDER = [['forty', '40 yard', -1], ['bench', 'Bench', 1], ['shut', 'Shuttle', -1], ['cone', '3-cone', -1], ['vert', 'Vertical', 1]];
-function spiderHTML(p, peers) {
+// the seven drills as a web, each spoke his percentile against his own position: speed at the top, then the jumps, strength, change of direction.
+// A drill he did not do has no point, so it does not read as a bad one.
+const SPIDER = [['forty', '40 yard'], ['ten', '10 split'], ['vert', 'Vertical'], ['broad', 'Broad'], ['bench', 'Bench'], ['cone', '3-cone'], ['shut', 'Shuttle']];
+function spiderHTML(p) {
   if (!p.m) return '';
-  ensureJumps(p); peers = peers || Object.values(state.players).filter(q => q.m && q.pos === p.pos); peers.forEach(ensureJumps);
-  const cx = 115, cy = 94, R = 64, ang = i => (-90 + 72 * i) * Math.PI / 180, pt = (i, r) => `${(cx + Math.cos(ang(i)) * r).toFixed(1)},${(cy + Math.sin(ang(i)) * r).toFixed(1)}`;
+  ensureJumps(p);
+  const cx = 130, cy = 104, R = 64, n = SPIDER.length, ang = i => (-90 + 360 / n * i) * Math.PI / 180, at = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r], pt = (i, r) => at(i, r).map(z => z.toFixed(1)).join(',');
   const val = k => p.m[k] !== undefined && p.m[k] !== null ? p.m[k] : p.pw && p.pw[k] !== undefined ? p.pw[k] : null, x = p.m.x || {};
-  const pcts = SPIDER.map(([k, , dir]) => { const v = val(k); if (v === null) return null; const vals = peers.map(q => q.m[k]).filter(x => x !== undefined && x !== null), below = vals.filter(x => x < v).length, raw = vals.length > 1 ? below / (vals.length - 1) : 0.5; return clamp(dir > 0 ? raw : 1 - raw, 0, 1); });
+  const pcts = SPIDER.map(([k]) => testPct(p, k, val(k)));
   const ring = f => `<polygon points="${SPIDER.map((_, i) => pt(i, R * f)).join(' ')}" class="sp-ring"/>`;
-  const LBL = [[115, 12, 'middle'], [181, 66, 'start'], [158, 160, 'middle'], [72, 160, 'middle'], [49, 66, 'end']];
-  const yr = p.draft ? p.draft.year : p.tid === -2 ? p.draftYear : state.season - (p.exp || 0);
-  return `<div class="ds-lb" style="text-align:center">Measurables · against ${esc(p.pos)}s</div>
-    <svg viewBox="0 0 230 178" class="spider" role="img" aria-label="Combine results as percentiles at his position">${ring(1)}${ring(0.5)}
-    ${SPIDER.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, R).split(',')[0]}" y2="${pt(i, R).split(',')[1]}" class="sp-ax"/>`).join('')}
-    <polygon points="${pcts.map((q, i) => pt(i, R * (q === null ? 0 : 0.08 + 0.92 * q))).join(' ')}" class="sp-me"/>
-    ${SPIDER.map(([k, l], i) => `<text x="${LBL[i][0]}" y="${LBL[i][1]}" text-anchor="${LBL[i][2]}" class="sp-l">${l}</text><text x="${LBL[i][0]}" y="${LBL[i][1] + 13}" text-anchor="${LBL[i][2]}" class="sp-v${val(k) === null ? ' sp-no' : ''}">${val(k) === null ? (x[k] === 'i' ? 'inj' : x[k] === 's' ? 'DNR' : '—') : drillFmt(k, val(k)) + (p.m[k] === undefined ? '†' : x[k] === 'p' ? '*' : '')}<title>${pcts[i] !== null ? ordinal(Math.round(100 * pcts[i])) + ' percentile' + (p.m[k] === undefined ? ' · your private workout' : x[k] === 'p' ? ' · pro day' : '') : (DRILL_WHY[x[k]] || ['', 'No result'])[1]}</title></text>`).join('')}</svg>
+  const lbl = i => { const [lx, ly] = at(i, R + 10), c = Math.cos(ang(i)), s = Math.sin(ang(i)); return [lx.toFixed(1), (s < -0.9 ? ly - 14 : s > 0.8 ? ly + 9 : ly - 2).toFixed(1), Math.abs(c) < 0.2 ? 'middle' : c > 0 ? 'start' : 'end']; };
+  const yr = p.draft ? p.draft.year : p.tid === -2 ? p.draftYear : state.season - (p.exp || 0), rad = q => R * (0.08 + 0.92 * q), done = pcts.map((q, i) => q === null ? null : i).filter(i => i !== null);
+  return `<div class="ds-lb" style="text-align:center">Measurables · against ${DRILL_PEERS[drillGroup(p.spot)]}</div>
+    <svg viewBox="0 0 260 206" class="spider" role="img" aria-label="Combine results as percentiles at his position">${ring(1)}${ring(0.5)}
+    ${SPIDER.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${at(i, R)[0].toFixed(1)}" y2="${at(i, R)[1].toFixed(1)}" class="sp-ax"/>`).join('')}
+    <polygon points="${done.map(i => pt(i, rad(pcts[i]))).join(' ')}" class="sp-me"/>${done.map(i => { const [a, b] = at(i, rad(pcts[i])); return `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="2.2" class="sp-dot"/>`; }).join('')}
+    ${SPIDER.map(([k, l], i) => { const [lx, ly, an] = lbl(i); return `<text x="${lx}" y="${ly}" text-anchor="${an}" class="sp-l">${l}</text><text x="${lx}" y="${(+ly + 12).toFixed(1)}" text-anchor="${an}" class="sp-v${val(k) === null ? ' sp-no' : ''}">${val(k) === null ? (x[k] === 'i' ? 'inj' : x[k] === 's' ? 'DNR' : '—') : drillFmt(k, val(k)) + (p.m[k] === undefined ? '†' : x[k] === 'p' ? '*' : '')}<title>${pcts[i] !== null ? ordinal(Math.round(clamp(100 * pcts[i], 1, 99))) + ' percentile' + (p.m[k] === undefined ? ' · your private workout' : x[k] === 'p' ? ' · pro day' : '') : (DRILL_WHY[x[k]] || ['', 'No result'])[1]}</title></text>`; }).join('')}</svg>
     <div class="small muted" style="text-align:center">${p.tid === -2 ? (p.m.pd ? 'Pro day numbers' : 'This year’s combine') : 'As measured in ' + yr}${SPIDER.some(([k]) => p.m[k] === undefined && val(k) !== null) ? ' · † your workout' : ''}</div>${p.m.inj ? `<div class="small bad" style="text-align:center">Did not work out fully: ${esc(p.m.inj)}</div>` : ''}`;
 }
 // has he topped out, or is there more to come
@@ -2620,7 +2619,7 @@ function scPhysicalHTML(p) {
   const rows = physRowsHTML(p), r = rasOf(p);
   const yr = p.draft ? p.draft.year : p.tid === -2 ? p.draftYear : state.season - (p.exp || 0);
   return `<div class="ds-lb">Physical <span class="sc-lbr">${p.tid === -2 ? (p.m.pd ? 'pro day' : 'this year’s combine') : 'measured ' + yr}</span></div>
-    <div class="sc-ras">${r === null ? '<span class="sc-note">Too little of a workout for an athletic score.</span>' : `<span class="fig-v ph-r hi hi1" style="${hiStyle(r * 10)}" data-tip="Relative athletic score: his drills as percentiles against every ${esc(p.pos)}, averaged">${r.toFixed(2)}</span><span class="sc-note">athletic score out of 10</span>`}</div>
+    <div class="sc-ras">${r === null ? '<span class="sc-note">Too little of a workout for an athletic score.</span>' : `<span class="fig-v ph-r hi hi1" style="${hiStyle(r * 10)}" data-tip="Relative athletic score: his size and drills against ${DRILL_PEERS[drillGroup(p.spot)]}, on a curve. 5 is ordinary, one in ten is a 9">${r.toFixed(2)}</span><span class="sc-note">athletic score out of 10</span>`}</div>
     <div class="ph-rows">${rows}</div>${workoutNoteHTML(p)}${p.tid === -2 && p.m.med && p.m.med !== 'clean' ? `<div class="sc-note ${p.m.med === 'flag' ? 'bad' : 'warn'}" style="margin-top:6px">${p.m.med === 'flag' ? 'The doctors flagged him.' : 'The doctors noted a minor concern.'} They are not always right.</div>` : ''}`;
 }
 function cardAdvHTML(p) {
