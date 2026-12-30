@@ -40,7 +40,7 @@ function faHTML() {
 }
 // every offer you have out, side by side: the terms, what each costs this year, and where it stands
 function faOffersHTML(live) {
-  const u = state.userTid, com = faCommitted(u), left = round2(capRoom(u) - com.amt), ofr = p => faOffers(p).find(o => o.tid === u), agreed = p => { const a = faAgreedWith(p); return !!a && a.tid === u; };
+  const u = state.userTid, com = faCommitted(u), left = round2(capRoom(u) - com.amt), ofr = p => faOffers(p).find(o => o.tid === u);
   const total = o => o.sal !== undefined ? o.sal * o.yrs + o.gtd : o.aav * o.yrs, incs = o => (o.inc || []).reduce((s, x) => s + x.amt, 0);
   if (!live.length) return pxRibbon('No offers out', 'Sit down with an agent from the Available now list. An offer you leave on the table, or one he takes back to his player overnight, shows up here until it is answered or you withdraw it.');
   return pxRibbon('Your offers', `If every one is accepted they take <b>${fmtMoney(com.amt)}</b> of this year's cap and leave you <b class="${left < 0 ? 'bad' : ''}">${fmtMoney(left)}</b>. An offer is binding until he answers, it expires or you withdraw it.`)
@@ -57,7 +57,7 @@ function faOffersHTML(live) {
     { k: 'inc', l: 'Incentives', v: p => incs(ofr(p)), f: p => { const o = ofr(p); return incs(o) ? `<span title="${esc(o.inc.map(x => `${fmtMoney(x.amt)} if he ${incLabel(x)}`).join('; '))}">up to ${fmtMoney(incs(o))}/yr</span>` : '<span class="muted">—</span>'; }, num: 1 },
     { k: 'hit', l: 'Cap hit this year', v: p => faHit(ofr(p)), f: p => fmtMoney(faHit(ofr(p))), num: 1 },
     { k: 'st', l: 'Status', v: p => faStatus(p)[0], f: p => { const x = faStatus(p); return `<span class="fa-st ${x[1]}">${esc(x[0])}</span>`; } },
-    { k: 'x', l: '', f: p => agreed(p) ? '<span class="small muted">Official when the league year opens</span>' : `<button class="sm primary" data-action="faOpen" data-pid="${p.id}" title="Sit down with his agent again">Negotiate</button> <button class="sm" data-action="faPullA" data-pid="${p.id}" title="Take the offer back. His agent will remember it.">Withdraw</button>` },
+    { k: 'x', l: '', f: p => faAgreedMine(p) ? '<span class="small muted">Official when the league year opens, unless his old club beats it</span>' : `<button class="sm primary" data-action="faOpen" data-pid="${p.id}" title="Sit down with his agent again">Negotiate</button> <button class="sm" data-action="faPullA" data-pid="${p.id}" title="Take the offer back. His agent will remember it.">Withdraw</button>` },
   ], live, { sort: 'aav', cls: 'rs-tbl lg-tbl' })}</div>`;
 }
 // the market: the list, and the man you picked

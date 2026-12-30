@@ -495,7 +495,8 @@ function faTire(p, t, n) {
   t.pat -= n === undefined ? 1 : n;
   if (t.pat <= 0 && !t.closed) { t.closed = 'day'; t.log.push({ w: 'a', t: faSay(agentOf(p), 'bye') }); }
 }
-function faOpenCheck(p, t) { const ag = faAgreedWith(p); if (ag && ag.tid !== state.userTid && p.lastTid !== state.userTid) return `He has agreed to terms with ${T(ag.tid).abbr}`; return !t ? 'He is not on the market' : t.closed === 'done' ? 'His agent will not take your calls about him' : t.closed === 'day' ? 'His agent is done for today' : null; }
+function faAgreedMine(p) { const ag = faAgreedWith(p); return !!ag && ag.tid === state.userTid; } // he has given you his word: nothing left to change or take back
+function faOpenCheck(p, t) { const ag = faAgreedWith(p); if (faAgreedMine(p)) return 'He has already agreed to terms with you'; if (ag && ag.tid !== state.userTid && p.lastTid !== state.userTid) return `He has agreed to terms with ${T(ag.tid).abbr}`; return !t ? 'He is not on the market' : t.closed === 'done' ? 'His agent will not take your calls about him' : t.closed === 'day' ? 'His agent is done for today' : null; }
 function faGtdNeed(p, t, yrs) {
   const a = agentOf(p);
   return round2(faGtdWant(p, yrs) * (0.72 + a.d[3] * 0.3 + (t.newPos ? 0.12 : 0)) * faExp(p) * yrs);
@@ -622,6 +623,7 @@ function faStand(pid) {
 function faLeave(pid, deadline) {
   if (negMode(P(pid)) !== 'fa') return 'That only applies on the open market';
   const p = P(pid), t = faTalk(pid); if (!t) return 'He is not on the market';
+  if (faAgreedMine(p)) return 'He has already agreed to terms with you';
   if (t.closed === 'done') return 'His agent will not take your calls about him';
   if (t.step !== 2 || t.aav === null) return 'There is no full offer to leave';
   const a = agentOf(p), o = faTalkOffer(p, t), fit = faUserFits(p, o); if (fit) return fit;
@@ -632,6 +634,7 @@ function faLeave(pid, deadline) {
 }
 function faWithdraw(pid) {
   const p = P(pid), t = state.fa.talks[pid], mine = faOffers(p).find(o => o.tid === state.userTid); if (!mine) return 'You have no offer out';
+  if (faAgreedMine(p)) return 'He has already agreed to terms with you: the deal stands';
   faPull(p, state.userTid); delete state.fa.orders[pid]; agentNote(agentOf(p), p, 'pulled', mine.aav, 0);
   if (t) t.log.push({ w: 'u', t: 'We are pulling the offer.' }, { w: 'a', t: 'I will remember that.' });
   return null;
@@ -639,6 +642,7 @@ function faWithdraw(pid) {
 function faWalk(pid) {
   const p = P(pid), mode = negMode(p); if (!mode) return null;
   if (mode !== 'fa') return null; // with one of your own there is nothing to walk away from: the talk waits where it was left
+  if (faAgreedMine(p)) return 'He has already agreed to terms with you: the deal stands';
   const t = state.fa.talks[pid]; if (!t) return null;
   if (t.step === 2 && t.aav !== null) agentNote(agentOf(p), p, 'walked', t.aav, faAsk(p));
   faPull(p, state.userTid); delete state.fa.orders[pid]; delete state.fa.talks[pid]; return null;
