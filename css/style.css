@@ -1071,6 +1071,7 @@ input, textarea, select, .selectable { -webkit-user-select: text; user-select: t
 .spider { width: 100%; display: block; }
 .sp-ring { fill: none; stroke: var(--line); stroke-width: .8; } .sp-ax { stroke: var(--line); stroke-width: .5; }
 .sp-me { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+.sp-dot { fill: var(--accent); }
 .sp-l { font-size: 10.5px; fill: var(--muted); } .sp-v { font-size: 12px; font-weight: 700; fill: var(--text); }
 .ds-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); gap: 8px; flex-wrap: wrap; align-items: flex-start; }
 @media (max-width: 760px) { .modal-card:has(.dossier) { padding: 14px 12px; } .ds-head { flex-direction: column; padding-right: 40px; } .ds-pills { align-items: flex-start; text-align: left; }

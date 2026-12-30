@@ -161,7 +161,7 @@ function prospectWorkout(p, depth) {
 // what the league makes of a workout: it reads the stopwatch, not the man. A number from a pro day is believed less; a flag from the doctors costs him.
 function workoutHype(p) {
   const m = p.m, t = SPOTS[p.spot].t; let s = 0;
-  for (const [k, main] of [['forty', 'spd'], ['ten', 'bur']]) { if (m[k] === undefined) continue; s += ((m[k] - DRILLS[k].base) / DRILLS[k].per + 2 - (t[main] !== undefined ? tMean(t[main]) : 60)) * (m.pd || (m.x && m.x[k] === 'p') ? 0.7 : 1); }
+  for (const [k, main] of [['forty', 'spd'], ['ten', 'bur']]) { if (m[k] === undefined) continue; s += ((drillOurs(p, k) - DRILLS[k].base) / DRILLS[k].per + 2 - (t[main] !== undefined ? tMean(t[main]) : 60)) * (m.pd || (m.x && m.x[k] === 'p') ? 0.7 : 1); }
   return round1(clamp(s * 0.07 + gauss(0, 0.7) - (m.med === 'flag' ? 1 : m.med === 'minor' ? 0.3 : 0), -2.5, 2.5));
 }
 function workoutDone(p, depth) { prospectWorkout(p, depth); p.per.h0 = p.per.h = workoutHype(p); }
