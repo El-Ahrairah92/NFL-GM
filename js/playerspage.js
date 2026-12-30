@@ -283,6 +283,8 @@ function draftHTML() {
   const pk = currentPick(), onClock = state.phase === 'DRAFT' && pk && pk.owner === u;
   const grade = p => uOvr(p) + 0.55 * p.per.g + ({ QB: 3, RB: -2, K: -22, P: -24 }[p.pos] || 0); // consensus big board
   const ranked = all.slice().sort((a, b) => grade(b) - grade(a)), rankOf = new Map(ranked.map((p, i) => [p.id, i + 1]));
+  // the round he was expected in counts the whole class, the men already taken too, so it does not move as the draft goes on
+  const projOf = new Map(all.concat(d ? d.order.map(o => P(o.pid)).filter(Boolean) : []).sort((a, b) => grade(b) - grade(a)).map((p, i) => [p.id, i + 1]));
   const pros = all.filter(p => inFamily(p, ui.draftPos));
   const next = mine.map(x => [x, slot(x)]).find(([, o]) => !o || !o.pid);
   // the band, the figures
@@ -313,7 +315,7 @@ function draftHTML() {
     { k: 'ovr', l: 'Now', v: tierSort, f: p => tierPill(p) + trueNums(p), title: 'Ready to contribute as…' },
     { k: 'pot', l: 'Upside', v: upSort, f: p => upsidePill(p) },
     { k: 'sk', l: 'Scouting', f: p => `<span class="small muted">${traitsTxt(p)}</span>`, cls: 'px-flex' },
-    { k: 'proj', l: 'Proj', v: p => rankOf.get(p.id), f: p => { const r = Math.ceil(rankOf.get(p.id) / 32); return r > 7 ? 'UDFA' : 'Rd ' + r; } },
+    { k: 'proj', l: 'Proj', v: p => projOf.get(p.id), f: p => { const r = Math.ceil(projOf.get(p.id) / 32); return r > 7 ? 'UDFA' : 'Rd ' + r; } },
     { k: 'a', l: '', f: p => onClock ? `<button class="sm primary" data-action="draftPick" data-pid="${p.id}">Draft</button>` : '' },
   ], pros, { sort: 'rk', dir: 1, limit: 300, cls: 'rs-tbl lg-tbl' });
   return lgSheet('px px-dr', pxMast('The draft', `${yr} class · ${status}`, next ? (next[1] ? `#${next[1].pick}` : `Rd ${next[0].round}`) : '—', next ? `your next pick · round ${next[0].round}` : 'no pick left in this draft'), figs,

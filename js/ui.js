@@ -295,7 +295,7 @@ function goButtonsHTML() {
   let sim2 = '';
   if (state.phase === 'REG') sim2 = '<button class="sm" data-action="simPlayoffs" title="Sim to the playoffs">⏩ Playoffs</button>';
   else if (state.phase === 'PLAYOFFS') sim2 = '<button class="sm" data-action="simPlayoffs" title="Finish the playoffs">⏩ Finish</button>';
-  else if (state.phase === 'DRAFT') sim2 = '<button class="sm" data-action="simDraft" title="Sim the rest of the draft">⏩ Draft</button>';
+  else if (state.phase === 'DRAFT') sim2 = '<button class="sm" data-action="simDraft" title="Sim the rest of the draft">⏩ Draft</button>' + (canSimNext() ? '<button data-action="simNextPick" title="The club on the clock picks, then the draft stops">Sim Next Pick</button>' : '');
   const go = watchable() ? `<button class="primary" data-action="watchGo" title="Play the game and watch it, play by play">▶ Watch</button><button data-action="continue" title="Play it and go straight to the result">${continueLabel().replace('▶ Play', 'Quick sim')}</button>` : `<button class="primary" data-action="continue">${continueLabel()}</button>`;
   return `${sim2}<button class="sm" data-action="simYear" title="Auto-manages your team through the rest of this season and the offseason">⏭ Season</button>${go}`;
 }
@@ -426,7 +426,7 @@ function mobileNavHTML() {
   const sims = state.phase === 'REG' ? [['simPlayoffs', '⏩ Sim to the playoffs']] : state.phase === 'PLAYOFFS' ? [['simPlayoffs', '⏩ Finish the playoffs']] : state.phase === 'DRAFT' ? [['simDraft', '⏩ Sim the draft']] : [];
   const menu = !pop ? '' : `<div class="mpop-bg" data-action="mPop" data-h=""></div><div class="mpop"><div class="mpop-h">${pop[1]}</div>${pop[2].map(([k, l]) => `<button class="${k === v ? 'on' : ''}" data-action="nav" data-view="${k}">${l}${k === hot ? '<i class="nav-dot"></i>' : ''}</button>`).join('')}
     ${pop[0] === 'settings' ? [...sims, ['simYear', '⏭ Sim to next season']].map(([a, l]) => `<button class="mpop-x" data-action="${a}">${l}</button>`).join('') : ''}</div>`;
-  return `${menu}<div class="mdock"><div class="mgo"><div class="mgo-w"><b>${state.season} · ${PHASE_LABEL[state.phase]}${state.phase === 'REG' ? ' · Wk ' + state.week : ''}</b><span>${esc(t.abbr)} ${watchOn() ? '' : recOf(t.id, standings())} · cap ${fmtMoney(capRoom(t.id))}</span></div>${watchable() ? `<button class="primary" data-action="watchGo">▶ Watch</button><button data-action="continue">Sim</button>` : `<button class="primary" data-action="continue">${continueLabel()}</button>`}</div>
+  return `${menu}<div class="mdock"><div class="mgo"><div class="mgo-w"><b>${state.season} · ${PHASE_LABEL[state.phase]}${state.phase === 'REG' ? ' · Wk ' + state.week : ''}</b><span>${esc(t.abbr)} ${watchOn() ? '' : recOf(t.id, standings())} · cap ${fmtMoney(capRoom(t.id))}</span></div>${watchable() ? `<button class="primary" data-action="watchGo">▶ Watch</button><button data-action="continue">Sim</button>` : `${canSimNext() ? '<button data-action="simNextPick">Next Pick</button>' : ''}<button class="primary" data-action="continue">${continueLabel()}</button>`}</div>
     <nav class="mnav">${tree.map(([k, l, subs]) => `<button class="${k === cur ? 'on' : ''} ${pop && pop[0] === k ? 'open' : ''}" data-action="navHead" data-h="${k}"><i>${NAV_ICON[k]}</i><span>${l}${hot && k !== cur && subs.some(y => y[0] === hot) ? ' •' : ''}</span></button>`).join('')}</nav></div>`;
 }
 function pageHTML() {
@@ -3251,6 +3251,31 @@ function stepContinue() {
     case 'WAIVERS': { const r = resolveWaivers(); if (!state.settings.autoUser) ui.wvResult = r; if (view === 'waivers') view = 'home'; break; }
   }
 }
+// one pick has gone in: if you are up next, the other clubs call about your pick
+function draftStop() { const pk = state.phase === 'DRAFT' && currentPick(); if (pk && pk.owner === state.userTid && !state.settings.autoUser) draftUserOffers(); }
+const canSimNext = () => { const pk = state.phase === 'DRAFT' && currentPick(); return !!pk && pk.owner !== state.userTid; };
+// the plain question before the league moves on
+function advanceAsk() {
+  const q = (title, what, yes, extra) => ({ title, body: `Are you sure you want to ${what}?${extra ? `<br><br>${extra}` : ''}`, yes, no: 'Not yet' });
+  switch (state.phase) {
+    case 'REG': return q(`Play week ${state.week}?`, `play week ${state.week}`, 'Play the week');
+    case 'PLAYOFFS': return q(`Play the ${ROUND_NAMES[state.playoffs.round]} round?`, 'play the next round of the playoffs', 'Play the round');
+    case 'RECAP': return q('Start the offseason?', 'close the season and start the offseason', 'Start the offseason');
+    case 'COACHES': return (state.car ? state.car.day : 0) >= CAROUSEL_DAYS - 1 ? q('Close the coaching search?', 'close the coaching search and move on to re-signing', 'Close the search') : q('Advance to the next day?', 'advance to the next day of the coaching search', 'Next day');
+    case 'RESIGN': return q('Done re-signing?', 'finish re-signing and open free agency', 'Open free agency');
+    case 'FA': {
+      if (!state.fa || !state.fa.off) return q('Advance to the next day?', 'advance to the next day of free agency', 'Next day');
+      const live = faCommitted(state.userTid).n, un = Object.keys(state.fa.talks).filter(id => P(+id) && faUnsent(P(+id))).length;
+      const note = [live ? `You have <b>${live}</b> live offer${live === 1 ? '' : 's'} out.` : 'You have no live offers out.', un ? `<b>${un}</b> number${un === 1 ? '' : 's'} you named ${un === 1 ? 'is' : 'are'} <b>not on the table</b>: see Outstanding offers.` : ''].filter(Boolean).join(' ');
+      if (faTampering() && state.fa.day >= FA_TAMPER - 1) return q('Open the league year?', 'end the negotiating window and open the league year', 'Open the league year', note);
+      return state.fa.day >= FA_DAYS - 1 ? q('Close free agency?', 'close free agency and go to the draft', 'Close free agency', note) : q('Advance to the next day?', 'advance to the next day of free agency', 'Next day', note); }
+    case 'DRAFT': return !state.draft.order.slice(state.draft.idx).some(o => o.owner === state.userTid) ? q('Finish the draft?', 'sim the rest of the draft', 'Finish the draft', 'You have no picks left in it.') : q('Sim to your next pick?', 'sim every pick until you are on the clock', 'Sim to my pick');
+    case 'UDFA': return q('Send your offers?', `send your offers and finish round ${(state.udfa ? state.udfa.round : 0) + 1} of rookie free agency`, 'Send offers');
+    case 'PRESEASON': return preCamped() ? q('Play the next preseason game?', 'play the next preseason game', 'Play the game') : q('Run training camp?', 'run the two weeks of training camp', 'Run camp');
+    case 'CUTDOWN': return q('Finalize your cuts?', 'finalize your cuts and go to the waiver wire', 'Finalize cuts');
+    case 'WAIVERS': return q('Start the season?', `process the waiver claims and start the ${state.season + 1} season`, 'Start the season');
+  }
+}
 function phaseLabel() {
   return state.phase === 'PRESEASON' ? 'Playing preseason…' : state.phase === 'REG' ? `Simulating week ${state.week}…` : state.phase === 'PLAYOFFS' ? `Playing ${ROUND_NAMES[state.playoffs.round]}…` : `${PHASE_LABEL[state.phase]}…`;
 }
@@ -3315,40 +3340,42 @@ const actions = {
   watchDone: () => { const W = ui.watch; view = (W && W.back) || 'home'; if (W) { W.done = true; boxModal(W.gid); } render(); },
   watchReplay: d => { closeModal(); ui.watch = { gid: +d.gid, k: 0, back: view }; view = 'watch'; render(); window.scrollTo(0, 0); },
   continue: async () => {
+    let said = false; const sure = async o => { said = true; return ask(o); }; // every advance is confirmed once: a specific warning counts as the question
     if (rosterBlock()) return;
     if (state.phase === 'RESIGN' && !state.settings.autoUser) {
       const n = rosterOf(state.userTid).filter(p => p.expiring).length;
-      if (n && !await ask(`${n} expiring player(s) go to the market. You can still re-sign them during the two-day negotiating window, and beat any deal one of them agrees elsewhere before the league year opens. Continue?`)) return;
+      if (n && !await sure(`${n} expiring player(s) go to the market. You can still re-sign them during the two-day negotiating window, and beat any deal one of them agrees elsewhere before the league year opens. Continue?`)) return;
     }
     if (state.phase === 'UDFA' && !state.settings.autoUser && state.udfa.round >= UDFA_ROUNDS - 1) {
       const n = rosterOf(state.userTid).length + Object.keys(state.udfa.offers).length;
-      if (n < ROSTER_MAX + 8 && !await ask(`This is the last round and you would go to camp with at most ${n} players. Nobody will be signed for you. Open camp anyway?`)) return;
+      if (n < ROSTER_MAX + 8 && !await sure(`This is the last round and you would go to camp with at most ${n} players. Nobody will be signed for you. Open camp anyway?`)) return;
     }
     if (state.phase === 'CUTDOWN' && !state.settings.autoUser) {
       const gone = v => v === 'cut' || v === 'ps';
       const short = rosterShortfalls(state.userTid), have = rosterOf(state.userTid).filter(p => countsOn53(p) && !gone(state.cut.plan[p.id])).length;
-      if ((short.length || have < ROSTER_MAX) && !await ask(`${have < ROSTER_MAX ? `You only have ${have} of ${ROSTER_MAX} roster spots filled. ` : ''}${short.length ? `You are short at: ${short.join(', ')}. ` : ''}Nobody will be signed for you. Start the season anyway?`)) return;
+      if ((short.length || have < ROSTER_MAX) && !await sure(`${have < ROSTER_MAX ? `You only have ${have} of ${ROSTER_MAX} roster spots filled. ` : ''}${short.length ? `You are short at: ${short.join(', ')}. ` : ''}Nobody will be signed for you. Start the season anyway?`)) return;
       const left = have - ROSTER_MAX;
-      if (left > 0) { await ask({ title: 'Roster is not set', body: `You still need to cut ${left} more player${left === 1 ? '' : 's'} to reach ${ROSTER_MAX}. Nobody is cut for you: make the calls on the Preseason page, or press "Use the staff's recommendations" there.`, yes: 'Go to the cuts', no: 'Close' }); view = 'pre'; ui.preTab = 'cut'; render(); return; }
+      if (left > 0) { await sure({ title: 'Roster is not set', body: `You still need to cut ${left} more player${left === 1 ? '' : 's'} to reach ${ROSTER_MAX}. Nobody is cut for you: make the calls on the Preseason page, or press "Use the staff's recommendations" there.`, yes: 'Go to the cuts', no: 'Close' }); view = 'pre'; ui.preTab = 'cut'; render(); return; }
     }
     if (state.phase === 'COACHES' && !state.settings.autoUser && state.car && state.car.raids && state.car.raids.length) {
-      if (!await ask({ title: 'Unanswered offers', body: 'These coaches leave your staff if you advance without answering:', list: state.car.raids.map(r => `${cname(C(r.cid))} → ${T(r.tid).abbr} ${roleName(r.role).toLowerCase()}`), yes: 'Let them go', no: 'Go back', danger: true })) { view = 'coaches'; render(); return; }
+      if (!await sure({ title: 'Unanswered offers', body: 'These coaches leave your staff if you advance without answering:', list: state.car.raids.map(r => `${cname(C(r.cid))} → ${T(r.tid).abbr} ${roleName(r.role).toLowerCase()}`), yes: 'Let them go', no: 'Go back', danger: true })) { view = 'coaches'; render(); return; }
     }
-    if (state.phase === 'DRAFT' && !state.settings.autoUser) { const pk = currentPick(); if (pk && pk.owner === state.userTid && !await ask({ title: 'Let the staff make this pick?', body: `You are on the clock at pick ${pk.inRound} of round ${pk.round}. The staff will choose for you.`, yes: 'Let the staff pick', no: 'I will pick' })) return; }
+    if (state.phase === 'DRAFT' && !state.settings.autoUser) { const pk = currentPick(); if (pk && pk.owner === state.userTid && !await sure({ title: 'Let the staff make this pick?', body: `You are on the clock at pick ${pk.inRound} of round ${pk.round}. The staff will choose for you.`, yes: 'Let the staff pick', no: 'I will pick' })) return; }
     if ((state.phase === 'REG' || state.phase === 'PLAYOFFS' || state.phase === 'PRESEASON') && !state.settings.autoUser && userMatchup()) {
       const pr = chartProblems(state.userTid);
-      if (pr.length && !await ask(`Your depth chart is not complete:\n\n${pr.slice(0, 8).map(p => '• ' + p.text).join('\n')}${pr.length > 8 ? '\n• and ' + (pr.length - 8) + ' more' : ''}\n\nThe staff will fill these gaps for this game only (your chart is not changed). Play anyway?`)) { view = 'depth'; render(); return; }
+      if (pr.length && !await sure(`Your depth chart is not complete:\n\n${pr.slice(0, 8).map(p => '• ' + p.text).join('\n')}${pr.length > 8 ? '\n• and ' + (pr.length - 8) + ' more' : ''}\n\nThe staff will fill these gaps for this game only (your chart is not changed). Play anyway?`)) { view = 'depth'; render(); return; }
     }
     if ((state.phase === 'REG' || state.phase === 'PLAYOFFS') && !state.settings.autoUser && userMatchup()) {
       const short = lineupShort(state.userTid);
-      if (short.length && !await ask(`You are short-handed at ${short.join(', ')}. Nobody will be promoted or signed for you. Play anyway?`)) return;
+      if (short.length && !await sure(`You are short-handed at ${short.join(', ')}. Nobody will be promoted or signed for you. Play anyway?`)) return;
     }
     if (state.phase === 'REG' || state.phase === 'PLAYOFFS' || state.phase === 'PRESEASON') {
-      if (state.phase === 'PRESEASON' && !state.pre) { if (!await ask({ title: 'Open training camp?', body: 'Camp opens with a staff meeting and the reps chart: who works where, and with which string. Nothing is practiced until you say so. Other clubs fill their camp rosters now.', yes: 'Open camp', no: 'Not yet' })) return; startPreseason(); view = 'meeting'; save(); render(); window.scrollTo(0, 0); return; }
-      if (state.phase === 'PRESEASON' && state.pre && !preCamped() && !state.settings.autoUser) { campRun(); ui.preTab = 'roster'; ui.rosView = 'pos'; ui.trkSort = { k: 'rank', d: 1 }; view = 'pre'; save(); render(); window.scrollTo(0, 0); return; } // two weeks of camp, then stop and look
-      if (state.settings.gamePopups !== false && userMatchup()) { pregameModal(); return; }
+      if (state.phase === 'PRESEASON' && !state.pre) { if (!await sure({ title: 'Open training camp?', body: 'Camp opens with a staff meeting and the reps chart: who works where, and with which string. Nothing is practiced until you say so. Other clubs fill their camp rosters now.', yes: 'Open camp', no: 'Not yet' })) return; startPreseason(); view = 'meeting'; save(); render(); window.scrollTo(0, 0); return; }
+      if (state.phase === 'PRESEASON' && state.pre && !preCamped() && !state.settings.autoUser) { if (!said && !await sure(advanceAsk())) return; campRun(); ui.preTab = 'roster'; ui.rosView = 'pos'; ui.trkSort = { k: 'rank', d: 1 }; view = 'pre'; save(); render(); window.scrollTo(0, 0); return; } // two weeks of camp, then stop and look
+      if (state.settings.gamePopups !== false && userMatchup()) { pregameModal(); return; } // the preview is the question: nothing is played until you choose there
+      if (!said && !await sure(advanceAsk())) return;
       playWeek(false);
-    } else { stepContinue(); pruneWatch(newestWatchGid()); save(); render(); if (ui.udfaResult) { const r = ui.udfaResult; ui.udfaResult = null; udfaResultModal(r); } if (ui.wvResult) { const r = ui.wvResult; ui.wvResult = null; waiverResultModal(r); } }
+    } else { if (!said && !await sure(advanceAsk())) return; stepContinue(); pruneWatch(newestWatchGid()); save(); render(); if (ui.udfaResult) { const r = ui.udfaResult; ui.udfaResult = null; udfaResultModal(r); } if (ui.wvResult) { const r = ui.wvResult; ui.wvResult = null; waiverResultModal(r); } }
   },
   playGame: d => { closeModal(); ui.watchIntent = false; playWeek(d.recap === 'watch' ? 'watch' : d.recap !== '0'); },
   popupsOff: () => { state.settings.gamePopups = false; save(); closeModal(); playWeek(false); toast('Game popups off. Turn them back on in Settings.'); },
@@ -3358,6 +3385,13 @@ const actions = {
     if (!await ask(ph === 'REG' ? { title: 'Sim to the playoffs?', body: `The rest of the regular season is played back to back${state.week ? ` (from week ${state.week})` : ''}. In between games you will not get to:`, list: ['Adjust your depth chart or game plan', 'Replace injured players or work the waiver wire', 'Change the practice plan'], yes: 'Sim to the playoffs', no: 'Keep playing' } : { title: 'Finish the playoffs?', body: 'Every remaining playoff game is played without stopping, yours included.', yes: 'Finish the playoffs', no: 'Keep playing' })) return;
     if (ph === 'REG') runSteps(simWeek, () => state.phase !== 'REG', phaseLabel);
     else runSteps(simPlayoffRound, () => state.phase !== 'PLAYOFFS', phaseLabel);
+  },
+  simNextPick: async () => { // the club on the clock picks, and the draft stops there
+    const pk = currentPick(); if (state.phase !== 'DRAFT' || !pk || (pk.owner === state.userTid && !state.settings.autoUser)) return;
+    if (!await ask({ title: 'Sim the next pick?', body: `Are you sure you want to sim the next pick? <b>${esc(T(pk.owner).abbr)}</b> is on the clock at #${pk.pick}, round ${pk.round}.`, yes: 'Sim the pick', no: 'Not yet' })) return;
+    if (currentPick() !== pk) return;
+    simDraftPick(); draftStop(); const p = P(pk.pid); if (p) toast(`#${pk.pick} ${T(pk.owner).abbr}: ${p.lbl} ${pname(p)}`);
+    save(); render();
   },
   simDraft: async () => {
     if (!await ask({ title: 'Sim the rest of the draft?', body: 'The staff makes <b>every pick you have left</b>, by its own board and its own read of your needs.', yes: 'Sim the draft', no: 'Keep picking' })) return;
@@ -3536,10 +3570,10 @@ const actions = {
   srchReset: () => { ui.search = Object.assign({}, SEARCH_DEF); render(); },
   rosterPos: d => { ui.rosterPos = d.pos; render(); },
   newsMine: d => { ui.newsMine = d.v === '1'; render(); },
-  draftOffer: d => { const err = draftAcceptOffer(+d.i); if (err) toast(err); else { toast('Trade made.'); simDraftToUser(); } save(); render(); },
+  draftOffer: d => { const err = draftAcceptOffer(+d.i); if (err) toast(err); else { toast('Trade made.'); draftStop(); } save(); render(); },
   draftPick: d => {
     draftPlayer(+d.pid);
-    simDraftToUser();
+    draftStop(); // the draft waits for you: one pick, or on to your next
     save(); render();
   },
   fireCoach: async d => { const c = staffCoach(T(state.userTid), d.role); if (!c) return; const owed = owedIfFired(c); if (!await ask({ title: `Let ${cname(c)} go?`, body: owed ? `He is owed <b>${fmtMoney(owed)}</b>, which stays on this year's staff budget.` : 'Nothing is owed on his deal.', yes: 'Let him go', no: 'Keep him', danger: true })) return; const err = userFire(d.role); if (err) toast(err); closeModal(true); save(); render(); },
