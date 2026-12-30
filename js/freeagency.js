@@ -459,7 +459,7 @@ function faRumor(p) {
 // talk = { step (1 role, 2 commitment, 3 salary), pat, pat0, log: [{w: 'a'|'u', t}], jobs, role, share, newPos, yrs, gtd, aav, load, S (the number he is holding out for), closed (null|'day'|'done'), stood }
 const FA_LINES = {
   hard: { open: ['You called me. Tell me why.', 'My phone has not stopped. Make it worth the time.'], roleOk: ['Fine. That is the job he expects.', 'Good. Then we are talking about the same player.'], no: ['Not close.', 'That number insults him.', 'I will pretend I did not hear that.'], near: ['Closer. Not there.', 'You are in the room now. Keep going.'], yes: ['Done. Send the paper.', 'You have a deal.'], bye: ['We are finished for today.', 'I have other calls to make.'] },
-  warm: { open: ['Good to hear from you. He likes what you are building.', 'Glad you called. Let us see if we can get this done.'], roleOk: ['He will be glad to hear that.', 'That is what he was hoping you would say.'], no: ['I cannot take that to him. I wish I could.', 'We are a ways apart, friend.'], near: ['We are getting close. Help me a little more.', 'I can almost sell that.'], yes: ['He is going to be very happy. Deal.', 'That works. Let us get it signed.'], bye: ['Let us sleep on it and talk tomorrow.', 'I need to step away. Call me tomorrow.'] },
+  warm: { open: ['Good to hear from you. He likes what you are building.', 'Glad you called. Let us see if we can get this done.'], roleOk: ['He will be glad to hear that.', 'That is what he was hoping you would say.'], no: ['I cannot take that to him. I wish I could.', 'We are a ways apart, friend.'], near: ['We are getting close. Help me a little more.', 'I can almost sell that.'], yes: ['He is going to be very happy. Deal.', 'That works. Let us get it signed.'], bye: ['We are not there yet. Let us talk tomorrow.', 'I need to step away. Call me tomorrow.'] },
   plain: { open: ['Thanks for the call. Where do you see him?', 'Let us talk. What did you have in mind for him?'], roleOk: ['Understood. That works for us.', 'All right. We can work with that.'], no: ['That does not get it done.', 'We are too far apart on that.'], near: ['That is close. Not quite.', 'Nearly. A little more.'], yes: ['We have a deal.', 'Agreed.'], bye: ['That is enough for today.', 'We will pick this up tomorrow.'] },
 };
 function faTone(a) { return a.d[0] > 0.58 && a.d[1] < 0.55 ? 'hard' : a.d[4] + a.d[5] > 1.15 ? 'warm' : 'plain'; }
@@ -496,6 +496,12 @@ function faTire(p, t, n) {
   if (t.pat <= 0 && !t.closed) { t.closed = 'day'; t.log.push({ w: 'a', t: faSay(agentOf(p), 'bye') }); }
 }
 function faAgreedMine(p) { const ag = faAgreedWith(p); return !!ag && ag.tid === state.userTid; } // he has given you his word: nothing left to change or take back
+// a number you gave his agent that he did not take and that you did not leave with him: nothing is out to the player
+function faUnsent(p) {
+  if (!faInMarket(p)) return null;
+  const u = state.userTid, t = state.fa.talks[p.id], ag = faAgreedWith(p);
+  return t && t.v === 2 && t.step === 2 && t.aav !== null && t.closed !== 'done' && !faOffers(p).some(o => o.tid === u) && !(ag && (ag.tid === u || p.lastTid !== u)) ? t : null;
+}
 function faOpenCheck(p, t) { const ag = faAgreedWith(p); if (faAgreedMine(p)) return 'He has already agreed to terms with you'; if (ag && ag.tid !== state.userTid && p.lastTid !== state.userTid) return `He has agreed to terms with ${T(ag.tid).abbr}`; return !t ? 'He is not on the market' : t.closed === 'done' ? 'His agent will not take your calls about him' : t.closed === 'day' ? 'His agent is done for today' : null; }
 function faGtdNeed(p, t, yrs) {
   const a = agentOf(p);

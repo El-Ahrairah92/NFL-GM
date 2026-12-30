@@ -40,9 +40,23 @@ function faHTML() {
 }
 // every offer you have out, side by side: the terms, what each costs this year, and where it stands
 function faOffersHTML(live) {
+  const un = Object.keys(state.fa.talks).map(id => P(+id)).filter(p => p && faUnsent(p)), T0 = p => state.fa.talks[p.id];
+  // numbers his agent turned down and you did not leave with him
+  const talks = un.length ? pxRibbon('Not on the table', 'You named these numbers in a meeting, but the agent did not take them and you did not leave them with him, so the player is not considering them. Leave one on the table to make it a live offer.')
+    + table('fatalks', [
+    { k: 'pos', l: 'Pos', v: p => FAM_INDEX[p.spot], f: p => pxPos(p) },
+    { k: 'n', l: 'Name', v: p => p.last, f: p => playerLink(p) },
+    { k: 'age', l: 'Age', v: p => p.age, num: 1 },
+    { k: 'ovr', l: 'Tier', v: tierSort, f: p => tierPill(p) + trueNums(p) },
+    { k: 'yrs', l: 'Years', v: p => T0(p).yrs, num: 1 },
+    { k: 'aav', l: 'Your last number', v: p => T0(p).aav, f: p => `<b>${fmtMoney(T0(p).aav)}</b> a year`, num: 1 },
+    { k: 'exp', l: 'Expected', v: p => faExp(p), f: p => `<span class="muted">${faExpTxt(p)}</span>`, num: 1, title: 'What he is expected to cost a year' },
+    { k: 'st', l: 'Status', v: p => T0(p).closed ? 0 : 1, f: p => T0(p).closed ? '<span class="fa-st warn">Agent done for today</span>' : '<span class="fa-st">Still talking</span>' },
+    { k: 'x', l: '', f: p => `<button class="sm primary" data-action="faLeaveA" data-pid="${p.id}" title="Make your last number a live offer. It is binding.">Leave it on the table</button> <button class="sm" data-action="faOpen" data-pid="${p.id}">Negotiate</button>` },
+  ], un, { sort: 'aav', cls: 'rs-tbl lg-tbl' }) : '';
   const u = state.userTid, com = faCommitted(u), left = round2(capRoom(u) - com.amt), ofr = p => faOffers(p).find(o => o.tid === u);
   const total = o => o.sal !== undefined ? o.sal * o.yrs + o.gtd : o.aav * o.yrs, incs = o => (o.inc || []).reduce((s, x) => s + x.amt, 0);
-  if (!live.length) return pxRibbon('No offers out', 'Sit down with an agent from the Available now list. An offer you leave on the table, or one he takes back to his player overnight, shows up here until it is answered or you withdraw it.');
+  if (!live.length) return talks ? `<div class="rs-scroll lg-scroll">${talks}</div>` : pxRibbon('No offers out', 'Sit down with an agent from the Available now list. An offer you leave on the table, or one he takes back to his player overnight, shows up here until it is answered or you withdraw it.');
   return pxRibbon('Your offers', `If every one is accepted they take <b>${fmtMoney(com.amt)}</b> of this year's cap and leave you <b class="${left < 0 ? 'bad' : ''}">${fmtMoney(left)}</b>. An offer is binding until he answers, it expires or you withdraw it.`)
     + `<div class="rs-scroll lg-scroll">${table('faoffers', [
     { k: 'pos', l: 'Pos', v: p => FAM_INDEX[p.spot], f: p => pxPos(p) },
@@ -58,7 +72,7 @@ function faOffersHTML(live) {
     { k: 'hit', l: 'Cap hit this year', v: p => faHit(ofr(p)), f: p => fmtMoney(faHit(ofr(p))), num: 1 },
     { k: 'st', l: 'Status', v: p => faStatus(p)[0], f: p => { const x = faStatus(p); return `<span class="fa-st ${x[1]}">${esc(x[0])}</span>`; } },
     { k: 'x', l: '', f: p => faAgreedMine(p) ? '<span class="small muted">Official when the league year opens, unless his old club beats it</span>' : `<button class="sm primary" data-action="faOpen" data-pid="${p.id}" title="Sit down with his agent again">Negotiate</button> <button class="sm" data-action="faPullA" data-pid="${p.id}" title="Take the offer back. His agent will remember it.">Withdraw</button>` },
-  ], live, { sort: 'aav', cls: 'rs-tbl lg-tbl' })}</div>`;
+  ], live, { sort: 'aav', cls: 'rs-tbl lg-tbl' })}${talks}</div>`;
 }
 // the market: the list, and the man you picked
 function faMarketHTML() {
