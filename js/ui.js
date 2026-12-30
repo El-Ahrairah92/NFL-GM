@@ -1627,6 +1627,7 @@ function faControlsHTML(p) {
   const seg = (fk, opts) => `<span class="seg">${opts.map(([v, l]) => `<button class="sm ${String(i[fk]) === String(v) ? 'on' : ''}" data-action="faSeg" data-pid="${p.id}" data-f="${fk}" data-v="${v}">${l}</button>`).join('')}</span>`;
   const num = (fk, w, extra) => `<input type="number" step="0.1" min="0" data-fain="${fk}" data-pid="${p.id}" ${extra || ''} value="${fk === 'amt' ? '' : i[fk]}" style="width:${w}px">`;
   if (!t) return '';
+  if (faAgreedMine(p)) return '<div class="small muted" style="margin-top:8px">He has agreed to terms with you. It becomes official when the league year opens, unless his old club beats it first.</div>';
   if (t.closed) return `<div class="small muted" style="margin-top:8px">${t.closed === 'done' ? 'The agent will not take your calls about this player again.' : onMkt ? 'The meeting is over for today. Advance the day to talk again.' : 'He has heard enough for now. Come back to it once some time has passed.'}</div>${onMkt ? `<div class="row" style="gap:6px;margin-top:8px"><button class="sm danger" data-action="faWalkA" data-pid="${p.id}">Walk away for good</button></div>` : ''}`;
   let h = '';
   if (t.step === 1) h += `<div class="fa-step"><div class="fa-h">1 · Length and signing bonus</div>
@@ -1665,7 +1666,7 @@ function faNegotiate(pid, replace) {
   const html = `<div class="fa-neg"><div class="fa-neg-top"><div><h2 style="margin:0">${esc(pname(p))} <span class="pill">${esc(p.lbl)}</span> <span class="pill">${mode === 'fa' ? 'Free agent' : mode === 'resign' ? 'Re-signing' : mode === 'tag' ? 'Franchise tag' : 'Extension'}</span></h2>
       <div class="muted small">Age ${p.age} · ${tierOf(p)} · ${sub} · represented by ${agentLink(a)}</div></div>
       <div class="fa-headline" id="faHead">${faHeadHTML(p)}</div></div>
-    ${mine ? `<div class="callout" style="margin:8px 0">Your live offer: <b>${mine.yrs} yr, ${fmtMoney((mine.sal !== undefined ? mine.sal * mine.yrs + mine.gtd : mine.aav * mine.yrs))}</b>, ${fmtMoney(mine.gtd)} to sign · ${mine.night ? 'the agent took it to him: answer tomorrow' : mine.dl ? 'expires tonight' : 'on the table, binding'} <button class="sm" data-action="faPullA" data-pid="${p.id}">Withdraw</button></div>` : ''}
+    ${mine ? `<div class="callout" style="margin:8px 0">Your live offer: <b>${mine.yrs} yr, ${fmtMoney((mine.sal !== undefined ? mine.sal * mine.yrs + mine.gtd : mine.aav * mine.yrs))}</b>, ${fmtMoney(mine.gtd)} to sign · ${faAgreedMine(p) ? 'agreed: official when the league year opens, unless his old club beats it' : mine.night ? 'the agent took it to him: answer tomorrow' : mine.dl ? 'expires tonight' : 'on the table, binding'}${faAgreedMine(p) ? '' : ` <button class="sm" data-action="faPullA" data-pid="${p.id}">Withdraw</button>`}</div>` : ''}
     <div class="fa-neg-grid"><div class="fa-neg-l"><div class="fa-doc" id="faDoc">${faDocHTML(p)}</div><div id="faCap">${faCapTableHTML(p)}</div></div>
       <div class="fa-neg-r"><div class="fa-agent"><b>${esc(agentName(a))}</b> <span class="muted small">· across the table</span></div>
         <div class="fa-log" id="faLog">${t.log.map(l => `<div class="fa-line ${l.w}"><span>${esc(l.t)}</span></div>`).join('')}</div>
@@ -1683,11 +1684,12 @@ function faSitHTML(p) {
   let h = `<div class="fa-agent"><div><b>${agentLink(a)}</b> <span class="muted small">· agent, ${agentAge(a)}</span></div>
     <div class="small muted">${cl.length ? 'Also represents ' + cl.map(x => playerLink(x, true)).join(', ') : 'A small client list'}</div>
     ${hist.length ? `<div class="small muted">Your dealings: ${hist.map(x => `${esc(x.n)} ${x.s} — ${x.r === 'signed' ? `signed, ${fmtMoney(x.aav)}/yr${x.ask ? ` (opened at ${fmtMoney(x.ask)})` : ''}` : x.r === 'lost' ? 'went elsewhere' : x.r === 'pulled' ? 'you pulled your offer' : 'you walked away'}`).join(' · ')}</div>` : ''}</div>`;
-  if (mine) h += `<div class="callout" style="margin:8px 0">Your offer: <b>${mine.yrs} yr, ${fmtMoney(mine.sal !== undefined ? mine.sal * mine.yrs + mine.gtd : mine.aav * mine.yrs)}</b>, ${fmtMoney(mine.gtd)} to sign · ${mine.night ? 'the agent took it to him: answer tomorrow' : mine.dl ? 'expires tonight' : 'on the table, binding'} <button class="sm" data-action="faPullA" data-pid="${p.id}">Withdraw</button></div>`;
+  if (mine) h += `<div class="callout" style="margin:8px 0">Your offer: <b>${mine.yrs} yr, ${fmtMoney(mine.sal !== undefined ? mine.sal * mine.yrs + mine.gtd : mine.aav * mine.yrs)}</b>, ${fmtMoney(mine.gtd)} to sign · ${faAgreedMine(p) ? 'agreed: official when the league year opens, unless his old club beats it' : mine.night ? 'the agent took it to him: answer tomorrow' : mine.dl ? 'expires tonight' : 'on the table, binding'}${faAgreedMine(p) ? '' : ` <button class="sm" data-action="faPullA" data-pid="${p.id}">Withdraw</button>`}</div>`;
   if (t && t.log.length) h += `<div class="fa-log" style="max-height:120px">${t.log.slice(-2).map(l => `<div class="fa-line ${l.w}"><span>${esc(l.t)}</span></div>`).join('')}</div>`;
   { const ag = faAgreedWith(p); if (ag && ag.tid !== u) { // agreed elsewhere in the negotiating window: only his old club can still talk to him
     if (p.lastTid !== u) return h + `<div class="callout" style="margin-top:10px">He has agreed to terms with <b>${esc(T(ag.tid).abbr)}</b>: ${ag.yrs} yr, ${fmtMoney(ag.aav * ag.yrs)}. It becomes official when the league year opens.</div>`;
     h += `<div class="callout" style="margin-top:10px">He has agreed to terms with <b>${esc(T(ag.tid).abbr)}</b>: ${ag.yrs} yr, ${fmtMoney(ag.aav * ag.yrs)}. You are his old club: beat it before the league year opens and he stays.</div>`; } }
+  if (faAgreedMine(p)) return h;
   h += `<div style="margin-top:10px"><button class="primary" data-action="faOpen" data-pid="${p.id}" ${t && t.closed === 'done' ? 'disabled' : ''}>${t ? (t.closed === 'done' ? 'Talks are over' : t.closed ? 'Back to the table (he is done for today)' : 'Back to the table') : 'Negotiate with ' + esc(a.last)}</button></div>`;
   return h + faOrderHTML(p, ord, i);
 }
