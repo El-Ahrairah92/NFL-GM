@@ -17,8 +17,9 @@ const pxRibbon = (label, body, cls) => `<div class="cl-notice px-rib${cls ? ' ' 
 // ---------- free agents ----------
 function faHTML() {
   const u = state.userTid, udfa = state.phase === 'UDFA' && state.udfa, on = faMarketOn(), com = on ? faCommitted(u) : { amt: 0, n: 0 };
-  const fv = ui.faView && (ui.faView !== 'udfa' || udfa) ? ui.faView : udfa ? 'udfa' : 'now';
-  const views = [...(udfa ? [['udfa', 'Undrafted rookies']] : []), ['now', udfa ? 'Veterans' : 'Available now'], ['next', 'Upcoming free agents']];
+  const live = on ? Object.keys(state.fa.off).map(id => P(+id)).filter(p => p && faOffers(p).some(o => o.tid === u)) : []; // the men you have an offer out to
+  const fv = ui.faView && (ui.faView !== 'udfa' || udfa) && (ui.faView !== 'offers' || on) ? ui.faView : udfa ? 'udfa' : 'now';
+  const views = [...(udfa ? [['udfa', 'Undrafted rookies']] : []), ['now', udfa ? 'Veterans' : 'Available now'], ['next', 'Upcoming free agents'], ...(on ? [['offers', 'Outstanding offers', live.length, 'Every offer you have out right now']] : [])];
   const when = on && faTampering() ? `The negotiating window · day ${state.fa.day + 1} of ${FA_TAMPER}` : on ? `Free agency · day ${state.fa.day + 1} of ${FA_DAYS}` : udfa ? `Rookie free agency · round ${state.udfa.round + 1} of ${UDFA_ROUNDS}` : state.phase === 'REG' ? `Week ${state.week} · in-season signings are one-year deals` : esc(PHASE_LABEL[state.phase] || state.phase);
   const pool = Object.values(state.players).filter(p => p.tid === -1 && !p.waiver && !(udfa && isUdfa(p))), best = pool.slice().sort((a, b) => tierSort(b) - tierSort(a))[0];
   const figs = [lgFig('Cap room', `<span class="${capRoom(u) < 0 ? 'bad' : ''}">${fmtMoney(capRoom(u))}</span>`),
@@ -26,16 +27,38 @@ function faHTML() {
     udfa ? lgFig('Offers out', Object.keys(state.udfa.offers).length, fmtMoney(Object.values(state.udfa.offers).reduce((a, b) => a + MIN_SALARY + b, 0))) : null,
     lgFig('Roster', `${rosterCount(u)}<small>/ ${rosterLimit()}</small>`), lgFig('Practice squad', `${psOf(u).length}<small>/ ${PS_MAX}</small>`),
     lgFig('On the market', pool.length, '', 'Veterans without a club'), lgFig('Best available', best ? `${playerLink(best, true)}` : '—', best ? `${esc(best.lbl)} · ${tierOf(best)}` : '')].filter(Boolean);
-  const right = (fv === 'udfa' && Object.keys(state.udfa.offers).length ? lgSel('', 'pxUdfaMine', [['', 'The whole class'], ['1', `My offers (${Object.keys(state.udfa.offers).length})`]], ui.udfaMine ? '1' : '') : '') + (fv === 'udfa' && ui.udfaMine ? '' : pxPosSel('pxFaPos', ui.faPos));
+  const right = (fv === 'udfa' && Object.keys(state.udfa.offers).length ? lgSel('', 'pxUdfaMine', [['', 'The whole class'], ['1', `My offers (${Object.keys(state.udfa.offers).length})`]], ui.udfaMine ? '1' : '') : '') + ((fv === 'udfa' && ui.udfaMine) || fv === 'offers' ? '' : pxPosSel('pxFaPos', ui.faPos));
   const mast = pxMast('Free agents', `${state.season} · ${when}`, fmtMoney(capRoom(u)), on ? `cap room · ${fmtMoney(com.amt)} in ${com.n} live offer${com.n === 1 ? '' : 's'}` : 'cap room');
   const bar = lgBarHTML(views, fv, 'faView', right);
   if (fv === 'next') return lgSheet('px px-fa', mast, figs, bar, upcomingFAHTML());
+  if (fv === 'offers') return lgSheet('px px-fa', mast, figs, bar, faOffersHTML(live));
   if (fv === 'udfa') return lgSheet('px px-fa', mast, figs, bar, udfaHTML());
   // the news from the market and your offers in it
-  const live = on ? Object.keys(state.fa.off).map(id => P(+id)).filter(p => p && faOffers(p).some(o => o.tid === u)) : [];
   const rib = live.length || (on && state.fa.inbox.length) ? `<div class="px-news">${live.length ? `<div class="px-live"><span class="dk-k">Your offers</span>${live.map(p => { const o = faOffers(p).find(x => x.tid === u); return `<button class="px-chip" data-action="faPick" data-pid="${p.id}" title="Select him">${esc(pshort(p))} · ${fmtMoney(o.aav)} × ${o.yrs}${o.night ? ' · answer tomorrow' : o.dl ? ' · tonight' : ''}</button>`; }).join('')}</div>` : ''}
     ${on && state.fa.inbox.length ? `<div class="px-inbox"><span class="dk-k">The market</span><div class="px-ib">${state.fa.inbox.slice(-5).map(x => `<div title="${esc(x)}">${clLinkNames(x)}</div>`).join('')}</div><button class="link" data-action="faInboxX">Clear</button></div>` : ''}</div>` : '';
   return lgSheet('px px-fa', mast, figs, bar, rib + faMarketHTML());
+}
+// every offer you have out, side by side: the terms, what each costs this year, and where it stands
+function faOffersHTML(live) {
+  const u = state.userTid, com = faCommitted(u), left = round2(capRoom(u) - com.amt), ofr = p => faOffers(p).find(o => o.tid === u), agreed = p => { const a = faAgreedWith(p); return !!a && a.tid === u; };
+  const total = o => o.sal !== undefined ? o.sal * o.yrs + o.gtd : o.aav * o.yrs, incs = o => (o.inc || []).reduce((s, x) => s + x.amt, 0);
+  if (!live.length) return pxRibbon('No offers out', 'Sit down with an agent from the Available now list. An offer you leave on the table, or one he takes back to his player overnight, shows up here until it is answered or you withdraw it.');
+  return pxRibbon('Your offers', `If every one is accepted they take <b>${fmtMoney(com.amt)}</b> of this year's cap and leave you <b class="${left < 0 ? 'bad' : ''}">${fmtMoney(left)}</b>. An offer is binding until he answers, it expires or you withdraw it.`)
+    + `<div class="rs-scroll lg-scroll">${table('faoffers', [
+    { k: 'pos', l: 'Pos', v: p => FAM_INDEX[p.spot], f: p => pxPos(p) },
+    { k: 'n', l: 'Name', v: p => p.last, f: p => playerLink(p) },
+    { k: 'age', l: 'Age', v: p => p.age, num: 1 },
+    { k: 'ovr', l: 'Tier', v: tierSort, f: p => tierPill(p) + trueNums(p) },
+    { k: 'yrs', l: 'Years', v: p => ofr(p).yrs, num: 1 },
+    { k: 'aav', l: 'Per year', v: p => ofr(p).aav, f: p => `<b>${fmtMoney(ofr(p).aav)}</b>`, num: 1, title: 'Salary plus a year of the signing bonus' },
+    { k: 'exp', l: 'Expected', v: p => faExp(p), f: p => `<span class="muted">${faExpTxt(p)}</span>`, num: 1, title: 'What he is expected to cost a year' },
+    { k: 'tot', l: 'Total', v: p => total(ofr(p)), f: p => fmtMoney(total(ofr(p))), num: 1 },
+    { k: 'gtd', l: 'Signing bonus', v: p => ofr(p).gtd, f: p => fmtMoney(ofr(p).gtd), num: 1 },
+    { k: 'inc', l: 'Incentives', v: p => incs(ofr(p)), f: p => { const o = ofr(p); return incs(o) ? `<span title="${esc(o.inc.map(x => `${fmtMoney(x.amt)} if he ${incLabel(x)}`).join('; '))}">up to ${fmtMoney(incs(o))}/yr</span>` : '<span class="muted">—</span>'; }, num: 1 },
+    { k: 'hit', l: 'Cap hit this year', v: p => faHit(ofr(p)), f: p => fmtMoney(faHit(ofr(p))), num: 1 },
+    { k: 'st', l: 'Status', v: p => faStatus(p)[0], f: p => { const x = faStatus(p); return `<span class="fa-st ${x[1]}">${esc(x[0])}</span>`; } },
+    { k: 'x', l: '', f: p => agreed(p) ? '<span class="small muted">Official when the league year opens</span>' : `<button class="sm primary" data-action="faOpen" data-pid="${p.id}" title="Sit down with his agent again">Negotiate</button> <button class="sm" data-action="faPullA" data-pid="${p.id}" title="Take the offer back. His agent will remember it.">Withdraw</button>` },
+  ], live, { sort: 'aav', cls: 'rs-tbl lg-tbl' })}</div>`;
 }
 // the market: the list, and the man you picked
 function faMarketHTML() {
