@@ -1,0 +1,1153 @@
+# QB
+ht+ proc+ | mind | Stands tall, sees over the rush, and finds the second window before it opens.
+ht+ proc- | mind | Has the height to see the whole field and still stares at one side of it.
+ht- proc+ | mind | Can't see over his line, so he's learned to throw to where people are going to be.
+ht- pkt+ spd+ | pocket | Short enough to lose behind his own guards, and that's usually when he slips out the other side.
+ht- sacc+ dec+ | throw | Built like a point guard and plays like one. Gets it out early and to the right guy.
+ht+ spd+ | legs | Long strider who covers ten yards before anyone realizes he's running.
+ht+ agi- pkt- | pocket | All knees and elbows when the pocket moves. Tall target, slow feet.
+wt+ str+ pkt+ | pocket | Thick through the base. Rushers bounce off him while he's still looking downfield.
+wt+ spd+ bal+ | legs | Runs like a fullback who happens to have the ball every play. Corners want no part of it.
+wt- pkt+ | pocket | Skinny as a rail and stands in there anyway. Tougher than his frame.
+wt- dur- | body | Slight build that worries me. He takes hits a bigger man shrugs off, and he feels them on Monday.
+wt+ spd- pkt+ | pocket | A statue, but a statue that's hard to knock over.
+arm+ dec- | throw | Trusts his arm the way a gambler trusts his next hand.
+arm+ dec- ego+ | throw | Has never met a window he thought was too small, and he'll tell you so.
+arm+ sacc- | throw | Throws it through a wall. Sometimes it's the wrong wall.
+arm+ dacc+ | deep | The ball jumps off his hand. Safeties back up when he hitches.
+arm+ dacc- | deep | Can throw it out of the stadium and occasionally does.
+arm+ hand+ | throw | Big hands, big arm. Spins it through wind and rain like it's indoors.
+arm- proc+ | mind | Beats you with a pencil, not his arm.
+arm- proc+ dec+ | mind | Knows exactly what his arm can't do and never asks it to.
+arm- dec- | throw | Throws checks his arm can't cash.
+arm- dacc+ | deep | No fastball, but he drops it in the bucket. Plays the touch game because he has to.
+arm- sacc+ | throw | Won't wow you in warmups. By the third quarter you notice nothing has hit the ground.
+arm+ proc+ sacc+ | throw | Sees it early, throws it hard, puts it on the numbers. There isn't a coverage you'd want to live in against him.
+arm++ sacc++ | throw | Makes throws in practice that get the other quarterbacks to stop and watch.
+hand- bsec- | body | Small hands and it shows. The ball gets loose when anybody breathes on him.
+hand- sacc+ | throw | Smaller hands than you'd like, but he found a grip that works and stopped worrying about it.
+hand+ bsec+ | body | Mitts like a catcher. You can hit his arm and still not get the ball out.
+proc+ dec+ pkt+ | mind | Plays the position like he's already seen the film of this game.
+proc+ dec+ int+ | mind | A coach in shoulder pads. Gets his team out of bad plays before you know they were bad.
+proc+ pkt- | pocket | Knows where to go with it, right up until somebody gets near his feet.
+proc- tor+ elu+ | legs | The play drawn on the board is only a suggestion. His best work starts after it falls apart.
+proc- arm+ spd+ | mind | One read, then he trusts his gifts. Some Sundays the gifts are enough.
+proc- int+ | mind | Aces the meeting room, then the live bullets speed everything up on him.
+proc- adapt- | mind | Show him the same look twice and he has it. Show him something new and he's a beat behind.
+proc+ adapt+ | mind | Gets smarter as the game goes. Whatever fooled him in the first quarter won't in the fourth.
+dec+ ego- | makeup | Happy to throw the four-yard pass and let somebody else make the highlight.
+dec+ arm- ego- | makeup | Takes what's there and hands it out like a man splitting a check fairly.
+dec- cons- | throw | You get three great throws and one that ages you. The order is never the same.
+dec- disc- | mind | Freelances. Even his good plays make the coordinator nervous.
+dec- amb+ | throw | Always hunting the big one. Wants to win it on every snap, including the ones where a punt would do.
+sacc+ dacc- | throw | Surgical inside of fifteen yards. Past that, everyone holds their breath.
+sacc- dacc+ | deep | Misses the layups and hits the threes.
+sacc+ dacc+ | throw | Accurate at every level. Receivers don't break stride, and they know it.
+sacc- pkt- | throw | Accuracy goes when the feet go, and the feet go early.
+sacc+ hand+ | throw | Holds it like a baseball and places it like one.
+pkt+ lead+ | makeup | The huddle takes its pulse from him, and his never changes.
+pkt+ temp+ | makeup | Gets hit, gets up, calls the next play in the same voice.
+pkt- spd+ | pocket | First sign of trouble, he's gone. He leaves plenty of clean pockets that way.
+pkt- ht+ | pocket | Big target who feels the rush before it's there.
+pkt- temp- | makeup | Hit him early and he spends the afternoon thinking about it, or arguing about it.
+pkt++ | pocket | You could set off a fire alarm in his pocket and he'd finish the read.
+pkt+ elu- | pocket | Never runs from pressure. Just slides six inches and makes it miss.
+tor+ agi+ | legs | Throws from every platform there is, including a few nobody has named.
+tor+ arm+ | legs | Flick of the wrist on the run and it's forty yards downfield.
+tor- pkt+ | pocket | Keep him on his spot and he'll carve you up. Move him off it and it's a different player.
+tor- agi- | legs | Needs his feet set and his house in order.
+spd+ elu+ | legs | Defends himself like a punt returner. Third and eight isn't safe until he's on the ground.
+spd+ sacc- | legs | Moves the chains with his legs on days his arm won't.
+spd+ ego- wt- | legs | Fast enough to run whenever he wants and smart enough to slide.
+spd++ arm+ | legs | You need a spy, and then you need a second one to help the spy.
+spd- elu- proc+ | mind | Won't outrun anyone in the building, and rarely has to.
+elu+ spd- | legs | Not fast, just slippery. Pass rushers come away with a handful of jersey.
+elu+ dec- | legs | Turns sacks into big plays and throwaways into turnovers.
+str+ elu- pkt+ | pocket | Hard to bring down for a man who doesn't move much. Throws with people hanging on him.
+lead+ pas+ | makeup | First car in the lot. The receivers started showing up early because he does.
+lead+ sacc- | makeup | The locker room would follow him anywhere. Some of his passes, nobody can.
+lead- ego+ arm+ | makeup | All the talent in the world and a huddle that's a little too quiet when he walks in.
+lead- proc+ | makeup | Quiet to a fault. Knows what everybody is supposed to do and won't always say it.
+pas- arm+ | makeup | Gifted, and he knows gifted is usually enough. Wonder what happens the day it isn't.
+pas+ arm- | makeup | Has squeezed every yard out of the arm he was born with.
+int+ amb+ | makeup | Wants to know why, not just what. Wears out coaches in a good way.
+age+ proc+ arm- | mind | The fastball is gone. The answers aren't.
+age+ spd- pkt+ | pocket | Legs left a few years back. Never seems to miss them.
+age- proc+ | mind | Young man with an old man's eyes for a defense.
+age- proc- arm+ | mind | The arm is ready today. The rest of him is still reading the instructions.
+stam+ wt+ | body | Built to take a full season of hits and throw the last pass as hard as the first.
+cons+ dec+ | throw | You know what you're getting every week, and you sleep fine because of it.
+cons- arm+ | throw | One week he's the best player on the field. The next, you check the number on the jersey.
+temp- lead+ | makeup | Will light up a teammate in the huddle, then buy him dinner.
+ht+ arm+ proc- | mind | Looks like a quarterback, throws like a quarterback, and reads it like he left his glasses at home.
+ht- arm- proc+ | mind | Too short, arm's too weak, and he keeps completing passes. Somebody should tell him.
+wt+ arm+ pkt+ | pocket | Big strong man throwing big strong passes with people draped all over him.
+spd+ arm+ proc- | legs | Scares you with his feet, scares you with his arm, and scares his own coaches with his eyes.
+proc+ lead+ temp+ | makeup | Two minutes left, down four, and he's the only one in the stadium having a nice time.
+proc+ dec+ arm- age+ | mind | Every pass is a little slower than it used to be, and it leaves a little sooner to make up for it.
+pas- ego+ arm+ | makeup | Knows he's gifted. Has known it for years. You keep waiting for him to do something about it.
+pkt+ wt- lead+ | makeup | Skinny kid takes a shot in the ribs, gets up, and slaps the lineman who missed the block on the helmet. They'd run through a wall for him.
+sacc+ hand- wt- | throw | Small hands, slight frame, and he could thread a needle from across the street.
+spd- agi- dec+ | legs | Couldn't escape a parked car. Gets rid of it before the car matters.
+elu+ tor+ dec- | legs | Ducks two men, rolls left, and throws it to somebody. We're still working on the somebody.
+# RB
+ht- wt+ str+ | body | A ball of muscle. By the time you find him behind the line, he's already in your lap.
+ht- wt+ bal+ | run | Bowling ball. Hits go off him at odd angles and he keeps rolling.
+ht- elu+ agi+ | run | Gets lost behind the big fellas, then pops out somewhere nobody was looking.
+ht- wt- bal+ | run | Small back who never got the message. Bounces up like he won the collision.
+ht+ spd+ | run | Long legs and a massive stride once he gets going. Turns the corner and the angles are all wrong.
+ht+ bur- spd+ | run | Takes a while to unfold, but once those legs are under him he's gone.
+ht+ bal- | run | Runs tall and gives you plenty to hit.
+ht+ wt+ bal+ | run | Big man, high knees. Tacklers get a choice of bad options.
+ht+ agi- | run | A lot of leg to redirect. Better pointed at something.
+len+ bal+ | run | Mean stiff arm. Keeps tacklers at the end of it like he's holding a door shut.
+len+ bal+ temp- | run | That stiff arm has a little something extra on it, and he likes to let you know.
+len- bal+ | run | Short arms, so he skips the stiff arm and just lowers the boom.
+hand+ bsec+ | ball | Ball disappears into those hands. You'd need a crowbar.
+hand+ hnd+ | rec | Big soft hands. Plucks it like a receiver.
+hand- bsec- | ball | Small hands, loose carry. Every pile makes you nervous.
+hand- hnd+ | rec | Catches it better than hands that size should.
+wt+ bal- | run | Looks like a truck, goes down like a bicycle.
+wt+ str+ elu- | run | One gear, one direction. Bring a friend.
+wt+ spd+ | run | Shouldn't be able to move like that at his size. Safeties find out the hard way.
+wt+ stam+ | body | Gets heavier in the fourth quarter, or it feels that way to the men tackling him.
+wt- spd+ elu+ | run | All lightning. You'd like to see him in a phone booth, but nobody ever gets him in one.
+wt- str- pbk- | block | Willing to stand in there on third down. The blitzer usually appreciates it.
+wt- pbk+ | block | Gives up forty pounds in protection and somehow holds his ground.
+wt- dur- | body | You find yourself counting his touches, and hoping.
+spd+ vis- | run | Outruns his blocking, for better and worse.
+spd+ bur+ | run | Hits the crease and it's a footrace he has already won.
+spd+ bur- | run | Needs a runway. Give him one and he'll land the thing.
+spd+ hnd+ rte+ | rec | Split him out and watch the linebacker look to the sideline for help.
+spd+ hnd- | rec | Nobody can cover him out of the backfield, and most days nobody has to.
+spd- vis+ | run | No breakaway speed, and he's never surprised by where the hole is.
+spd- bal+ str+ | run | Won't outrun you. Has no plans to go around you either.
+spd- elu+ | run | Makes the first man miss and the second man catch up.
+spd++ | run | One missed tackle from the band playing.
+spd- bur+ | run | Explodes for five and gets caught for twenty.
+bur+ vis+ | run | Patient, patient, gone.
+bur+ vis- | run | In a hurry to get to the wrong hole.
+bur- vis+ | run | Sees it a full second before his feet get the news.
+bur- bal+ | run | Slow to start and slow to stop. It takes three men to finish the conversation.
+bur++ | run | Zero to trouble in two steps.
+vis+ bal+ | run | Always falling forward. Second and seven turns into second and five and nobody notices until you add it up.
+vis+ int+ | run | Reads the front like the quarterback does. Knows where the cutback is before the snap.
+vis+ elu- | run | Not much wiggle. Just always seems to be standing where the tackle isn't.
+vis- elu+ | run | Makes four men miss to get back to the line of scrimmage.
+vis- str+ | run | If the hole isn't there he'll go make one, whether that's a good idea or not.
+vis+ age+ | run | The legs have some miles on them. The eyes are brand new.
+elu+ agi+ | run | Leaves people grabbing at the spot he used to be in.
+elu+ bal- | run | Hard to hit, easy to tackle.
+elu- bal+ | run | Doesn't make you miss. Makes you wish you had.
+elu+ ego+ | run | Will dance when four yards are sitting right there. Wants the one they'll show on Monday.
+elu++ | run | Embarrasses somebody every week. Film sessions must be uncomfortable for the other side.
+bal+ pas+ | run | Legs never stop. The whistle is the only thing that tackles him.
+bal++ | run | First contact is more of an introduction.
+str+ pbk+ | block | Blitzers run into him and stop. That's the whole report on his protection.
+str+ pbk- | block | Strong enough to block anyone he can find. Finding them is the trouble.
+str- bal- | run | Arm tackles are enough.
+str+ rte- | rec | Runs the flat route and the other flat route.
+bsec- elu+ | ball | Carries it like a loaf of bread while he's making you miss.
+bsec- ego+ | ball | Has been told about the ball security. Has heard it, anyway.
+bsec+ dec+ | ball | Two hands in traffic every single time. Somebody raised him right.
+bsec+ cons+ | ball | Give it to him with a lead and go warm up the bus.
+hnd+ rte+ | rec | Could make this team as a slot receiver.
+hnd+ elu+ | rec | Throw it to him with ten yards of grass and get out of the way.
+hnd- bal+ | rec | First and second down are his. On third, find him a seat.
+hnd+ spd- | rec | Every quarterback's favorite outlet. Turns nothing into four yards.
+rte+ agi+ | rec | Puts linebackers on skates. Real routes, not just drifting to the flat.
+rte- hnd+ | rec | Catches whatever you throw him. Just don't get fancy about where he's standing.
+pbk+ ego- | block | Picks up the blitz, helps the quarterback up, jogs back to the huddle. Never looks for the camera.
+pbk+ int+ | block | Knows the protection better than a couple of the linemen.
+pbk- spd+ ego+ | block | Seems to think blocking is a thing that happens to other people.
+pbk- disc- | block | Misses his man in protection, then gets a hold of him the wrong way.
+pbk+ wt+ | block | Steps up in the hole and you hear it from the press box.
+pas+ spd- | makeup | Every yard is work, and he likes work.
+pas+ hnd- | makeup | Hands aren't natural. He's on the machine after practice trying to change that.
+pas- spd+ | makeup | Runs hard when the hole is open. When it isn't, you can tell.
+stam+ bal+ | body | Carry number twenty-five looks like carry number three.
+stam- bur+ | body | Dynamite, and it burns about that long. Keep him fresh.
+stam- wt+ | body | Hands on his hips by the third quarter.
+lead+ bal+ | makeup | The sideline stands up when he gets the ball. He runs like he knows it.
+temp- bal+ | run | Finishes runs angry. Occasionally finishes them after the whistle.
+cons- bur+ | run | Five carries for nothing, then he takes one to the house. You have to have the stomach for it.
+dur+ wt+ | body | Never on the injury report. Built out of railroad ties.
+dur- bal+ | body | Plays a violent style in a body that keeps asking him not to.
+age+ bur- | body | Used to beat you to the edge. Now he meets you there.
+age- vis+ | run | Doesn't run like a kid. Lets things develop.
+ego- hnd+ | makeup | Decoy, checkdown, chip, whatever you need. Never heard him ask for the ball.
+adapt+ hnd+ | makeup | Line him up anywhere. He'll have it down by Thursday.
+st+ ego- | makeup | Runs down kicks like it's his only shot at making the club.
+ht- wt+ elu- str+ | run | Square as a mailbox and about as easy to knock over. Not much for detours.
+ht+ spd+ elu- | run | Long stride, straight line. If nobody's in the way he's gone, and if somebody is, well.
+ht+ len+ bal+ | run | Those long arms keep you off him, and by the time you get inside them he's five yards farther on.
+ht- agi+ hnd+ | rec | Little man, quick feet, good hands. Throw him the screen and lose him behind the guards.
+wt+ bal+ pas+ | run | Two hundred and some pounds of not wanting to go down.
+wt+ str+ pbk- | block | Built to be a wall in protection and plays it like a curtain.
+wt- pbk+ pas+ | block | Undersized, overmatched, and in the blitzer's way every single time.
+spd+ elu+ bsec- | ball | Electric. Also, bring a towel, because the ball is on the ground.
+spd+ pas- ego+ | makeup | Glides. Looks wonderful doing it, and would like the hole to be a little bigger, please.
+spd- vis+ bal+ | run | Never the fastest man on the field and somehow always has four yards.
+vis+ hnd+ pbk+ | run | Never has to leave the field. Reads it, catches it, blocks for it.
+bur+ hnd+ ego- | makeup | Could start for some teams. Runs his ten snaps here like they're the whole game.
+bal+ temp- wt+ | run | Lowers the shoulder when he could step out of bounds. Cornerbacks remember.
+age+ vis+ pbk+ | block | The burst is behind him. Third down isn't. Picks up the blitz, finds the crease, gets up slow.
+# FB
+rbk+ wt+ | block | Goes through the hole first and leaves it bigger than he found it.
+rbk+ ht- | block | Low man wins, and he was born the low man.
+rbk+ ego- | makeup | Spends his Sundays making somebody else famous. Seems fine with it.
+rbk+ temp- | block | Linebackers hear him coming, and hear from him after.
+rbk- wt+ | block | Gets to the linebacker and then they sort of dance.
+rbk- spd+ | block | More of a runner in a blocker's jersey.
+rbk++ | block | Collisions you can feel up in row forty.
+bawr+ int+ | block | Hasn't blocked the wrong man all year, as far as I can tell.
+bawr- str+ | block | Hits somebody hard on every play. Now and then it's the right somebody.
+bawr+ pbk+ | block | Smart in protection. The quarterback has stopped checking on him.
+str+ pbk+ | block | Blitzers find out he's back there and don't come through that gap again.
+str+ bal+ | run | Third and one, everybody knows, and it doesn't matter.
+str- rbk+ | block | Wins with angles and stubbornness.
+hnd+ spd- | rec | Sneaks into the flat and nobody covers him, because who covers the fullback?
+hnd+ hand+ | rec | Big mitts. Better receiver than they give him credit for, mostly because they never throw it to him.
+hnd- rbk+ | rec | Catching isn't why he's here.
+bal+ wt+ | run | Give him the ball at the goal line and somebody is going backward.
+pas+ st+ | makeup | Blocks on offense, covers kicks, probably drives the bus.
+pas+ dur+ | body | Nose is always bleeding. Never misses a snap.
+age+ bawr+ | block | Old-school in every way, birthday included.
+len- rbk+ | block | Short arms don't matter when you lead with your face.
+lead+ rbk+ | makeup | You learn a lot about a team from who gives the speech. Here it's the fullback.
+str+ spd- | body | Strong as they come and in no hurry about it.
+str- wt- | body | Small for a job that's mostly running into people.
+rbk- str- | block | Gets to his man. That's about where the good news stops.
+pbk- bawr- | block | Third down isn't for him. He ends up blocking air, or a teammate.
+pbk+ hnd+ | rec | Useful on third down, either in the blitzer's way or open behind him.
+bal- hnd- | run | If the ball's in his hands, something has gone wrong.
+hnd+ rte+ | rec | Runs a better route than a fullback has any use for.
+bawr+ str- | block | Always on the right man. Doesn't always win.
+spd+ hnd+ | rec | Leaks out of the backfield and outruns the linebacker who forgot him.
+vis+ bal+ | run | Would be a decent runner if anyone ever asked.
+rbk+ pas+ | makeup | You couldn't pay most men to do what he does forty times a week in practice.
+rbk+ stam+ | body | Hits as hard on the last play as he did on the first. His neck must be killing him.
+temp- pas+ | makeup | Ornery. The good kind, on most days.
+ht+ rbk- | block | Too tall for the work. Gets stood up in the hole.
+# WR
+spd+ hnd- | rec | Will take your breath away twice a game, once by dropping it.
+spd+ hnd+ | rec | Runs by you, then catches it like it was thrown underhand.
+spd+ rte- | route | All speed, no plan. Runs a great go route and a lot of other things that look like go routes.
+spd+ rte+ | route | Sells the deep one so well that the short one is free.
+spd+ rel- | release | Track star until somebody puts hands on him.
+spd+ rel+ | release | Off the line clean, and then it's too late to have an opinion about it.
+spd+ ht+ | body | Long strider who eats up a cushion before the corner realizes it's gone.
+spd+ ht- | body | Tiny, and somehow he's past you.
+spd+ ht- cth- | rec | Gets as open as anyone alive. Contested, he disappears.
+spd++ | rec | Changes where the safety stands just by jogging onto the field.
+spd++ rte- hnd- | route | Fastest man in the building and still looking for a use for it.
+spd- rte+ | route | Not fast. Open anyway.
+spd- rte+ int+ | route | Wins with geometry. Knows where your help is and runs away from it.
+spd- rte- cth+ | rec | Never open and it never seems to matter. Throw it up there.
+spd- hnd+ | rec | Third and six, you know where it's going, and he catches it for seven.
+spd- ht+ cth+ | rec | Runs like he's wading. Rebounds like he's nine feet tall.
+spd- age+ rte+ | route | Lost a step and replaced it with six tricks.
+bur+ agi+ | route | In and out of a break like it owes him money.
+bur+ spd- | route | Gone for five yards, caught by fifteen. Lives in those five yards.
+bur- spd+ | route | Long runway. Give him thirty yards to get there.
+bur- agi- cth+ | rec | Doesn't shake anybody. Boxes them out instead.
+agi+ ht- | route | Quick as a mouse in a kitchen.
+agi+ rte+ | route | Corner turned around twice on that one. Didn't look like he was sure of his name after.
+agi- ht+ | route | Turns like a school bus. Big, dependable school bus.
+agi- spd+ | route | Straight-line fast. Ask him to stop and you'll be waiting a while.
+rte+ hnd- | rec | Gets open better than he finishes.
+rte+ ego- | route | Runs the clear-out as hard as the one that's for him.
+rte+ disc+ | route | Twelve yards means twelve yards. Quarterbacks love him.
+rte- disc- | route | His twelve-yard route has been anywhere from nine to fifteen.
+rte- age- spd+ | route | Raw as an onion, but nobody runs like that by accident.
+rte++ | route | Every route starts the same way and none of them end there. You could teach a class off his film.
+rel+ str+ | release | Runs through the jam like it's a turnstile.
+rel+ wt+ | release | Small corners get one good punch at him. It doesn't help.
+rel+ agi+ | release | Corner reaches for him and gets a handful of air.
+rel+ wt- | release | Slight, but slippery at the line. You can't jam what you can't touch.
+rel- wt- | release | A strong corner can put him in his pocket for a whole series.
+rel- agi+ | release | Give him a free release and he's a problem. Smart teams don't.
+rel- str- ht+ | release | Long and lean, and corners get right into his chest.
+rel+ len+ | release | Those arms do the work. Swats the punch down and he's by you.
+hnd+ hand+ | rec | Hands like oven mitts, only softer.
+hnd+ hand- | rec | Small hands, and I can't remember the last thing that got through them.
+hnd- hand+ | rec | Huge hands that must be made of something hard.
+hnd- hand- | rec | Fights the ball. Small hands and a lot of body catches.
+hnd- cth+ | rec | Makes the impossible one and drops the one in his lap.
+hnd+ cth- | rec | If it's clean he has it. If there's a body on him, less so.
+hnd+ cons+ | rec | You stop watching the ball once it's headed his way.
+hnd- pas+ | makeup | Last one off the field, still catching tennis balls off a wall. The drops bother him more than they bother us.
+hnd++ | rec | Haven't seen the ball hit the ground near him in a while.
+cth+ len+ | rec | Catch radius like a barn door.
+cth+ jmp+ | rec | Goes up like he left something on a high shelf.
+cth+ ht- | rec | Little guy, big rebounder. Wins fights he has no business being in.
+cth+ temp- | rec | Takes the ball away from people, then hands them an opinion about it.
+cth+ str+ | rec | Fifty-fifty balls aren't fifty-fifty.
+cth- ht+ | rec | All that height and he plays like he's apologizing for it.
+cth- wt- | rec | Hears footsteps over the middle, and at his weight I would too.
+cth++ jmp+ ht+ | rec | Just throw it near the pylon and start walking to the extra point.
+jmp+ spd- | rec | Can't run by you. Can jump over you.
+jmp- ht+ | body | Tall, but he brings that height to the party and nothing on top of it.
+elu+ bur+ | yac | Hand it to him on a screen and enjoy yourself.
+elu+ bal- | yac | Makes you miss, but if you do get a finger on him, he's down.
+elu- hnd+ | yac | Catches it, falls down, moves the chains.
+elu+ ego+ | yac | Runs backward five yards to try for eighty. Every so often, he's right.
+bal+ wt+ | yac | Corners tackling him look like kids hanging off a dad.
+str+ wt+ rbk+ | block | Blocks like he's mad he isn't a tight end.
+rbk+ ego- | block | Fourteenth play of the drive, no targets, and he's still digging out a safety.
+rbk+ wt- | block | Gives up thirty pounds on the edge and won't let go.
+rbk- ego+ | block | You can tell from his stance when it's a run.
+rbk- wt+ | block | Big enough to block anyone and polite enough not to.
+rbk- pas+ | block | Wants to block. Gets in the way, at least.
+bsec- elu+ | yac | Electric with the ball, and holds it like it's electric too.
+ego+ hnd+ | makeup | Wants the ball on every snap. The trouble is, he might be right.
+ego+ hnd- | makeup | Asks for the ball like a star and catches it like a rookie.
+ego+ lead- | makeup | Body language after an incompletion could be read from the upper deck.
+ego- lead+ | makeup | Best receiver in the room, and he's carrying the bags on road trips.
+pas+ spd- | makeup | Nobody gave him the speed. He got the rest himself.
+pas- spd+ | makeup | Natural. I'd love to know what he'd be if it had ever been hard.
+int+ adapt+ | makeup | Learns all three receiver spots like other guys learn a menu.
+int- spd+ | route | Runs very fast, sometimes to the wrong place.
+cons- spd+ | rec | Eight for a hundred and fifty, then a month of rumors.
+temp- rel+ | makeup | Jawing with the corner by the second series. Usually has the better of the argument.
+disc- spd+ | route | So eager to go that he leaves early. Watch the flags.
+stam- spd+ | body | Blows the top off early. By the fourth quarter he's jogging the clear-outs.
+stam+ rte+ | route | Same break in the fourth quarter as the first, against a corner who's sucking wind.
+dur- spd+ | body | A thoroughbred in every sense, including the hamstrings.
+age- cth+ | rec | Kid already plays above grown men.
+age+ hnd+ | rec | Been catching third downs since some of these corners were in middle school.
+ht++ | body | Unfolds out of the huddle.
+wt- ht+ | body | Long and thin. Looks like a strong wind could change the route.
+st+ spd+ | makeup | First one down on every kick. Returners look for him before they look for the ball.
+ht+ jmp+ hnd- | rec | Goes up over everybody, gets both hands on it, and then it gets away from him.
+ht+ spd+ rte- | route | Tall, fast, and running what appears to be his own play.
+ht+ wt+ cth+ | rec | Posts up corners like it's a driveway game against his little brother.
+ht- agi+ rte+ | route | Small and sudden. The corner has the right leverage, the right call, and no chance.
+ht- wt- cth+ | rec | Goes over the middle like a much bigger man told him it was safe.
+ht- rbk+ temp- | block | Smallest man on the field, and he's the one starting it with the linebacker.
+spd+ rel- hnd- | release | He'd run right by you, if he could get off the line, and then you'd want him to catch it.
+spd- rte+ hnd+ | route | Runs like your uncle and catches everything. He'll have seven for eighty and you won't remember one of them.
+spd- hand+ cth+ | rec | No separation and no need for it. Big hands come out of the crowd holding the ball.
+rte+ hnd+ ego- | makeup | Runs it right, catches it, hands the ball to the official. Never been any trouble to anyone but corners.
+rte+ rel+ pas+ | route | You can see the hours in his footwork. Nothing's wasted, nothing's guessed at.
+hnd+ cth+ temp+ | rec | Hit him as he catches it, hit him after, it doesn't change his face or the outcome.
+len+ hand+ cth+ | rec | Arms and hands go on forever. A bad throw to him is really just a different kind of good throw.
+ego+ spd+ rbk- | makeup | On the deep ball he's a blur. On the run play he's a spectator with a good seat.
+spd+ pas- int- | makeup | You can't teach what he has. You can't seem to teach him much of anything else, either.
+age+ spd- rte+ hnd+ | route | Can't run anymore, and it turns out he never really needed to.
+# TE
+rbk+ ego- | block | Seals the end, picks up the linebacker, and never looks back to see if anyone noticed.
+rbk+ ego+ | block | Buries people, then makes sure the whole sideline saw it.
+rbk+ len+ | block | Locks you out with those arms and walks you wherever he feels like going.
+rbk+ wt- | block | Undersized for the dirty work. Does it anyway, mostly out of spite.
+rbk+ wt+ | block | A sixth lineman with an eligible number.
+rbk- rte+ | block | He'll block if you ask. Ask him to run a route instead.
+rbk- wt+ | block | Has the body of a blocker and the interest level of a receiver.
+rbk- pas+ | block | Throws himself at people. It doesn't move them, but you have to respect it.
+rbk+ hnd+ | block | Never has to come off the field, so nobody knows what's coming.
+rbk+ hnd- | rec | Loves contact, tolerates the football.
+rbk++ | block | Defensive ends start leaning the other way by halftime.
+pbk+ bawr+ | block | Leave him on an end by himself and go on with your day.
+pbk+ len- | block | Short arms, quick hands. Gets there first because he can't afford second.
+pbk- spd+ | block | Get him out in the route. That's the best protection he offers.
+bawr- str+ | block | Powerful man, occasionally pointed the wrong way.
+bawr+ adapt+ | block | Shift him, motion him, change it at the line. He'll be on the right guy.
+str+ temp- | block | Plays to the echo of the whistle. Bring extra patience and a rule book.
+str+ rbk- | block | Weight room says one thing, film says another.
+str- rte+ | route | A big receiver who's been told he's a tight end.
+spd+ ht+ | route | Long-striding seam runner. Linebackers turn to run and all they see is his number.
+spd+ wt+ | body | Runs like that at that weight, and defensive backs start making business decisions.
+spd+ hnd- | rec | Gets behind everybody, then it gets exciting.
+spd- rte+ | route | Slow as Sunday and always sitting in the soft spot.
+spd- hnd+ | rec | Runs like he's carrying groceries, but he'll catch everything you throw him.
+spd- rbk+ | body | Two speeds, and both of them are blocking.
+spd++ | route | Name me the linebacker who covers him. I'll wait.
+rte+ int+ | route | Feels zones like a man who's read your playbook.
+rte- ht+ hnd+ | route | Routes are more like directions. Doesn't matter much, just find the tall one.
+rte+ ht+ | route | Too big for the safety, too smooth for the linebacker.
+rte- spd- | route | Gets where he's going eventually.
+hnd+ hand+ | rec | Big soft hands. The ball just goes quiet when it gets there.
+hnd+ cth+ | rec | Quarterbacks in trouble look for him first. It's a good instinct.
+hnd- hand+ | rec | You could palm a pumpkin with those hands. Shame about the football.
+hnd- cth+ | rec | Catches it better with somebody on his back. Leave him alone and he thinks about it.
+hnd+ cth- | rec | Sure hands until the safety shows up.
+cth+ ht+ | rec | In the red zone it's a jump ball with one jumper.
+cth+ len+ | rec | Snags it a yard outside his frame like it was meant for there.
+cth+ str+ | rec | Takes the hit, takes the ball, gets up slow just to annoy you.
+cth+ jmp- | rec | Never leaves the ground. Just puts a big backside on you and waits.
+cth- wt+ | rec | Big body that plays small when the ball is in the air.
+jmp+ ht+ | body | Give him a step and a jump and there's no defense for it.
+elu+ wt+ | yac | Shouldn't be able to wiggle like that. Ask the safety.
+elu- bal+ | yac | No moves whatsoever. Bring three.
+bal+ str+ | yac | Drags people. The chains move with somebody hanging off his back.
+ht- hnd+ | body | Shorter than they draw them up. The quarterback keeps finding him all the same.
+wt- rte+ | body | Not built to hold up inside. Built to make sure he isn't there.
+agi+ rte+ | route | Runs an option route like a slot receiver, at two hundred and whatever pounds.
+agi- rbk+ | block | Fine in a phone booth. Don't make him chase anybody out of it.
+ego- hnd+ | makeup | Two catches or ten, you'd never know from his face.
+ego- pbk+ | makeup | Chips the end, gets out late, catches nothing. Smiles about it.
+ego+ rte+ | makeup | Doesn't love being called a tight end. Loves the contract that goes with receivers.
+lead+ rbk+ | makeup | Linemen treat him as one of theirs. No higher honor.
+pas+ rte- | makeup | Runs the same out-route forty times after practice. It's coming along.
+pas- hnd+ | makeup | Easy catcher, easy smile, easy Wednesday practice.
+int- bawr- | block | Motion gives him trouble. Any motion. His own included.
+stam+ rbk+ | block | Still finishing blocks in the fourth when other people are leaning.
+stam- wt+ | body | A lot of man to haul around. He's shopping for oxygen by the end of a long drive.
+dur- wt+ | body | Big frame, and it seems like there's always one part of it in the shop.
+age+ hnd+ | rec | Been getting open on third and four since before the slot corner could drive.
+age+ rbk+ | block | Every trick in the book, and a few that aren't allowed in it.
+age- ht+ spd+ | body | Still growing into those legs, and already nobody wants to cover him.
+cons- spd+ | rec | Some weeks he's a matchup nightmare. Some weeks you wonder if he made the trip.
+st+ rbk+ | makeup | Lines up on every kicking unit and hits somebody on all of them.
+len+ rbk+ ego- | block | Long arms lock the end out, feet keep going, and he jogs back without a word to anyone.
+ht+ hand+ cth+ | rec | Puts one big hand up over a crowd and the drive keeps going.
+ht+ spd+ hnd- | rec | Gallops down the seam all alone, and the whole sideline crosses its fingers.
+wt+ rbk+ spd- | body | A tackle who wandered into the wrong meeting and stayed.
+wt- rte+ rbk- | body | Really a big receiver. Stop putting him next to the tackle and everyone will be happier.
+spd- rte+ hnd+ | route | Takes him all day to get open and he's open all day.
+rbk+ pbk+ hnd- | block | You could play him at right tackle and not warn anybody.
+str+ rbk+ temp- | block | Enjoys the block a little more after it's over.
+rbk+ hnd+ lead+ | makeup | Does all of it, says the right thing, and the young ones copy how he tapes his wrists.
+# OL
+pbk+ len- | pass | Built like a vending machine. Wins ugly, but he wins.
+pbk+ len+ | pass | Arms like fence posts. Rushers spend the day trying to reach a chest they never get to.
+pbk+ len+ agi+ | pass | Light feet, long reach. Going around him takes so long the play is over.
+pbk- len+ | pass | Longest arms in the room and he lets people inside them.
+pbk- len- | pass | Short arms and late hands. By the time he punches, it's a hug.
+pbk+ agi- | pass | Slow feet, no panic. Takes the right angle and makes you go the long way.
+pbk- agi+ | pass | Dancer's feet, and he sometimes forgets to bring his hands to the dance.
+pbk+ str- | pass | Technician. Never overpowers a soul, and at the end of the day the quarterback is clean.
+pbk- str+ | pass | Strong as an ox, and the rusher just goes around the ox.
+pbk+ str+ | pass | Set your watch, make a sandwich. Nobody's getting home over there.
+pbk- rbk+ | pass | Wants to go forward. Ask him to go backward and it gets interesting.
+pbk++ | pass | Rushers ask to switch sides.
+pbk+ temp+ | pass | Nothing rattles him. Gets beat once a month and has forgotten it by the next snap.
+pbk- temp- | pass | Gets beat, gets mad, gets flagged.
+pbk+ int+ | pass | Sets differently for every rusher he sees. Clearly does the reading.
+rbk+ str+ | run | Moves people against their will.
+rbk+ str+ temp- | run | Finishes blocks into the bench area and has to be reminded where the field ends.
+rbk+ wt+ | run | Leans on you for three quarters and you fold in the fourth.
+rbk+ wt- agi+ | run | Light for the job, quick to it. Cuts you off before you know which way it's going.
+rbk+ ht- | run | Gets under everybody's pads because that's where he lives.
+rbk+ agi+ | run | Pulls like a man late for something, and heaven help the corner in the way.
+rbk+ agi- | run | Don't ask him to go find anybody. Whoever's in front of him, though, is in for it.
+rbk- wt+ | run | Three hundred and change, and it all seems to be going sideways.
+rbk- pbk+ | run | Finesse player. Shields people in the run game more than he moves them.
+rbk- agi+ | run | First one to the linebacker, and then he introduces himself.
+rbk- str- | run | Gets stood up. On the bad ones he gets walked back.
+rbk++ | run | There's a hole on his side whether or not the play called for one.
+rbk+ ego- | run | Pancakes a man, helps him up, jogs back. Like he's done some gardening.
+str+ ht- | body | Low, wide and not going anywhere. Good luck finding the leverage.
+str+ wt+ agi- | body | A refrigerator with a mean streak. Moves about as often as one.
+str- ht+ | body | Tall and a little soft in the middle. Bull rushers have circled the date.
+str- wt+ | body | Big man who doesn't play as big as the scale says.
+str- bawr+ | body | Knows exactly who's about to run him over.
+str++ | body | There's a rumor they ran out of plates.
+agi+ wt+ | body | Dancing bear. Nobody that heavy should be that quiet on his feet.
+agi+ ht+ | body | Long and loose. Moves like somebody stretched a tight end.
+agi- ht+ | body | High-hipped and slow to turn. Speed off the edge makes for a long afternoon.
+agi- wt+ | body | Turns like a barge. Points in one direction very well.
+bur+ rbk+ | run | Off the ball before the defense has finished breathing in.
+bur- pbk- | pass | Late out of his stance and chasing from there.
+spd+ rbk+ | run | Out in front of a screen, he's the scariest thing on the field.
+bawr+ int+ | mind | You won't fool him with a stunt. He's pointing at it before you run it.
+bawr+ lead+ | mind | Runs that huddle from the inside. Everybody waits to hear what he sees.
+bawr+ agi- | mind | Never quick, always there. Football's a lot easier when you know what's coming.
+bawr- agi+ | mind | Gets out beautifully in space and then can't decide who to hit.
+bawr- str+ | mind | Twist inside of him and he'll block the first body he sees with great enthusiasm.
+bawr- adapt- | mind | Prepares for Sunday's front. If they show him another one, clear the area.
+bawr- age- | mind | Sees it a beat late. That's a young man's problem, and most of them outgrow it.
+bawr+ age+ | mind | Seen every stunt twice. Talks the kid next to him through half of them.
+hand+ str+ | body | Big paws. When he gets a hold of your jersey the rep is over.
+hand+ disc- | body | Huge hands, and the officials have noticed where he puts them.
+disc- pbk- | makeup | When he's beat, he grabs. When he's not beat, he still sort of grabs.
+disc+ pbk+ | makeup | Haven't seen a flag on him in ages. Doesn't need to cheat.
+disc- bur+ | makeup | So keen to get out of his stance that he goes without the ball.
+cond- rbk+ | makeup | Defensive linemen keep one eye on their knees around him.
+temp- rbk+ | makeup | Plays with bad intentions, to the whistle and a bit past it.
+temp- lead+ | makeup | Somebody touches the quarterback and he's the first one there.
+temp+ str+ | makeup | Gentle giant till the snap. Gentle giant after it. In between, not so much.
+pas+ str- | makeup | Lives in the weight room and it hasn't quite taken yet.
+pas+ agi- | makeup | Not a natural mover. Every good step he takes is one he practiced.
+pas- str+ | makeup | Mountain of talent that sometimes rests like a mountain.
+lead+ age+ | makeup | The other four line up a little straighter when he's in there.
+ego- pbk+ | makeup | You only hear about linemen when it goes wrong. You never hear about him, and that suits him.
+stam+ wt+ | body | Carries that weight for seventy snaps and asks if there's another series.
+stam- wt+ | body | By the end of a long drive he's blocking on memory.
+dur+ cons+ | body | Pencil him in and lose the eraser.
+dur- ht+ | body | Lots of leg on him, and lots of ways for people to roll into it.
+cons- pbk+ | pass | Shuts a man out for fifty snaps and hands him two sacks on the other five.
+cons+ rbk+ | run | Same block, same result, week after week. Boring in the best way.
+wt- pbk+ | pass | Light in the pants. Wins on timing, because he'd lose on the scale.
+wt- str- | body | Eats all day and it doesn't stick. Power goes right through him.
+ht+ len+ | body | First man off the bus. Looks like he was drawn by a coach.
+adapt+ bawr+ | mind | Played him at three spots, and he acts like he's always been there.
+len- ht- rbk+ str+ | body | Short, square and strong. Didn't pass the eye test and has been passing the other one ever since.
+len+ ht+ pbk- | pass | God gave him everything you'd want in a tackle. Nobody's given him the technique.
+len- agi+ pbk+ | pass | Arms are short, so he beats you with his feet. Always seems to have one more step than the rusher.
+wt+ str+ rbk+ | run | You run behind him and it's like following a snowplow.
+wt+ agi+ rbk+ | run | Three hundred-odd pounds at a dead run with a safety in his sights. I looked away.
+wt- bawr+ pbk+ | pass | Gives up thirty pounds a snap and never gives up the pocket. All of it's between the ears.
+str+ bawr- temp- | mind | Angry, powerful, and not always sure who he's angry at.
+str- pbk+ bawr+ int+ | pass | You watch him get pushed back a yard, then another, and the quarterback never moves his feet. He knows just how much room he has.
+bawr+ lead+ age+ | mind | The old man of the front. Calls it, points at it, blocks it, and tells you about it afterward.
+pas- str+ wt+ | makeup | As big and strong as they come. You'd pay good money to see him annoyed.
+disc- agi- pbk- | pass | Slow feet get him beat, and then his hands get him flagged.
+ego- pbk+ cons+ | makeup | Eleven weeks in a row I forgot to write anything about him. That's my report.
+# DL
+prsh+ len+ | rush | Long-arms people. Blocker ends up on a leash and the quarterback ends up on his back.
+prsh+ len- | rush | Short arms, so he has to win early, and he usually does.
+prsh+ bur+ | rush | By the time the guard gets a hand on him, he's shaking hands with the quarterback.
+prsh+ bur- | rush | Not sudden. Just always has another move ready when the first one stalls.
+prsh+ str+ | rush | Collapses the pocket like a cheap tent.
+prsh+ pas- | rush | Unblockable when he feels like it.
+prsh+ pas+ | rush | Third move, fourth move. He'll still be coming when the ball's in the air.
+prsh- bur+ | rush | First step beats everybody. Second step is still being worked on.
+prsh- str+ | rush | Runs into the blocker very hard, and that's more or less the plan.
+prsh- len+ | rush | Has the reach to keep blockers off him and plays with it folded up.
+prsh- pas+ | rush | Gets his pressures late, on effort, after everyone else has quit.
+prsh- wt+ | rush | Third down is a good time for him to get some water.
+prsh+ int+ | rush | Sets a man up in the first quarter and collects in the fourth.
+prsh++ | rush | Takes two to block him, and that's on the days it works.
+prsh+ shed- | rush | Only has eyes for the quarterback. The runner is welcome to go by.
+shed+ str+ | run | Grabs the blocker, looks over his shoulder, throws him away, makes the tackle.
+shed+ len+ | run | Plays the run at arm's length. Blockers never really get to know him.
+shed+ prsh- | run | Won't get you many sacks. Won't get you gashed either.
+shed- str+ | run | Can hold his ground against a truck but can't seem to get off it.
+shed- wt- | run | Once a guard lands on him, that's where he stays.
+shed- agi+ | run | Quick enough to go around blocks and too willing to do it.
+shed++ | run | Blocks are temporary.
+wt+ str+ | body | A sinkhole. Guards go in there and don't come out.
+wt+ str+ ego- | makeup | Eats two blockers so the linebacker can be famous. Never seems to mind.
+wt+ ht- | body | Fire hydrant. You can't get under him, and there's no point going over.
+wt+ stam- | body | Two good downs and then he's looking at the sideline.
+wt+ bur+ | body | Men that size aren't meant to move first.
+wt+ str- | body | Takes up room. Doesn't always hold it.
+wt- bur+ | body | Too light to sit there and take it, so he's gone before you can hit him.
+wt- shed+ | run | Gives away thirty pounds and doesn't give an inch.
+wt- str- | body | Double-teams move him like furniture.
+wt+ agi+ | body | Built like a boulder, spins like a top.
+ht+ len+ | body | Quarterbacks have to throw around him. Some of them don't.
+ht+ str- | run | Plays tall, and tall men get moved.
+ht+ jmp+ | body | Gets his big paws up in the lane. If he can't reach you, he'll reach the ball.
+ht- str+ | body | Natural leverage. He's already lower than you before he bends his knees.
+ht- prsh+ | rush | Tackles go to punch and find him somewhere around their belt.
+str++ | body | There are men in this league who have been bench-pressed by him against their wishes.
+str+ bur- | body | Slow out of the gate. Then the wall starts moving.
+str- bur+ | body | Get-off and nothing behind it. If you stop the first step, you've stopped the rep.
+bur+ agi+ | rush | Slippery inside. Guards lunge and he isn't there.
+bur+ disc- | makeup | Times the snap like a gambler. Some weeks the flag pays for it.
+bur- prec+ | run | Never first off the ball. Often first to it.
+bur++ | rush | In the backfield before the handoff, asking what took so long.
+agi+ prsh+ | rush | Gets skinny through a gap no man that size should fit in.
+agi- str+ | run | Straight ahead he's a problem. Step to the side and you're fine.
+tkl+ str+ | run | When he gets a hand on a runner, that's the end of the story.
+tkl- bur+ | run | Lives in the backfield and leaves with nothing. Whiffs on the ones he works hardest for.
+tkl+ hand+ | run | Those hands close on a jersey and it's over.
+tkl- shed+ | run | Beats the block, misses the back.
+tkl+ pas+ | run | Makes tackles ten yards downfield, and he started on the nose.
+strp+ hand+ | run | Always clubbing at the ball. Takes a while to pry those paws off it.
+prec+ int+ | mind | Smells a screen from the parking lot.
+prec+ age+ | mind | Doesn't fall for anything anymore.
+prec+ str- | mind | Knows where it's going and gets moved off the spot on his way there.
+prec- bur+ | mind | Plays the game at a hundred miles an hour, about a third of it in the right direction.
+prec- str+ | mind | Traps get him every time. Strongest man on the field, blocked by a fellow he never saw.
+prec- pas+ | mind | Works like mad to get back to where the ball already was.
+temp- str+ | makeup | Plays angry. You'd love it more if it stopped at the whistle.
+temp- prsh+ | makeup | Centers don't like him. I don't think he'd like it if they did.
+cond- shed+ | makeup | Things happen at the bottom of the pile when he's down there.
+lead+ shed+ | makeup | The whole front sets its jaw by watching him.
+ego+ prsh+ | makeup | Has a sack dance for every occasion and enough occasions to need them.
+ego- shed+ | makeup | Holds the double team all day and lets the box score think he was off.
+pas+ wt- | makeup | Motor bigger than the man.
+pas- str+ | makeup | Gifted enough to coast, and there are series where he does.
+stam+ prsh+ | rush | Same get-off on snap sixty. The guard doesn't have the same set.
+stam+ wt+ | body | Big man with a small man's lungs.
+dur- wt+ | body | Lots of weight on those knees, and the trainers know him by his first name.
+age+ prsh+ | rush | First step has slowed. The hands haven't, and they were always the problem.
+age- str+ | body | Already country strong, and he hasn't even filled out.
+cons- prsh+ | rush | Wrecks a game every third week. The other two, you have to look for him.
+cons+ shed+ | run | Sunday to Sunday, the same brick wall.
+adapt+ shed+ | mind | Nose, three-technique, end. Point at the spot and he'll be fine.
+len- ht- bur+ prsh+ | rush | Short, stubby and in your backfield. Guards can't get low enough to stop him or fast enough to try.
+len+ ht+ prsh- | rush | Drawn up in a lab and rushing the passer like he's waiting on instructions.
+wt+ str+ prsh- | rush | On first down you can't move him. On third down he can't move you.
+wt+ stam- str+ | body | An avalanche for five plays. After that it's just a hill.
+wt- pas+ bur+ | body | Too small and won't hear about it. He's been in the backfield since you started explaining.
+bur+ prec- disc- | mind | First one across the line, sometimes before the ball, often past the runner.
+str+ shed+ ego- | makeup | Takes on two, stays on his feet, lets the linebacker run in clean. Then he claps for him.
+prsh+ pas- str+ | rush | Throws a guard aside on one snap and leans on him the next three. The one snap is why you'll keep him.
+shed+ tkl+ cons+ | run | Every week it's the same six tackles for no gain, and every week we take it for granted.
+age+ str+ prec+ | mind | Old strong. Gets a hand on the center, looks at the play, and decides where to stand.
+# EDGE
+prsh+ len+ | rush | Gets those long arms into a tackle's chest and steers him like a shopping cart.
+prsh+ len- | rush | Uses his short arms better than most men use long ones. Gets under you and he's by you.
+prsh- len+ | rush | Has arms down to his knees and never uses them. Lets tackles hug him.
+prsh- len- | rush | Can't reach the tackle before the tackle reaches him, and has no answer for it yet.
+prsh+ agi+ | rush | Bends the corner so low you could grade the turf off his shoulder.
+prsh+ agi- | rush | Doesn't bend, so he goes through you.
+prsh+ spd+ | rush | Tackles start cheating out in the first quarter. That's when he comes back inside.
+prsh+ spd- | rush | Won't win a race to the quarterback. Wins the argument on the way there.
+prsh+ str+ | rush | Puts tackles in the quarterback's lap and lets the two of them sort it out.
+prsh+ wt- | rush | Looks like a safety coming around the edge, and hits like someone who's heard that before.
+prsh+ ht- | rush | Tackles can't get low enough to find him.
+prsh+ pas- | rush | When he's interested, there's no blocking him. He has other interests.
+prsh+ pas+ | rush | Chases the quarterback like the man owes him money.
+prsh+ int+ | rush | Studies tackles the way hitters study pitchers. You get beat by the thing he set up an hour ago.
+prsh+ shed- | rush | Pins his ears back. If it's a run, it's somebody else's department.
+prsh- spd+ | rush | Fastest man to a spot the quarterback left.
+prsh- bur+ | rush | Explodes off the ball and then waits to see what happens.
+prsh- str+ | rush | One move, and it's the front door.
+prsh- pas+ | rush | No polish at all. Just keeps running at it till something gives.
+prsh++ | rush | Changes your protection, your snap count and your sleep.
+prsh+ cons- | rush | Three sacks on Sunday and a search party the next.
+prsh+ ego+ | makeup | Will let you know how many he has. Also how many you have.
+bur+ spd+ | rush | You better be out of your stance early, and you better be right.
+bur+ disc- | rush | Jumps the count like it's a dare.
+bur- prsh+ | rush | Late off the ball and home on time. Figure that one out.
+bur++ agi+ | rush | Tackle blinks and he's looking at the back of the man's jersey.
+bur- spd- | body | Nothing sudden about him. You could set a sundial by the get-off.
+agi- spd+ | rush | Runs a wonderful loop around the pocket.
+agi+ wt+ | body | Bends like a much smaller man. Must be hinges in there.
+agi- wt+ | body | Stiff as a church door, and about as heavy.
+shed+ len+ | run | Sets the edge and holds it there at arm's length like something that smells.
+shed+ str+ | run | Nobody gets outside of him. Whole offenses learn to run the other way.
+shed+ wt- | run | Outweighed on every snap and hasn't noticed.
+shed- wt- | run | Run right at him. Everybody does.
+shed- spd+ | run | Chases down from the back side like a dream. Just don't point the play at him.
+shed+ prsh- | run | First and ten player. Does the honest half of the job.
+shed+ ego- | makeup | Gives up his body to set the edge so somebody inside can have the tackle.
+tkl+ len+ | run | Runners think they've cleared him, and then an arm comes out of nowhere.
+tkl- spd+ | run | Gets there in a hurry and leaves empty-handed.
+tkl+ temp- | run | Tackles like he's got something against the ground.
+tkl- prsh+ | rush | Gets a hand on the quarterback and has to let go too often. The sacks should be a bigger number.
+strp+ len+ | rush | Goes for the ball with that long right arm, and he keeps coming away with it.
+strp+ prsh+ | rush | Doesn't just want the sack. Wants what you're holding.
+prec+ spd- | run | Beats faster men to the ball because he left before they did.
+prec+ shed+ | run | Never fooled by the boot. Just stands there waiting for you to come back around.
+prec- spd+ | run | Sold every fake in the building. Has the wheels to come back from about half.
+prec- prsh+ | run | Rushes first, asks questions never.
+prec+ int+ | mind | Knows it's a screen while the line is still pretending to block him.
+wt- str- | body | Ninety pounds of difference in there some days, and it looks like it.
+wt- spd+ | body | Speed rusher's build. Lead with him, don't lean on him.
+wt+ str+ | body | Could move inside tomorrow and nobody there would be glad to see him.
+ht+ len+ | body | All arms and legs. Passing lanes close when he stands up.
+ht+ agi- | body | High-cut and upright. Gets pushed by the quarterback more than around to him.
+str- bur+ | body | Win the first second against him and you've won the whole rep.
+str+ temp- | makeup | Tackles come out of the game with marks on them.
+zone+ spd+ | cover | Drops into the flat and looks like he belongs there. That's a rare thing.
+zone- wt+ | cover | In coverage he looks like a man searching for his car.
+lead+ prsh+ | makeup | When he gets one, the whole sideline gets one.
+lead- prsh+ | makeup | A one-man show. Good show, though.
+temp- cond- | makeup | Will hit you late, and then a little later than that.
+temp+ prsh+ | makeup | No dances, no talking. Just gets back in his stance and does it again.
+pas- spd+ | makeup | Every gift you'd ask for, and he's unwrapped about half of them.
+pas+ st+ | makeup | Rushes on third down, covers the punt on fourth. Doesn't seem to need a break.
+stam- bur+ | body | Fifteen great snaps in there. Choose them well.
+stam+ prsh+ | rush | Tackles wear down and he doesn't. The sacks come late and in bunches.
+dur- bur+ | body | An engine like that shakes things loose.
+age+ prsh+ | rush | Gray in the beard, and still teaching young tackles about the inside move.
+age- bur+ | rush | Hasn't got a second move yet. Hasn't needed one, but it's coming.
+adapt+ zone+ | mind | Hand down, standing up, over the slot. Doesn't change his expression.
+len+ prsh+ str+ | rush | One long arm, right in the chest, and he just keeps walking. The tackle keeps going backward.
+len- bur+ prsh+ | rush | Hasn't got the arms for it, so he gets there before arms come into it.
+len+ ht+ prsh- | rush | All the reach in the world, and tackles are still getting to him first.
+spd+ prsh- pas- | rush | Runs like a deer and rushes like one, too. Lots of ground covered, no real quarrel with anybody.
+prsh+ shed+ pas+ | rush | First down, third down, up two scores, down two scores. Same man, same problem.
+prsh+ shed- ego+ | rush | Counts sacks. Somebody else can count the runs that went past him.
+wt- bur+ shed- | run | Pass-rushing specialist, which is a kind way of saying don't let them run at him.
+wt+ shed+ ego- | makeup | Big end who holds the corner, takes the double and lets everyone else have the fun.
+prec+ agi- int+ | mind | Stiff as a plank and always standing where the ball is going.
+temp- str+ prsh+ | makeup | Mean and strong with a plan. That's three things you don't want at once.
+age+ prsh+ bur- | rush | Gets about half the jump he used to, and twice as much done with his hands.
+# LB
+tkl+ temp- | tackle | Highly physical, almost dirty. You don't want to play against him.
+tkl+ temp+ | tackle | Knocks you down, picks you up, does it again. All very polite.
+tkl+ str+ | tackle | Runners stop where he meets them.
+tkl+ wt- | tackle | Somebody forgot to tell him what he weighs.
+tkl+ len+ | tackle | Long arms that wrap twice. You don't break that, you wait for the whistle.
+tkl+ spd- | tackle | If you run where he is, you're down. So run where he isn't.
+tkl- spd+ | tackle | Beats everyone to the ball and then slides off of it.
+tkl- str+ | tackle | Goes for the big hit and gets it half the time. The other half is a touchdown.
+tkl- ego+ | tackle | Always after the knockout. A plain old tackle would do.
+tkl- wt- | tackle | Good backs run through him, and he knows which ones they are.
+tkl+ pas+ | tackle | There are eleven men on that defense, and he's in on all their tackles.
+tkl++ | tackle | Nobody has fallen forward on him in a while.
+spd+ prec+ | run | Sees it early and gets there fast. There isn't much else to the position.
+spd+ prec- | run | Fast enough to make up for the first step. It's usually the wrong one.
+spd+ shed- | run | Keep him clean and he'll run all day. Get a guard on him and he's a spectator.
+spd+ tkl+ | run | Sideline to sideline, and he arrives in a bad mood.
+spd+ man+ | cover | Turns and runs with backs like one of them.
+spd+ wt- | body | Built like a safety, runs like a safety, lines up where the guards are.
+spd- prec+ | run | Slow by the clock, early by the film.
+spd- wt+ | body | A downhill thumper from another decade. Third and long isn't his time of day.
+spd- man- | cover | Backs see him lined up across from them and start waving at the quarterback.
+spd++ | run | Outside runs just sort of run out of outside.
+prec+ int+ | mind | Calls out your play and is usually kind enough to be right.
+prec+ lead+ | mind | The quarterback of the defense. Points, shouts, and gets three men in the right spot before the snap.
+prec+ age+ | mind | The legs are negotiating with him. The eyes never lost a thing.
+prec+ shed- | mind | Diagnoses it perfectly and watches it over a guard's shoulder.
+prec- pas+ | mind | Goes hard on every snap. Goes for the fake pretty hard, too.
+prec- int- | mind | Play action was invented for him.
+prec- str+ | mind | Hits the wrong gap with real authority.
+prec- age- | mind | Still counting to three out there. When it slows down for him, look out.
+prec++ | mind | I've started checking whether he's in our huddle.
+shed+ str+ | run | Takes on a guard, wins, then goes looking for the back.
+shed+ wt- | run | Doesn't have the size to stack a lineman, so he just makes them miss.
+shed- wt- | run | Once a lineman reaches him, you can pencil in the first down.
+shed- str+ | run | Strong enough to get off blocks. Seems to enjoy the company.
+shed+ len+ | run | Holds linemen off at the end of those arms while he makes up his mind.
+wt+ spd+ | body | Nobody built that thick ought to be running step for step with a back.
+wt+ str+ | body | Fills the hole, and then some of the holes next to it.
+ht- tkl+ | body | Low to the ground and always coming up through you.
+ht+ zone+ | cover | Long body in the middle of a zone. Quarterbacks throw it over him and don't get it high enough.
+ht+ tkl- | body | A lot of height to bend, and good backs get under it.
+zone+ prec+ | cover | Reads the quarterback's eyes like large print.
+zone+ spd- | cover | Not covering anybody by himself. Give him a patch of grass, though, and it's his.
+zone- spd+ | cover | Covers a great deal of ground without covering anybody.
+zone- man+ | cover | Give him a man and he's fine. Give him an area and he gets lonely.
+man+ agi+ | cover | Tight ends don't shake him. Most backs don't either.
+man+ temp- | cover | Rides you the whole route and tells you about it.
+man- wt+ | cover | Covering a back in space, he looks like a man chasing his hat.
+bsk+ zone+ | cover | Hands like a receiver who got moved to defense. Tip one near him and it's gone.
+bsk- zone+ | cover | Always in the right place to drop an interception.
+prsh+ spd+ | blitz | Send him and somebody has to go get him. Usually it's the back, and usually that's a mistake.
+prsh+ str+ | blitz | Blitzes like he's late and the guard is a door.
+prsh- spd+ | blitz | Gets a free run at it and still looks for someone to run into.
+prsh- pas+ | blitz | Not a blitzer by trade. Doesn't let that slow him down.
+strp+ tkl+ | tackle | First man wraps, and he's the second one, digging at the ball.
+strp+ tkl- | tackle | Punches at the ball when he should be tackling the man.
+agi- spd+ | run | Straight-line missile. Doesn't do corners.
+agi+ tkl+ | tackle | Stays square, stays patient, and the juke never works.
+lead+ tkl+ | makeup | When he hits somebody, the other ten stand a little taller.
+lead+ spd- | makeup | They'd rather have him slow and talking than somebody else fast and quiet.
+lead- prec+ | makeup | Sees everything and keeps it to himself. Wish he'd say it louder.
+ego- shed+ | makeup | Takes on the lead blocker so the man behind him makes the play. No complaints on file.
+ego+ tkl+ | makeup | Gets up off every tackle like there's a camera on him.
+disc- tkl+ | makeup | Lives right on the edge of late. The officials have moved the edge a few times.
+disc+ prec+ | makeup | Never out of his gap. You'd think it was painted for him.
+cond- tkl+ | makeup | Runners check their ankles after he gets up.
+pas+ spd- | makeup | Gets to plays he has no business reaching. Must be stubbornness.
+pas- tkl+ | makeup | Excellent when the ball comes to him. Doesn't go meet it much.
+stam+ spd+ | body | Still running people down when they've got nothing left to run with.
+stam- wt+ | body | Long drives find him out.
+dur+ tkl+ | body | Hits like that every week and never comes out. I'd like to see what he's made of.
+dur- tkl+ | body | Throws his body around like it's borrowed.
+age- spd+ | body | Runs around like somebody left the gate open.
+cons- tkl+ | tackle | Fourteen tackles one week and a rumor the next.
+adapt+ zone+ | mind | Inside, outside, over the tight end. He's fine. Go worry about somebody else.
+st+ pas+ | makeup | Beats everybody down the field on kicks. You'd keep him for that alone.
+spd+ prec- pas+ | mind | Flies around. If you could get him flying in the direction of the football you'd really have something.
+spd- prec+ lead+ | mind | Couldn't win a race with his own shadow, and he's got the whole defense in the right spot before the snap.
+tkl+ wt- pas+ | tackle | Undersized and sore every Monday, and he'll be in on ten more next Sunday.
+tkl+ temp- cond- | tackle | Arrives late, arrives high, and is usually looking at you when you get up.
+tkl- spd+ prec+ | tackle | Reads it, beats everyone there, and then hugs air.
+shed- wt- spd+ | run | Lives and dies by the men in front of him. Clean, he's terrific. Covered up, he's gone.
+wt+ spd- tkl+ | body | Two-down hammer. Beautiful between the tackles, and you can't look when they throw it to the back.
+zone+ prec+ lead+ | cover | Drops to his spot, points two others to theirs, and still gets a hand on the ball.
+man- zone- tkl+ | cover | Knock-back tackler with no business being out there on third and long.
+prec+ ego- lead+ | makeup | Takes the blame in the meeting when it wasn't his man. Everyone in there knows it.
+# CB
+man+ spd+ | cover | Take half the field and leave it with him.
+man+ spd- | cover | Never looks fast and never seems to be late.
+man+ agi+ | cover | Mirrors people so well it starts to look choreographed.
+man+ ht- | cover | Small, and sitting right in your pocket all afternoon.
+man+ temp- | cover | In your shirt, in your ear, and in your way.
+man+ ego+ | makeup | Wants your best receiver and wants you to know he asked.
+man- spd+ | cover | Can run with anybody. The trick is running where they're running.
+man- zone+ | cover | Let him watch the quarterback and he's a thief. Make him turn his back and he's a passenger.
+man- len+ | cover | Long, lean and a step late. The arms bail him out some.
+man++ | cover | Quarterbacks look over there, think better of it, and look somewhere else.
+man+ pas+ | cover | Covers the clear-out like it's the last play of the season.
+man- ego+ | makeup | Gets beat deep, gets up, tells the receiver he was lucky.
+zone+ prec+ | cover | Baits quarterbacks. Leaves the light on and waits behind the door.
+zone+ int+ | cover | Passes off routes like he's directing traffic.
+zone- agi+ | cover | Sudden feet and wandering eyes.
+zone- man+ | cover | Give him one man and a job. Don't ask him what else is going on.
+zone+ spd- | cover | Keeps everything in front of him, mainly because he has to.
+zone- prec- | cover | You can see him doing the math as the ball goes by.
+prs+ str+ | press | Receivers don't get off the line. They get out of an argument.
+prs+ len+ | press | Long arms land first, and the route's over before it starts.
+prs+ len- | press | Jams people with timing. Has to, his arms won't do it for him.
+prs+ ht- | press | Smallest man at the line and he throws the first punch.
+prs- wt- | press | Won't get his hands on people. At his size, I'm not sure I'd push it.
+prs- len+ | press | Reach like that, and he plays eight yards off. Somebody ask him why.
+prs- spd+ | press | Gives you the first step and trusts he'll get it back.
+prs+ spd- | press | Has to win at the line. If he misses the jam, start the band.
+prs+ disc- | press | Hands on you at the line, hands on you at ten yards, laundry on the field.
+prs+ temp- | press | Makes the first five yards personal.
+bsk+ ht+ | ball | Plays it like he's the receiver. Some days he's the better one.
+bsk+ prec+ | ball | Knows the route, knows the throw, and he's already running the other way with it.
+bsk+ hand+ | ball | Catches everything he touches. Most corners play defense because they can't.
+bsk- man+ | ball | Always there, never catches it. Should have a dozen of them.
+bsk- spd+ | ball | In perfect position with his back to the ball.
+bsk+ ego+ | ball | Gambles. The highlight tape is terrific. The other tape is longer.
+bsk++ | ball | Throw at him and you're just picking who gets the ball.
+jmp+ ht- | ball | Gives up five inches and gets them back in the air.
+jmp+ bsk+ | ball | Climbs the ladder and takes it off the top.
+jmp- ht- | ball | Tall receivers just reach over him, and there isn't much he can say about it.
+jmp- ht+ | ball | Has the height, plays it flat-footed.
+spd+ agi- | body | Runs a great straight line. Double moves ruin his day.
+spd+ zone- | body | Recovery speed that forgives a lot of sins.
+spd++ | body | You could give receivers a head start.
+spd- prec+ | cover | Beats you to the spot because he left first.
+spd- len+ | body | Long corner who needs a cushion. Gets a hand in there late when he has to.
+spd- age+ | body | Lost the deep speed. Hasn't told anybody, but the receivers know.
+agi+ ht- | body | Water bug. Try getting separation from something that small and that quick.
+agi- ht+ | body | High hips. Turn him around once and he needs a map.
+agi+ wt- | body | Feet are never still. There isn't much of him, but it's all in the right place.
+bur+ zone+ | cover | Sits on it, sits on it, and closes like a trap.
+bur- man+ | cover | Stays close enough that he doesn't need to catch up.
+tkl+ wt- | run | Hundred and eighty pounds of bad temper in the run game.
+tkl+ str+ | run | Hits like a safety. Receivers hear about the screen game early.
+tkl- man+ | run | Covers like a dream and tackles like he's allergic.
+tkl- ego+ | run | Has decided the run is a matter for other people.
+tkl- wt- | run | Backs see him one-on-one and smile.
+tkl+ ego- | run | Comes up and takes on the pulling guard so somebody else gets the tackle.
+tkl- pas+ | run | Will throw himself in front of anybody. Slows them down some.
+prec- spd+ | cover | Bites on the first fake and outruns the mistake. Mostly.
+prec- agi+ | cover | Feet like a cat and curiosity like one, too. Double moves love him.
+prec+ age+ | cover | Been around. Hands the kids routes before the ball's snapped.
+ht+ len+ | body | Built like they've been asking for. Throwing windows get small on his side.
+ht- ego+ | makeup | Smallest man out there and the loudest.
+wt- dur- | body | Not a lot of padding on him. He's paid for it.
+disc- man+ | makeup | Physical through the route, physical through the catch, second and goal.
+disc+ man+ | makeup | Plays tight without grabbing. Hardly ever costs you a flag.
+temp+ man+ | makeup | Gave one up last series. You'd never know. Shortest memory on the team.
+temp- man- | makeup | Gets beat, gets hot, gets beat again.
+lead+ zone+ | makeup | You can hear him from the press box, moving safeties around.
+pas- man+ | makeup | Plays to the level of the receiver. Against the good ones he's great.
+int+ adapt+ | mind | Outside on Sunday, slot the week after. No drop-off, no fuss.
+int- spd+ | mind | Keep the call simple and let him run.
+cons- man+ | cover | Erases a man for a month, then has the afternoon everyone remembers.
+cons+ man+ | cover | Never hear his name on Sundays. That's the best thing you can say about a corner.
+stam+ man+ | body | Chases them all day and he's fresher than they are at the end.
+stam- spd+ | body | Watch him late. The legs go and the cushion grows.
+age- man+ | cover | Too young to know he's supposed to be scared of these guys.
+st+ tkl+ | makeup | First man down on punts, and he doesn't fair catch either.
+ht- man+ temp- | cover | Five-foot-something of pure aggravation. Receivers come back to the huddle complaining about him.
+ht+ len+ prs+ | press | Gets those long arms out and the receiver's route becomes a conversation about the sideline.
+ht+ len+ man- | cover | Everything you'd order in a corner, and he still can't find the receiver.
+spd+ man- prec- | cover | Fast, lost, and fast again.
+spd- zone+ prec+ | cover | You could time him with a calendar. Keeps picking off passes.
+man+ tkl- ego+ | run | A true cover corner, as he'll explain to you while the back runs by.
+wt- tkl+ pas+ | run | No size to him at all, and he comes up and hits like he's been insulted.
+bsk+ prec- ego+ | ball | Guesses on everything. Right just often enough that nobody can talk him out of it.
+bsk- man+ hand- | ball | Blanket coverage, little hands. Leads the team in ones he should've had.
+age+ spd- int+ | cover | Lost his speed a couple of years ago and covers it up with cunning. Don't tell the young receivers.
+temp+ man+ ego- | makeup | Shuts a man out and walks off like he's been to the bank.
+# S
+zone+ prec+ | cover | Plays center field like he saw the pitch signal.
+zone+ spd+ | cover | Covers so much grass they ought to charge him rent.
+zone+ spd- | cover | Never out of place, so nobody's found out how slow he is.
+zone+ bsk+ | cover | Quarterbacks think it's open. That's the trap.
+zone- spd+ | cover | Gets there in a flash, a second after it's caught.
+zone- tkl+ | cover | Bring him down in the box and leave him there. Deep water isn't for him.
+zone++ | cover | You can see quarterbacks look for him first and the open man second.
+man+ agi+ | cover | Walk him down on the slot and he looks like a corner who eats more.
+man+ ht+ | cover | Finally, somebody long enough to argue with a tight end.
+man- wt+ | cover | Slot receivers go around him like a traffic cone.
+man- zone+ | cover | Reads it, breaks on it, takes it. Just don't ask him to follow anybody.
+bsk+ prec+ | ball | Steals signs, steals passes.
+bsk+ spd+ | ball | Shows up from the other side of the field with his hands out.
+bsk- prec+ | ball | First to the ball and first to drop it.
+bsk- zone+ | ball | Breaks up everything. If he could catch he'd be a receiver.
+bsk+ tkl- | ball | Loves the ball. Isn't so fond of the man carrying it.
+bsk++ | ball | The ball just seems to know where he lives.
+bsk+ ego+ | ball | Freelances for the big one. When he's right it's six the other way. When he's wrong it's just six.
+tkl+ spd+ | tackle | Comes downhill from fifteen yards and he doesn't slow up for the last two.
+tkl+ str+ | tackle | A linebacker who got lost and ended up back there.
+tkl+ wt- | tackle | Weighs nothing and hits like a dropped piano.
+tkl+ temp- | tackle | Receivers come across the middle once.
+tkl+ cond- | tackle | Hits you high, hits you late, and doesn't write home about it.
+tkl- wt+ | tackle | Built to knock people down and ends up on the ground without them.
+tkl- spd+ | tackle | Takes bad angles very fast.
+tkl- ego+ | tackle | Throws a shoulder and looks for the applause. The runner's usually still going.
+tkl+ cons+ | tackle | Last man back, and he's never once made you hold your breath.
+tkl++ | tackle | There's no such thing as a long run on his side. There are runs, and then there he is.
+prec+ spd- | mind | Slow feet, fast mind. He's moving before the ball is.
+prec+ age+ | mind | The legs are going, but he already knows where the ball is.
+prec+ lead+ | mind | Gets ten other people lined up and still has time to disguise his own spot.
+prec- spd+ | mind | First step's a guess. He has the wheels to guess wrong.
+prec- tkl+ | mind | Arrives in a terrible mood at the place the ball was faked to.
+prec- age- | mind | Eyes still get him in trouble. You see it click for a series at a time.
+prec++ | mind | Somewhere there's a coordinator checking his office for bugs.
+spd+ tkl+ prec+ | run | Erases mistakes. Half the defense plays looser because he's behind them.
+spd+ agi- | body | Runs like a train, corners like one too.
+spd- agi- | body | Can't let anyone get even with him, because that's as close as he'll be.
+spd++ | body | Turns sixty-yard touchdowns into thirty-yard gains, and sometimes incompletions.
+wt+ tkl+ | body | Thick through the chest. Backs think they've reached the second level, and there's the third.
+wt+ shed+ | run | Takes on tight ends like a linebacker and wins his share.
+wt- shed- | run | If a lineman gets out to him, look away.
+ht+ jmp+ | body | Long and springy. High balls down the middle are his.
+ht+ len+ | body | Stands back there with his arms out and the field gets smaller.
+ht- tkl+ | body | Little stick of dynamite. Comes up through your pads.
+ht- jmp+ | body | Plays about six inches taller than he was made.
+str+ shed+ | run | Down in the box he's one more linebacker, and not the smallest one.
+str- tkl- | run | Big backs run through him without changing stride.
+jmp+ bsk+ | ball | Goes up like a man changing a light bulb and comes down with it.
+bur+ prec+ | run | Shoots the alley before the guard is out of his stance.
+bur- zone+ | cover | Doesn't close fast. Starts close.
+strp+ tkl+ | tackle | One arm for the man, one for the ball.
+agi+ tkl+ | tackle | In the open field, one-on-one, that's a tackle. You can look at your notes.
+lead+ tkl+ | makeup | The secondary hits harder when he's the one asking.
+lead+ int+ | makeup | Knows everyone's job and is happy to discuss it with them.
+lead- zone+ | makeup | Always right where he should be. Doesn't mention that somebody else isn't.
+ego- zone+ | makeup | Covers for other people's busts and never says whose they were.
+ego- tkl+ | makeup | Takes out the lead blocker, gets no tackle, looks delighted.
+disc- tkl+ | makeup | The hits are terrific and about one in ten costs you fifteen yards.
+disc+ zone+ | makeup | Stays on top, every play, no matter how good the bait looks.
+temp+ prec+ | makeup | Calmest man in the stadium. Nothing hurries him.
+pas+ spd- | makeup | Knows he can't outrun them, so he out-studies them.
+pas- spd+ | makeup | Could get to more of them. He'll tell you that himself.
+st+ tkl+ | makeup | Kick returners know his number by heart.
+stam+ tkl+ | body | Still coming downhill on snap seventy.
+dur- tkl+ | body | Treats every tackle like a car wreck, and he's been in a few.
+dur+ tkl+ | body | Throws himself into piles all year and shows up Monday whistling.
+cons- bsk+ | ball | Two picks on Sunday, two busts the next. You learn to live with him.
+age- spd+ | body | Runs around like a puppy back there. A very fast puppy.
+adapt+ man+ | mind | Deep, box or slot. He'll ask which one and go do it.
+prec+ spd+ bsk+ | cover | Sees it, gets there, catches it. You try to throw somewhere else and there isn't that much somewhere else.
+prec+ spd- lead+ | mind | Directs traffic back there. Has to, because if it gets behind him it's gone.
+wt- tkl+ temp- | tackle | Pound for pound the most unpleasant man on the field.
+wt+ str+ man- | cover | Loves the box and dreads the slot.
+ht+ spd+ tkl- | tackle | Long strides eat up the field, and then he bends over to make the tackle and the runner's under him.
+zone+ ego- lead+ | makeup | Takes the worst job in the coverage every week and tells the coach it was his idea.
+bsk+ tkl- ego+ | ball | Eight interceptions in his head before kickoff. The tackling can wait.
+spd+ prec- age- | mind | All gas, still learning the roads.
+tkl+ pas+ st+ | makeup | Safety on defense, headhunter on kicks, first in line for either.
+# K
+kcon+ krng+ | kick | Cross midfield and he starts stretching.
+kcon+ krng- | kick | Doesn't have a big leg. Doesn't miss with the one he's got.
+kcon- krng+ | kick | Leg like a cannon, aimed like one too.
+kcon- krng- | kick | Bring a two-point play or two.
+kcon+ temp+ | makeup | Game on the line, and he looks like he's waiting for a bus.
+kcon- temp- | makeup | Misses one and it follows him around the rest of the day.
+krng+ kfal+ | kick | Sounds different off his foot. Fifty-five yards looks like an extra point.
+krng+ kfal- | kick | All the distance you'd want, until you want a little more.
+krng- kfal+ | kick | Doesn't boom it, but the ball holds its line longer than you'd guess.
+ktrj+ krng+ | kick | Gets it up quick and it stays up. Nobody's blocking that.
+ktrj- krng+ | kick | Low, hard line drives. Tall linemen have noticed.
+ktrj- kcon+ | kick | Kicks it low and kicks it straight. You hold your breath at the line and relax after.
+wt+ krng+ | body | Built like a kicker's older brother who plays guard. All of it goes into the ball.
+wt- krng+ | body | Skinny kid with a leg that belongs to someone else.
+ht+ krng+ | body | Long levers. The swing looks easy and the ball doesn't.
+age+ kcon+ | makeup | Been doing this so long the pressure got bored and left.
+age- krng+ | makeup | Big young leg. He hasn't missed one that mattered yet, which is a different thing from making it.
+cons- krng+ | kick | Never boring. I'd take boring.
+cons+ kcon+ | kick | You can go get a hot dog.
+pas+ krng- | makeup | Has kicked more balls on empty fields than anyone I know. The leg's still the leg.
+ego+ krng+ | makeup | Campaigns for the sixty-yarder. Every week.
+kcon+ cons+ | kick | Automatic, and he bores you with it.
+kcon+ pas+ | makeup | Has a routine and you'd better not touch it.
+kcon- pas+ | kick | Works at it constantly. The ball keeps voting no.
+kcon- age- | kick | Young, wild, and occasionally on target.
+kcon- cons- | kick | You find out which kicker you have during warmups.
+kcon+ ego- | makeup | Makes it, nods, sits down.
+kcon- ego+ | makeup | It was the snap, or the hold, or the wind.
+krng+ age- | kick | Still finding out how far he can kick it.
+krng- age+ | kick | The leg has been shrinking for a few years. He knows to the yard what's left of it.
+krng- wt- | body | Not much to him, and not much behind the ball.
+krng+ str+ | kick | Thumps it. You hear it before you look.
+kfal- krng- | kick | Past forty yards you're better off going for it.
+kfal+ kcon+ | kick | As good from fifty as most are from thirty-five.
+ktrj+ kcon- | kick | Lovely high ball. Drifts.
+ktrj+ kcon+ | kick | High, straight, dull. Exactly what you want.
+ktrj- krng- | kick | Low and short is a bad combination in this line of work.
+temp+ cons- | makeup | You can't read a thing on his face, which is hard on the coach.
+temp- krng+ | makeup | Kicks it a mile and argues with the uprights when it doesn't go in.
+lead+ kcon+ | makeup | A kicker people actually listen to. You don't see many.
+ht- krng+ | body | Little fellow with a big foot.
+# P
+pdis+ phng+ | punt | Hits it so high and so far that the coverage team has time to talk it over.
+pdis+ phng- | punt | Outkicks his coverage and turns punts into track meets.
+pdis+ pplc- | punt | Tremendous leg, and nobody's sure where it's going, including the returner.
+pdis- pplc+ | punt | Won't flip the field. Will put it in a coffin corner and close the lid.
+pdis- phng+ | punt | Skies it. Not far, but nobody's running it back.
+pdis- phng- | punt | Get to midfield before you call on him.
+pplc+ pspn+ | punt | Makes the ball stop at the three like it's on a string.
+pplc- pspn- | punt | Aims for the corner and finds the end zone.
+pspn+ int+ | punt | Has a different bounce for every returner, and he's done his homework on this one.
+pspn- pdis+ | punt | Never met a touchback he didn't like.
+phng++ | punt | Planes have to go around.
+phng+ st+ | punt | The gunners love him. They get there, wait, and wave.
+ht+ pdis+ | body | Legs up to here. The ball never had a chance.
+wt+ str+ | body | Doesn't look like a punter. Returners who get past the first ten men find that out.
+spd+ agi+ | body | Moves well enough that you have to at least think about the fake.
+age+ pplc+ | makeup | Has been pinning people inside the ten since some of them were in high school.
+temp+ pplc+ | makeup | Backed up in his own end zone with people coming at him, he takes his time.
+cons- pdis+ | punt | Sixty-two yards, then twenty-nine. He looks as surprised as you do.
+cons+ pplc+ | punt | Same punt, every time. You'd be amazed how much that wins you.
+pas+ pdis- | makeup | Works at it like a man with a bigger leg would never bother to.
+pdis+ age- | punt | Big raw leg. Some of them come down with snow on them.
+pdis+ st+ | punt | Bombs it, then runs down to help with the tackle.
+pdis+ cons+ | punt | Booms every one of them. You stop looking up.
+pdis- age+ | punt | The leg's fading. The touch is still there, most days.
+pdis- cons+ | punt | Never short of his number. It just isn't a big number.
+phng+ pplc+ | punt | High and in the corner. Returners give up and go get a drink.
+phng+ cons+ | punt | Same high ball every time. You could time an egg with it.
+phng- pplc+ | punt | Low, hard and out of bounds. Not pretty, no return.
+phng- st- | punt | Line drives, and he isn't much help once they start coming back.
+pplc+ pdis+ | punt | Long, and right where he pointed.
+pplc- pas+ | punt | Works on the corner kick every day. The corner's winning.
+pplc- cons- | punt | Anywhere from the numbers to the band.
+pspn+ pplc+ | punt | Backs it up inside the five like a golfer showing off.
+pspn- pplc- | punt | It's going in the end zone. You might as well line up at the twenty.
+temp+ cons+ | makeup | Bad snap, good snap, it all looks the same coming off his foot.
+temp- pdis+ | makeup | Shanks one and the bench clears a space.
+ego+ pdis+ | makeup | Watches his own punts a little too long.
+ego- pplc+ | makeup | Wins you field position and doesn't expect a card for it.
+ht- pdis+ | body | Short legs, long punts. I can't explain it.
+wt- pdis+ | body | A buck-eighty and change with thunder in his foot.
+# ALL
+pas+ amb+ | makeup | Wants to be great and has gone about it like a job.
+pas+ amb- | makeup | Loves the game. Doesn't much care about the rest of it.
+pas- amb+ | makeup | Has big plans, and wants to hear about the shortcut.
+pas- amb- | makeup | You get the feeling he'd be just as happy doing something else.
+pas+ lead+ | makeup | Practices harder than most men play, and by October so does everybody around him.
+pas+ lead- | makeup | Works like mad and never says a word about it.
+pas- lead+ | makeup | Everybody likes him. He could borrow a little of what the grinders have.
+pas+ dur- | makeup | Would play on one leg, and has a history of being asked to.
+pas+ dur+ | makeup | Never misses a rep. You'd have to hide his helmet.
+pas- stam- | makeup | Conditioning tells you about a man's summer, and I think I know how his went.
+pas+ stam+ | makeup | Runs extra after practice and looks annoyed when it's over.
+pas+ int- | makeup | Not a quick study. Stays late till he's got it.
+pas- int+ | makeup | Smart enough to know exactly how little he can get away with.
+amb+ ego+ | makeup | Has a list of the men drafted ahead of him, or acts like it.
+amb+ ego- | makeup | Hungry, without making a meal of it.
+amb- ego- | makeup | Content. You can take that either way.
+lead+ ego- | makeup | Holds the door, learns the equipment guys' names, and the whole room follows him.
+lead+ ego+ | makeup | Big personality. When it's going well there's nobody better to have around.
+lead+ temp- | makeup | Fire-breather. The team feeds on it, and now and then so do the officials.
+lead+ age- | makeup | Hasn't been shaving long, and grown men are listening to him.
+lead+ age+ | makeup | Half coach already. The young ones sit near him on purpose.
+lead- ego+ | makeup | Has his own corner of the locker room and seems to like it that way.
+lead- age+ | makeup | Been around forever and you'd hardly know he's here.
+lead- ego- | makeup | Shows up, does his job, goes home. I couldn't tell you a thing about him.
+ego+ cons- | makeup | Never short on confidence, even on the days he ought to be.
+ego+ temp- | makeup | Needs handling. Some coaches are good at that.
+ego- cons+ | makeup | Low maintenance. Wind him up and he goes.
+disc+ int+ | makeup | Never where he shouldn't be, on the field or off it.
+disc- int- | makeup | Loses the count, loses his assignment, loses ten yards.
+disc- temp- | makeup | Third and long, and he finds a way to give them a fresh set of downs.
+disc- cond+ | makeup | No malice in him. He just can't keep still.
+disc+ cons+ | makeup | You can build a week around him without thinking about it.
+disc- pas+ | makeup | Tries so hard he trips over himself. The flags are mostly enthusiasm.
+temp- cond- | makeup | Referees introduce themselves before the game.
+temp+ cond+ | makeup | You couldn't pick a fight with him if you tried.
+temp- cond+ | makeup | Runs hot, plays clean. Barks more than he bites.
+temp+ cond- | makeup | Never raises his voice. Does his dirty work very quietly.
+temp+ lead+ | makeup | The worse it gets, the calmer he gets, and it spreads.
+int+ adapt+ | mind | Tell him once. Change it at halftime and tell him once again.
+int+ adapt- | mind | Knows the book cold. Hates when somebody edits it.
+int- adapt+ | mind | Don't bother with the chalkboard. Take him outside and show him.
+int- adapt- | mind | Find him one job, and don't touch it.
+adapt- age+ | mind | Set in his ways. They're good ways, but don't ask for new ones.
+adapt+ age- | mind | A sponge. Whatever he can't do in May, look again in August.
+stam+ dur+ | body | Doesn't get tired and doesn't get hurt. You forget that's a skill until you don't have it.
+stam- dur- | body | Between the breathers and the trainers, he's hard to plan around.
+dur- age+ | body | A lot of miles, and not all of them highway.
+dur+ age+ | body | Ages like an old pickup. Starts every morning.
+dur- amb+ | body | Always trying to come back a week early. That's part of the problem.
+cons+ temp+ | makeup | Win or lose, same face, same player.
+cons- pas- | makeup | You find out which one you've got around the second series.
+cons- amb+ | makeup | Presses. Has a bad day and spends the next one trying to make up for both.
+st+ ego- | makeup | Plays on every kicking unit and treats it like a promotion.
+st+ temp- | makeup | Covers kicks like he's settling something.
+st- ego+ | makeup | Has never been introduced to the special teams coach.
+bur+ spd+ agi+ | body | Moves like he's got one fewer bone than everybody else.
+spd- bur- agi- | body | Nobody will ever accuse him of being an athlete.
+spd+ str+ | body | Fast and strong, which seems a little unfair.
+spd- pas+ | body | Gets everywhere he needs to be, and he does it on want-to.
+pas+ int- lead+ | makeup | Has to work twice as long to learn it, and half the room stays late with him.
+pas- ego+ cons- | makeup | You can live with the ego or the effort, but having both on the same day is a lot.
+lead+ pas+ ego- | makeup | If you had fifty-three of him you'd sleep like a baby.
+ego+ lead- temp- | makeup | Sits by himself, and it's a mutual decision.
+int+ disc+ temp+ | makeup | Never fooled, never flustered, never late. I tried to find something and gave up.
+int- pas- adapt- | mind | What you see is what there is, and I wouldn't move him.
+dur- stam- age+ | body | Takes a while to get loose, and some weeks he doesn't.
+dur+ pas+ age+ | makeup | Still the first one taped. Been that way so long nobody remembers him not being here.
+amb+ int+ age- | makeup | Writes everything down. Give him a year.
+temp- cond- disc- | makeup | The flags come in all varieties. Before, during and after.
+spd- bur- agi- | body | Whatever he is, he isn't fast, sudden or loose.
+spd- bur- agi- | body | Tests like a man who came straight from lunch.
+spd- bur- agi- | body | If it comes down to a footrace, you've already lost.
+spd- bur- agi- | body | Athletically he's getting by on what he knows.
+spd- bur- agi- | body | Everything takes him a step longer than it should.
+spd- bur- agi- pas+ | body | No gifts to speak of, so he's worn out everything else he had.
+spd- bur- agi- int+ | body | Can't run, can't jump, can't be fooled.
+spd- bur- agi- str+ | body | Not quick, not fast, and very hard to move.
+spd- bur- agi- age+ | body | The body's about done taking orders.
+spd- bur- str+ | body | Slow and strong. Plays like a tractor.
+spd- agi+ | body | Quick feet that never add up to fast.
+spd+ agi- | body | Fast in one direction.
+spd+ bur- | body | Builds up to it. By the end he's really moving.
+bur+ spd- | body | Quick for a second and ordinary after that.
+str+ pas+ | body | Strong, and it didn't come free. You can tell where he spends his mornings.
+str- age- | body | Needs a couple of years of somebody else's cooking.
+str- pas+ | body | Hasn't got much power. Gives you every bit of it.
+spd- pas+ | body | Short on speed, long on hustle.
+spd- pas+ | body | Runs hard. It just doesn't look it on the watch.
+spd- int+ | body | Takes the shortcut because he sees it first.
+spd+ int- | body | Plays faster than he thinks.
+spd+ age+ | body | Thirty-something and still running by people. There's a picture in an attic somewhere.
+st- ego+ | makeup | Finds something to do with his shoelaces when they call the kickoff team.
+st- age- | makeup | Hasn't worked out yet that young backups make the team on kicks.
+st- pas+ | makeup | Volunteers for the kicking units. They thank him and send him back.
+st+ spd+ | makeup | Flies down on kicks. Earns his lunch before the offense gets out there.
+st+ pas+ | makeup | Kick coverage is mostly wanting to, and he wants to.
+temp+ cond+ | makeup | Clean, quiet, keeps his hands to himself.
+temp+ cond+ | makeup | Somebody shoves him after the play and he looks around to see who dropped something.
+temp+ cond+ | makeup | You'd let him watch your kids.
+temp- cond- | makeup | Plays on the wrong side of the whistle and enjoys the scenery there.
+temp- cond- | makeup | There's a mean streak in there and it isn't on a leash.
+temp+ ego- | makeup | Easy to coach, easy to be around, easy to forget he's angry at nobody.
+pas+ amb+ | makeup | First in, last out, and has a plan for the hours in between.
+pas+ amb+ | makeup | You don't have to push him. You may have to send him home.
+pas- amb- | makeup | Football seems to be something he's good at more than something he likes.
+pas- amb- | makeup | Does what's on the sheet and not a line more.
+pas+ temp- | makeup | Cares a great deal, at high volume.
+pas- temp+ | makeup | So relaxed that you want to check on him.
+pas- disc- | makeup | Late to things. The snap, for one.
+pas+ disc+ | makeup | Does it right on Wednesday, so nobody's surprised on Sunday.
+pas+ ego- | makeup | Outworks people and doesn't mention it.
+pas- ego+ | makeup | Thinks he's there already.
+int+ adapt+ | mind | Put in a new package Friday and he'll run it Sunday like it's old.
+int+ adapt+ | mind | One rep and he's got it. The other reps are for everybody else.
+int- adapt- | mind | Changes are hard on him. So are the things that haven't changed.
+int- adapt- | mind | Keep his plate small and he'll clean it.
+int+ adapt- | mind | Bright, and stubborn about it.
+int- adapt+ | mind | Struggles in the meeting and figures it out on the grass.
+int+ amb- | mind | Sees all of it. Doesn't seem moved by it.
+int- amb+ | mind | Wants it badly and has to have it explained twice.
+adapt- cons- | mind | New week, new problem.
+adapt+ cons+ | mind | Move him anywhere you like. You get the same man.
+stam- pas+ | body | The heart's still going after the lungs have quit.
+stam+ pas- | body | Never tired. Take from that what you will.
+stam+ age- | body | Young legs, and plenty of them.
+stam- age+ | body | Pick his snaps for him, because he won't tell you.
+dur- pas- | body | Often hurt, never in a rush to get back.
+dur+ cons+ | body | Be honest, you've forgotten what his backup looks like.
+dur+ lead+ | makeup | Always out there, and people take their cue from it.
+dur- lead+ | makeup | Helps you even from the training table, which is good, because he's on it a lot.
+dur- age- | body | Awfully young to know the doctors this well.
+cons+ temp- | makeup | Reliably good, reliably cranky.
+cons- temp- | makeup | Up, down, and loud in both directions.
+cons- temp+ | makeup | Good day or bad day, he can't seem to tell either.
+cons+ ego+ | makeup | Thinks he's good every week. The irritating thing is he is.
+cons+ amb- | makeup | Gives you exactly what he gave you last week. Forever.
+disc+ temp- | makeup | Boils, but stays inside the lid.
+disc- ego+ | makeup | Rules are for the other fellows.
+disc+ amb- | makeup | Punches the clock, and punches it on time.
+lead+ cons- | makeup | They follow him on the good days and cover for him on the bad ones.
+lead+ dur+ age+ | makeup | An old oak. Half the locker room sits in the shade.
+lead- pas- | makeup | Quiet, and not the busy kind of quiet.
+lead- temp- | makeup | Keeps to himself until he doesn't.
+hand+ len+ | body | Long arms and big hands. Shaking hands with him takes a minute.
+hand- len- | body | Short arms, small hands. Tailors love him, scouts less so.
+ht+ wt- | body | Long and narrow. There's room on that frame.
+ht- wt+ | body | Low and wide, like something you'd tie a boat to.
+ht+ wt+ | body | Blocks the light when he walks in.
+ht- wt- | body | Smaller than the program says.
+wt+ stam+ | body | Carries it well. Never seems to be hauling it.
+wt+ stam- | body | There's a price for all that size, and he pays it late in drives.
