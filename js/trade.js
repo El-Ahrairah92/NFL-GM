@@ -30,6 +30,7 @@ function sideValue(assets, aiTid, giving) {
   for (const id of assets.picks) v += pickValue(state.picks.find(pk => pk.id === id));
   return v;
 }
+function tradeHits(assets) { return assets.players.map(pid => P(pid).contract).filter(c => c.yrs > 0).map(c => c.amt); }
 function salaryOf(assets) { return round2(sum(assets.players.map(pid => { const p = P(pid); return p.contract.yrs > 0 ? p.contract.amt : 0; }))); }
 
 // userAssets: what the user gives; aiAssets: what the user receives
@@ -39,9 +40,8 @@ function evaluateTrade(userTid, aiTid, userAssets, aiAssets) {
   const inV = sideValue(userAssets, aiTid, false), outV = sideValue(aiAssets, aiTid, true);
   const needed = outV * 1.1 + 0.5;
   const res = { inV, outV, needed, ok: true, msg: '' };
-  const uSal = salaryOf(userAssets), aSal = salaryOf(aiAssets);
-  if (capRoom(userTid) + uSal - aSal < 0) return Object.assign(res, { ok: false, msg: 'This trade puts you over the cap.' });
-  if (capRoom(aiTid) + aSal - uSal < 0) return Object.assign(res, { ok: false, msg: `${T(aiTid).abbr} can't fit the salary under the cap.` });
+  if (roomWith(userTid, tradeHits(aiAssets), userAssets.players) < 0) return Object.assign(res, { ok: false, msg: 'This trade puts you over the cap.' });
+  if (roomWith(aiTid, tradeHits(userAssets), aiAssets.players) < 0) return Object.assign(res, { ok: false, msg: `${T(aiTid).abbr} can't fit the salary under the cap.` });
   const lim = rosterLimit();
   const uAfter = rosterCount(userTid) - userAssets.players.length + aiAssets.players.length;
   const aAfter = rosterCount(aiTid) - aiAssets.players.length + userAssets.players.length;

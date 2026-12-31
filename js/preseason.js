@@ -123,8 +123,8 @@ function udfaOffer(pid, bonus) {
   if (bonus == null) { delete u.offers[pid]; return null; }
   const open = OFFSEASON_MAX - rosterOf(state.userTid).length - Object.keys(u.offers).filter(id => +id !== pid).length;
   if (open <= 0) return 'You have an offer out for every open roster spot';
-  const committed = Object.entries(u.offers).filter(([id]) => +id !== pid).reduce((s, [, b]) => s + MIN_SALARY + b, 0);
-  if (committed + MIN_SALARY + bonus > capRoom(state.userTid)) return 'Not enough cap room for that offer';
+  const others = Object.keys(u.offers).filter(id => +id !== pid).map(() => MIN_SALARY); // the bonus is guaranteed money, not a cap charge (udfaSign)
+  if (!capFits(state.userTid, others.concat(MIN_SALARY))) return 'Not enough cap room for that offer';
   u.offers[pid] = bonus;
   return null;
 }
@@ -141,7 +141,7 @@ function resolveUdfaRound() {
   for (const p of order) {
     const bids = (u.ai[p.id] || []).slice();
     if (u.offers[p.id] !== undefined && !isAI(me)) bids.push([me, u.offers[p.id]]);
-    const live = bids.filter(([tid]) => rosterOf(tid).length < OFFSEASON_MAX && capRoom(tid) >= MIN_SALARY)
+    const live = bids.filter(([tid]) => rosterOf(tid).length < OFFSEASON_MAX && capFits(tid, [MIN_SALARY]))
       .map(([tid, b]) => ({ tid, b, a: udfaAppeal(p, tid, b), path: udfaPath(p, tid) })).sort((x, y) => y.a - x.a);
     if (!live.length) { if (u.offers[p.id] !== undefined) out.push({ p, won: false, why: 'you had no roster spot or cap room left' }); continue; }
     const win = live[0], mine = live.find(x => x.tid === me);

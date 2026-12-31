@@ -134,14 +134,19 @@ function teamName(tid) { const t = T(tid); return t.region + ' ' + t.name; }
 // Out of season only the 51 biggest contracts count (camp bodies are free to carry); once the games start, every one does.
 const CAP_TOP = 51; let CAP_ALL = false;
 function capCountsAll() { return CAP_ALL || !state || state.phase === 'REG' || state.phase === 'PLAYOFFS'; }
-function payroll(tid) {
-  let s = T(tid).dead || 0; const ro = rosterOf(tid);
-  if (!capCountsAll() && ro.length > CAP_TOP) { const a = []; for (const p of ro) if (p.contract.yrs > 0) a.push(p.contract.amt); a.sort((x, y) => y - x); for (let i = 0; i < a.length && i < CAP_TOP; i++) s += a[i]; }
-  else for (const p of ro) if (p.contract.yrs > 0) s += p.contract.amt;
+// adds: cap hits not on the books yet; out: ids of men who would be gone (what the payroll would be after a move)
+function payroll(tid, adds, out) {
+  let s = T(tid).dead || 0; const a = adds ? adds.slice() : [];
+  for (const p of rosterOf(tid)) if (p.contract.yrs > 0 && !(out && out.includes(p.id))) a.push(p.contract.amt);
+  if (!capCountsAll() && a.length > CAP_TOP) { a.sort((x, y) => y - x); a.length = CAP_TOP; }
+  for (const x of a) s += x;
   for (const p of psOf(tid)) s += p.contract.amt;
   return round2(s);
 }
 function capRoom(tid) { return round2((typeof capOf === 'function' ? capOf(tid) : CAP) - payroll(tid)); } // the league cap plus the club's carryover
+// the room left after a move, and whether the move fits: a man outside the top 51 costs nothing out of season, so he always fits
+function roomWith(tid, adds, out) { return round2((typeof capOf === 'function' ? capOf(tid) : CAP) - payroll(tid, adds, out)); }
+function capFits(tid, adds, out) { const r = roomWith(tid, adds, out); return r >= 0 || r >= capRoom(tid); }
 
 function ensurePicks() {
   for (const yr of [state.season + 1, state.season + 2]) {

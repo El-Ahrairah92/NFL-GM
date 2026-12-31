@@ -273,6 +273,7 @@ function faPool() { return Object.values(state.players).filter(p => p.tid === -1
 function faOffers(p) { return (state.fa && state.fa.off && state.fa.off[p.id]) || []; }
 function faBest(p, notTid) { let b = null, bv = -1; for (const o of faOffers(p)) { if (o.tid === notTid) continue; const v = faOfferValue(p, o); if (v > bv) { bv = v; b = o; } } return b ? { o: b, v: bv } : null; }
 function faCommitted(tid) { let s = 0, n = 0; for (const pid in state.fa.off) for (const o of state.fa.off[pid]) if (o.tid === tid) { s += faHit(o); n++; } return { amt: round2(s), n }; }
+function faHits(tid, skip) { const a = []; for (const pid in state.fa.off) if (+pid !== skip) for (const o of state.fa.off[pid]) if (o.tid === tid) a.push(faHit(o)); return a; } // each of its live offers, one man left out
 function faPlace(p, o) {
   const list = state.fa.off[p.id] || (state.fa.off[p.id] = []), i = list.findIndex(x => x.tid === o.tid);
   o.day = state.fa.day; if (i >= 0) list[i] = o; else list.push(o);
@@ -355,7 +356,7 @@ function faOrderDay() {
     if (best && best.v >= v) aav = round2(aav * best.v * 1.03 / Math.max(0.01, v));
     if (aav > ord.max) { if (!mine) continue; aav = ord.max; }
     const old = mine ? faHit(mine) : 0;
-    if (aav - old > capRoom(u) - faCommitted(u).amt) continue;
+    if (aav > old && !capFits(u, faHits(u, p.id).concat(aav))) continue;
     if (!mine && rosterCount(u) + faCommitted(u).n >= rosterLimit()) continue;
     faPlace(p, mk(aav));
   }
@@ -407,7 +408,7 @@ function faLeagueYearOpens() {
   }
   fa.agree = {};
 }
-function faCanFit(tid, o) { return rosterCount(tid) < rosterLimit() && faHit(o) <= capRoom(tid); }
+function faCanFit(tid, o) { return rosterCount(tid) < rosterLimit() && capFits(tid, [faHit(o)]); }
 // the end of a day: players with an offer they like sign it
 function faResolveDay() {
   const fa = state.fa, day = fa.day, last = day >= FA_DAYS - 1, u = state.userTid;
@@ -540,11 +541,11 @@ function faStance(p, t) {
 function faConcede(p, t, k) { const a = agentOf(p), TH = faTrue(p), c = (0.22 + (1 - a.d[2]) * 0.33) * (k || 1); t.S = TH + Math.max(0, faStance(p, t) - TH) * (1 - c); }
 function faUserFits(p, o) {
   const u = state.userTid, mode = negMode(p);
-  if (mode === 'resign') return faHit(o) > capRoom(u) ? 'Not enough cap room' : null;
-  if (mode === 'tag') return faHit(o) > capRoom(u) + p.contract.amt ? 'Not enough cap room' : null; // the tag comes off the books
+  if (mode === 'resign') return !capFits(u, [faHit(o)]) ? 'Not enough cap room' : null;
+  if (mode === 'tag') return !capFits(u, [faHit(o)], [p.id]) ? 'Not enough cap room' : null; // the tag comes off the books
   if (mode === 'extend') return payrollNext(u) + faHit(o) > state.cap * 1.06 ? 'It would not fit under next year\'s cap' : null;
   const mine = faOffers(p).find(x => x.tid === u), com = faCommitted(u), y1 = faHit(o), old = mine ? faHit(mine) : 0;
-  if (y1 - old > capRoom(u) - com.amt) return 'Not enough cap room with your other offers out';
+  if (y1 > old && !capFits(u, faHits(u, p.id).concat(y1))) return 'Not enough cap room with your other offers out';
   if (!mine && !state.fa.cut && rosterCount(u) + com.n >= rosterLimit()) return 'No roster spot left with your other offers out'; // cut day: you name who goes on the Waiver Wire page
   return null;
 }

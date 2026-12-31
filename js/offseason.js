@@ -247,7 +247,7 @@ function resignPlayer(pid, yrs) {
   if (!p || !p.expiring) return 'Not expiring';
   const terms = resignTerms(p), o = terms.opts.find(x => x.yrs === (yrs || terms.pref));
   if (!o || !o.ok) return o ? o.why : 'Not an option';
-  if (o.amt > capRoom(p.tid)) return 'Not enough cap room';
+  if (!capFits(p.tid, [o.amt])) return 'Not enough cap room';
   p.contract = makeContract(p, o.amt, o.yrs);
   p.expiring = false; delete p.ask;
   return null;
@@ -317,7 +317,7 @@ function signFA(pid, tid, yrs) {
   if (typeof faInMarket === 'function' && faInMarket(p)) { if (tid === state.userTid || !state.fa.cut) return 'He is on the market: sit down with his agent'; delete state.fa.in[p.id]; delete state.fa.off[p.id]; delete state.fa.talks[p.id]; } // cut day: a club signing him off the street
   if (state.phase === 'UDFA' && isUdfa(p)) return 'Undrafted rookies choose between offers: make yours on the Free Agents tab';
   if (rosterCount(tid) >= rosterLimit()) return 'Roster is full';
-  if (p.ask > capRoom(tid)) return 'Not enough cap room';
+  if (!capFits(tid, [p.ask])) return 'Not enough cap room';
   if (isAI(tid) && typeof streetPayOk === 'function' && !streetPayOk(tid, p, p.ask)) return 'Not at that price';
   const qbt = p.pos === 'QB' && isAI(tid) && typeof qbTier === 'function' ? qbTier(tid, p, p.ask) : null;
   setTid(p, tid); if (qbt) qbBought(tid, qbt);
