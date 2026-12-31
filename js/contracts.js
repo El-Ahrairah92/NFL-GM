@@ -100,7 +100,7 @@ function franchiseTag(pid) {
   const p = P(pid);
   if (!p || !canTag(p)) return 'Not taggable';
   const amt = tagAmount(p);
-  if (amt > capRoom(p.tid)) return 'Not enough cap room';
+  if (!capFits(p.tid, [amt])) return 'Not enough cap room';
   p.contract = { amt, yrs: 1, gtd: amt, tagged: true };
   p.tags = (p.tags || 0) + 1; p.expiring = false; delete p.ask;
   T(p.tid).tagYr = state.season + 1;

@@ -23,7 +23,7 @@ function faHTML() {
   const when = on && faTampering() ? `The negotiating window · day ${state.fa.day + 1} of ${FA_TAMPER}` : on ? `Free agency · day ${state.fa.day + 1} of ${FA_DAYS}` : udfa ? `Rookie free agency · round ${state.udfa.round + 1} of ${UDFA_ROUNDS}` : state.phase === 'REG' ? `Week ${state.week} · in-season signings are one-year deals` : esc(PHASE_LABEL[state.phase] || state.phase);
   const pool = Object.values(state.players).filter(p => p.tid === -1 && !p.waiver && !(udfa && isUdfa(p))), best = pool.slice().sort((a, b) => tierSort(b) - tierSort(a))[0];
   const figs = [lgFig('Cap room', `<span class="${capRoom(u) < 0 ? 'bad' : ''}">${fmtMoney(capRoom(u))}</span>`),
-    on ? lgFig('In live offers', `<span class="${com.amt > capRoom(u) ? 'bad' : ''}">${fmtMoney(com.amt)}</span>`, `${com.n} offer${com.n === 1 ? '' : 's'}`) : null,
+    on ? lgFig('In live offers', `<span class="${roomWith(u, faHits(u)) < 0 ? 'bad' : ''}">${fmtMoney(com.amt)}</span>`, `${com.n} offer${com.n === 1 ? '' : 's'}`) : null,
     udfa ? lgFig('Offers out', Object.keys(state.udfa.offers).length, fmtMoney(Object.values(state.udfa.offers).reduce((a, b) => a + MIN_SALARY + b, 0))) : null,
     lgFig('Roster', `${rosterCount(u)}<small>/ ${rosterLimit()}</small>`), lgFig('Practice squad', `${psOf(u).length}<small>/ ${PS_MAX}</small>`),
     lgFig('On the market', pool.length, '', 'Veterans without a club'), lgFig('Best available', best ? `${playerLink(best, true)}` : '—', best ? `${esc(best.lbl)} · ${tierOf(best)}` : '')].filter(Boolean);
@@ -54,7 +54,7 @@ function faOffersHTML(live) {
     { k: 'st', l: 'Status', v: p => T0(p).closed ? 0 : 1, f: p => T0(p).closed ? '<span class="fa-st warn">Agent done for today</span>' : '<span class="fa-st">Still talking</span>' },
     { k: 'x', l: '', f: p => `<button class="sm primary" data-action="faLeaveA" data-pid="${p.id}" title="Make your last number a live offer. It is binding.">Leave it on the table</button> <button class="sm" data-action="faOpen" data-pid="${p.id}">Negotiate</button>` },
   ], un, { sort: 'aav', cls: 'rs-tbl lg-tbl' }) : '';
-  const u = state.userTid, com = faCommitted(u), left = round2(capRoom(u) - com.amt), ofr = p => faOffers(p).find(o => o.tid === u);
+  const u = state.userTid, com = faCommitted(u), left = roomWith(u, faHits(u)), ofr = p => faOffers(p).find(o => o.tid === u);
   const total = o => o.sal !== undefined ? o.sal * o.yrs + o.gtd : o.aav * o.yrs, incs = o => (o.inc || []).reduce((s, x) => s + x.amt, 0);
   if (!live.length) return talks ? `<div class="rs-scroll lg-scroll">${talks}</div>` : pxRibbon('No offers out', 'Sit down with an agent from the Available now list. An offer you leave on the table, or one he takes back to his player overnight, shows up here until it is answered or you withdraw it.');
   return pxRibbon('Your offers', `If every one is accepted they take <b>${fmtMoney(com.amt)}</b> of this year's cap and leave you <b class="${left < 0 ? 'bad' : ''}">${fmtMoney(left)}</b>. An offer is binding until he answers, it expires or you withdraw it.`)
@@ -86,7 +86,7 @@ function faMarketHTML() {
   if (f.ageMax) fas = fas.filter(p => f.ageMax === '31+' ? p.age >= 31 : p.age <= +f.ageMax);
   if (f.exp) fas = fas.filter(p => f.exp === 'young' ? p.exp <= 2 : f.exp === 'prime' ? p.exp >= 3 && p.exp <= 7 : p.exp >= 8);
   if (f.maxAsk) fas = fas.filter(p => faSortVal(p) <= +f.maxAsk);
-  if (f.afford) fas = fas.filter(p => faSortVal(p) <= capRoom(u) - com.amt);
+  if (f.afford) fas = fas.filter(p => capFits(u, (on ? faHits(u, p.id) : []).concat(faSortVal(p))));
   if (f.mine && on) fas = fas.filter(p => state.fa.talks[p.id] || state.fa.orders[p.id] || faOffers(p).some(o => o.tid === u));
   if (f.played) fas = fas.filter(p => (faLast(p).gp || 0) > 0);
   if (f.start) fas = fas.filter(p => faRankFor(p)[0] <= (STARTERS[p.pos] || 1));
@@ -126,7 +126,7 @@ function faCardHTML(p) {
     [last && last.gp ? `${last.season}` : 'Last season', last && last.gp ? `${last.gs || 0} starts ${gradeChip(last.adv ? last.adv.g : null)}` : '<i class="muted">Did not play</i>']];
   const deal = mk ? pxSec('The sit-down', faSitHTML(p), 'px-deal')
     : pxSec('Sign him', `<div class="px-note">${state.phase === 'FA' ? 'No agent meeting for a contract this small.' : state.phase === 'REG' ? 'In-season signings are one-year deals.' : 'Available now at his asking price.'}</div>
-      <div class="px-btns">${wvOpen() ? wvFaButtons(p, true) : canSign ? `<button class="primary" data-action="sign" data-pid="${p.id}" ${p.ask > capRoom(u) ? 'disabled title="Not enough cap space"' : ''}>Sign (${fmtMoney(p.ask)}, ${state.phase === 'REG' ? 1 : contractYears(p)} yr)</button>` : ''}
+      <div class="px-btns">${wvOpen() ? wvFaButtons(p, true) : canSign ? `<button class="primary" data-action="sign" data-pid="${p.id}" ${!capFits(u, [p.ask]) ? 'disabled title="Not enough cap space"' : ''}>Sign (${fmtMoney(p.ask)}, ${state.phase === 'REG' ? 1 : contractYears(p)} yr)</button>` : ''}
       ${!wvOpen() && p.exp <= 6 && psRoom(u, p) && ['REG', 'PRESEASON', 'CUTDOWN', 'DRAFT', 'FA'].includes(state.phase) ? `<button data-action="signPS" data-pid="${p.id}">Practice squad (${fmtMoney(PS_SALARY)})</button>` : ''}</div>`, 'px-deal');
   return `<div class="px-card"><div class="dk-ch">${pxPos(p)}<b class="dk-cn">${playerLink(p)}</b>${statusPills(p)}<span class="spacer"></span><button class="link" data-action="player" data-pid="${p.id}">His file ›</button></div>
     <div class="dk-bio">${esc(JOB_NAME[p.spot] || p.lbl)} · age ${p.age} · ${p.exp} yr${p.exp === 1 ? '' : 's'} · ${fmtHeight(p.m.ht)}, ${p.m.wt} · ${p.lastTid != null && p.lastTid >= 0 ? 'last with ' + teamLink(p.lastTid) : 'no club last year'}${p.lastAmt ? ` at ${fmtMoney(p.lastAmt)}/yr` : ''}${mk ? ` · agent ${agentLink(agentOf(p))}` : ''}</div>
@@ -140,10 +140,10 @@ function faCardHTML(p) {
 function udfaHTML() {
   const u = state.userTid, s = state.udfa, n = rosterOf(u).length, offers = Object.keys(s.offers).length, mine = !!ui.udfaMine && offers > 0;
   const ps = Object.values(state.players).filter(isUdfa).filter(p => mine ? s.offers[p.id] !== undefined : inFamily(p, ui.faPos));
-  const committed = Object.values(s.offers).reduce((a, b) => a + MIN_SALARY + b, 0);
+  const left = roomWith(u, Object.keys(s.offers).map(() => MIN_SALARY));
   const offerCell = p => { const cur = s.offers[p.id]; return `<select data-change="udfaOffer" data-pid="${p.id}" class="${cur !== undefined ? 'on' : ''}"><option value="">No offer</option>${UDFA_BONUS.map(b => `<option value="${b}" ${cur === b ? 'selected' : ''}>${b ? fmtBonus(b) + ' guaranteed' : 'Offer, no bonus'}</option>`).join('')}</select>`; };
   const HEAT = { 'Bidding war': 'bad', 'Several teams': 'warn', 'A team or two': '', Quiet: 'good' }, PATH = { 'Clear path to a job': 'good', 'Fair shot': '', 'Crowded room': 'warn', 'Long odds': 'bad' };
-  return pxRibbon(`Round ${s.round + 1} of ${UDFA_ROUNDS}`, `Offer a guaranteed signing bonus on a three-year minimum deal (${fmtMoney(MIN_SALARY)}/yr). When you send offers, each player picks a team: the money matters, but so does whether he sees a job to win and where he simply wants to be. The bonus is dead money if you cut him. Camp roster <b>${n}/${OFFSEASON_MAX}</b> · offers out <b>${offers}</b> · committed ${fmtMoney(committed)} of ${fmtMoney(capRoom(u))} cap room.${s.round === UDFA_ROUNDS - 1 ? ' <b>Last round:</b> after this, camp opens with whoever you have.' : ''}`)
+  return pxRibbon(`Round ${s.round + 1} of ${UDFA_ROUNDS}`, `Offer a guaranteed signing bonus on a three-year minimum deal (${fmtMoney(MIN_SALARY)}/yr). When you send offers, each player picks a team: the money matters, but so does whether he sees a job to win and where he simply wants to be. The bonus is dead money if you cut him. Camp roster <b>${n}/${OFFSEASON_MAX}</b> · offers out <b>${offers}</b> · cap room if everyone signs ${fmtMoney(left)}. Until the season starts only your ${CAP_TOP} biggest contracts count.${s.round === UDFA_ROUNDS - 1 ? ' <b>Last round:</b> after this, camp opens with whoever you have.' : ''}`)
     + `<div class="rs-scroll lg-scroll">${table('udfa', [
     { k: 'pos', l: 'Pos', v: p => FAM_INDEX[p.spot], f: p => pxPos(p) },
     { k: 'n', l: 'Name', v: p => p.last, f: p => playerLink(p) },
@@ -182,7 +182,7 @@ function upcomingFAHTML() {
 function tradeHTML() {
   const u = state.userTid; if (ui.tradeTid == null || ui.tradeTid === u || !T(ui.tradeTid)) ui.tradeTid = u === 0 ? 1 : 0;
   const o = ui.tradeTid, ot = T(o), open = tradeWindowOpen(), n = a => a.players.length + a.picks.length, any = n(ui.give) + n(ui.get), pos = ui.trPos || 'ALL';
-  const ev = any ? evaluateTrade(u, o, ui.give, ui.get) : null, after = capRoom(u) + salaryOf(ui.give) - salaryOf(ui.get);
+  const ev = any ? evaluateTrade(u, o, ui.give, ui.get) : null, after = roomWith(u, tradeHits(ui.get), ui.give.players);
   // a side: its men, then its picks; a click puts one in the deal or takes him out
   const side = (tid, assets, key) => {
     const ro = rosterOf(tid).filter(p => inFamily(p, pos)).sort(famOrder);
