@@ -1,145 +1,163 @@
 # Attributes: what each one does and what it is worth
 
-Measured with the engine as of this commit. For each row, one team's players at that position were given +15 on the attribute and the opponent's −15 (a 30-point gap), over 1,600 games. "Points" is the change in average margin. Anything under about 0.7 is inside the test's noise and is shown as "small".
+What each rating is used for, then what each one is worth, measured on the current engine (DESIGN section 81). Older measurements further down are kept as history.
 
-Every attribute is compressed halfway toward the league average on each snap (`TUNE.spread`), except a quarterback's passing skills, which count slightly more than face value (`TUNE.spreadQB`).
+Every attribute is compressed toward the league average on each snap and keeps about two thirds of its gap (`TUNE.spread`). A quarterback's passing skills keep about half (`TUNE.spreadQB`, `TUNE.spreadQBlow`): he touches every throw, so the same gap would be worth far more at his job.
 
 ## Whole position groups
 
-| Group | Points |
-|---|---|
-| QB | 9.4 |
-| WR room | 7.6 |
-| Edge rushers | 6.7 |
-| Linebackers | 6.2 |
-| Offensive line | 6.0 |
-| Cornerbacks | 5.9 |
-| RB | 4.6 |
-| TE | 4.5 |
-| Interior DL | 4.5 |
-| Safeties | 4.2 |
-| K | 1.1 |
-| P | 1.0 |
+Every starter in the group two steps better on everything than the same men across the field.
+
+| Position | Men | Points for the group | Points a man |
+|---|---|---|---|
+| Quarterback | 1 | 10.9 | 10.9 |
+| Running back | 1 | 5.0 | 5.0 |
+| Receivers | 3 | 11.2 | 3.7 |
+| Edge rushers | 2 | 7.0 | 3.5 |
+| Cornerbacks | 3 | 9.7 | 3.2 |
+| Linebackers | 2 | 6.2 | 3.1 |
+| Safeties | 2 | 5.7 | 2.9 |
+| Tackles | 2 | 5.2 | 2.6 |
+| Guards and center | 3 | 6.5 | 2.2 |
+| Tight ends | 2 | 3.9 | 1.9 |
+| Interior defensive line | 2 | 3.7 | 1.9 |
+| Kicker | 1 | 0.6 | 0.6 |
+| Fullback | 1 | 0.3 | 0.3 |
+
+4,200 games, about ±0.4 a group.
 
 ## Quarterback
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Processing | Speed through the progression; reading the coverage before the snap; spotting the blitz; helping the line pick it up; option and RPO reads | 2.2 |
-| Arm strength | Accuracy on intermediate and deep throws and out-breakers; fitting the ball into tight windows; throwing under pressure; fewer interceptions on balls that travel; maximum range | 1.6 |
-| Speed | Scrambling and escaping the rush | 1.6 |
-| Short accuracy | Catchable balls under 10 yards and half of the 10–20 yard throws | 1.3 |
-| Deep accuracy | Catchable balls beyond 10 yards | 0.9 |
-| Decision-making | How accurately he judges each window; interceptions; throwing it away | 0.9 |
-| Agility | Escaping pressure, scrambling | 0.7 |
-| Pocket presence | Feeling and slipping the rush; less of a hurry penalty. Trades sacks (−0.9 a game) for hurried throws, so completions dip | small |
-| Throw on the run | Accuracy on bootlegs and after escaping | small |
-| Contact balance | Breaking tackles as a runner | small |
+| Attribute | Used for |
+|---|---|
+| Processing | Speed through the progression; reading the coverage before the snap; spotting the blitz; option and RPO reads |
+| Anticipation Throws | Throwing before the break: the ball is out sooner and the window plays bigger, on routes that break. Capped by the receiver’s routes and chemistry; a misread turns it into interceptions |
+| Decision-Making | Judging each window right, interceptions, throwing it away |
+| Arm Strength | Intermediate and deep throws, tight windows, throwing under pressure, range |
+| Short Accuracy | Catchable balls under 10 yards and part of the 10–20 yard throws |
+| Deep Accuracy | Where a deep ball lands: on the money, within reach, or gone |
+| Pocket Presence | Feeling and slipping the rush; less hurried |
+| Throw on the Run | Boots, and throws after an escape |
+| Speed, Agility, Elusiveness, Burst, Contact Balance, Ball Security | Escaping, scrambling, keepers, holding on when hit |
 
 ## Running back
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Contact balance | Breaking tackles at the line; yards after contact | 1.3 |
-| Hands | Catch radius and drops as a receiver; screens | 1.1 |
-| Elusiveness | Making tacklers miss, mostly in space | small (0.6) |
-| Strength | Yards after contact against the tackler's strength | small (0.6) |
-| Burst, vision, ball security, agility, speed | Hitting the hole; cutbacks on zone runs; fumbles; breakaways | small each |
-| Route running, pass blocking | Getting open out of the backfield; blitz pickup | small |
+| Attribute | Used for |
+|---|---|
+| Vision | Finding the lane, the cutback and the gap; setting up the next tackler |
+| Elusiveness | Making tacklers miss, mostly in space |
+| Contact Balance | Breaking tackles, yards after contact |
+| Burst | Through the hole before the block is shed |
+| Strength | Yards after contact |
+| Speed, Agility | Breakaways; making a cut |
+| Ball Security | Fumbles |
+| Route Running, Zone Feel, Hands, Ball Tracking | Getting open and catching it |
+| Pass Block, Kick Slide, Blocking Awareness | Blitz pickup |
 
 ## Receivers
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Route running | The largest part of getting open, man or zone; option routes | 2.7 |
-| Hands | Catch radius, drops on every target (more in traffic), part of contested catches | 1.8 |
-| Burst | Separation on short and intermediate routes | 1.2 |
-| Release | Beating the jam and hand-fighting against man; squat corners and reroutes in zone | 0.8 |
-| Contested catch | Winning the ball in a tight window | small (0.6) |
-| Contact balance | Yards after the catch | small (0.7) |
-| Speed | Separation on deep routes; breakaways | small |
-| Agility, elusiveness, strength | Part of separation; yards after the catch | small |
+| Attribute | Used for |
+|---|---|
+| Route Running | The largest part of getting open |
+| Release | Beating the jam |
+| Zone Feel | Finding the soft spot against zone |
+| Hands | Drops and catch radius |
+| Contested Catch, Leaping | Winning the ball in a tight window |
+| Ball Tracking | Getting under a deep ball that is within reach |
+| Speed, Burst, Agility | Separation: deep, short and out of breaks |
+| Elusiveness, Contact Balance, Strength | After the catch |
+| Run Block | Perimeter blocks |
+| Ball Security | Fumbles |
 
 ## Tight end
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Route running | Getting open | 1.4 |
-| Run blocking | Edge and second-level blocks | 0.8 |
-| Burst | Short and intermediate separation | 0.8 |
-| Hands | Drops and catch radius (about half a drop a game) | small |
-| Contested catch, release, strength, speed | As for receivers | small |
-| Pass blocking, blocking awareness, agility, elusiveness, ball security | Kept in to protect; after the catch | small |
+| Attribute | Used for |
+|---|---|
+| Route Running, Release, Zone Feel, Hands, Contested Catch, Ball Tracking | As for receivers |
+| Run Block | Edge blocks |
+| Block in Space | Kicking out, climbing, leading screens |
+| Pass Block, Kick Slide, Blocking Awareness | Staying in to protect |
+| Speed, Burst, Agility, Strength | Separation; moving men in the run game |
 
 ## Offensive line
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Run blocking | Winning the block at the point of attack | 1.8 |
-| Pass blocking | Time before the rusher gets home, against speed and power | 1.4 |
-| Blocking awareness | Picking up blitzes and stunts; part of pass blocking against speed | 1.3 |
-| Agility | Pass blocking against speed rushers; reaching blocks | 1.1 |
-| Strength | Pass blocking against power; run-block movement | 0.9 |
-| Speed, burst | Pulling and climbing | small |
+| Attribute | Used for |
+|---|---|
+| Run Block | Winning the block at the point of attack; the second man on a double team |
+| Pass Block | Hands: against a rusher’s hands, and half of the answer to power |
+| Kick Slide | Feet: against speed around the edge |
+| Block in Space | Climbing to linebackers, pulling, wrapping on counter, leading screens. Joined by agility, speed, strength and Run Block |
+| Blocking Awareness | Stunts and blitzes |
+| Strength | Anchoring against power; moving men |
+| Agility | Against speed and hands; blocks on the move |
+| Speed, Burst | Getting out on pulls and screens |
 
 ## Interior defensive line
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Burst | Getting home when free; part of speed rush | 1.5 |
-| Block shedding | Defeating run blocks | 1.4 |
-| Strength | Power rush; holding the point against the run | 1.1 |
-| Pass rush | Time to beat a pass blocker | 1.1 |
-| Tackling | Finishing at the line | 0.8 |
-| Agility | Speed rush; looping on stunts | 0.8 |
-| Strip, play recognition | Forcing fumbles; not biting on draws and fakes | small |
+| Attribute | Used for |
+|---|---|
+| Strength | Rushing through his man; holding the point |
+| Burst | The first step on every kind of rush; into the backfield |
+| Block Shedding | Defeating run blocks |
+| Hand Fighting | Rushing off a blocker’s hands; most of an inside rush |
+| Rush Footwork | Around the edge, and looping on stunts |
+| Tackling, Ball Stripping | Finishing |
+| Agility | Finishing a rush; stunts |
+| Instincts, Pursuit, Speed | Draws and fakes; chase |
 
 ## Edge rushers
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Pass rush | Time to beat the tackle (0.7 more sacks a game) | 2.2 |
-| Block shedding | Setting the edge against the run | 1.4 |
-| Burst | Speed rush; closing on the quarterback | 1.2 |
-| Strength | Power rush; holding the edge | 1.0 |
-| Agility | Speed rush | 0.9 |
-| Speed, tackling, strip, play recognition | Pursuit; finishing; strip-sacks; reading option and boot | small |
+| Attribute | Used for |
+|---|---|
+| Rush Footwork | Around the corner; looping; keeping a mobile quarterback in |
+| Hand Fighting | Beating the tackle’s punch |
+| Burst, Agility | Get-off and bend |
+| Strength | Rushing through him; setting the edge |
+| Block Shedding | Setting the edge: the end man’s block is decided by more than an inside one (`TUNE.edgeSet`) |
+| Instincts | Boots, options and keepers |
+| Pursuit, Speed | Backside chase |
+| Tackling, Ball Stripping | Finishing; strip-sacks |
 
 ## Linebackers
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Play recognition | Not biting on play-action, draws and RPOs; part of zone coverage | 1.1 |
-| Strength | Tackling at the line | 0.9 |
-| Ball skills | Interceptions and breakups | 0.9 |
-| Zone coverage | Underneath zones (linebackers move the window less than defensive backs) | small (0.5) |
-| Tackling, agility | Finishing; mirroring runners in space and underneath coverage | small (0.6 each) |
-| Burst, man coverage, press, shed, speed | Blitzing; covering backs and tight ends; rerouting; taking on blocks; pursuit | small |
+| Attribute | Used for |
+|---|---|
+| Tackling | Finishing |
+| Speed, Burst | Getting there: the run, the flat, the blitz |
+| Pursuit | The angle: outside runs, screens, scrambles, second man in |
+| Instincts | Fakes, and how soon he fills |
+| Zone Coverage | Underneath zones |
+| Man Coverage | Backs and tight ends |
+| Blitz Timing | Coming free |
+| Hand Fighting, Rush Footwork | Only once he is picked up |
+| Block Shedding, Strength | Taking on blockers |
+| Ball Skills, Press, Agility, Ball Stripping | Breakups, rerouting, mirroring, fumbles |
 
 ## Cornerbacks
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Tackling | Limiting yards after the catch; run force | 1.3 |
-| Burst | Staying with short and intermediate routes in man | 1.2 |
-| Zone coverage | Closing the window in zone | 1.1 |
-| Press | Jamming the release, in man and as a squat corner | 0.8 |
-| Man coverage | Closing the window in man | small (0.6) |
-| Agility | Part of man coverage and space tackling | small (0.7) |
-| Ball skills | Interceptions, breakups, contested catches | small on margin; +0.1 interceptions a game |
-| Speed, play recognition, strip, shed | Deep routes and pursuit; zone reads; fumbles | small |
+| Attribute | Used for |
+|---|---|
+| Man Coverage | The window in man |
+| Zone Coverage | The window in zone |
+| Press | The jam |
+| Ball Skills, Leaping | Breakups, interceptions, contested balls |
+| Speed, Burst, Agility | Deep routes, breaks, mirroring |
+| Instincts | Zone reads and fakes |
+| Tackling, Pursuit, Block Shedding | After the catch and run force |
+| Blitz Timing | Coming free from the slot |
 
 ## Safeties
 
-| Attribute | Used for | Points |
-|---|---|---|
-| Man coverage | Covering tight ends and slots | 0.9 |
-| Speed | Deep range in single-high and deep zones; pursuit angles | 0.9 |
-| Ball skills | Interceptions and breakups | 0.8 |
-| Agility | Underneath coverage and tackling in space | 0.7 |
-| Tackling | Last line against runs and catches | small (0.5) |
-| Zone coverage | Deep and robber zones | small on margin; lowers completion rate |
-| Play recognition, press, burst, shed, strength | Reading fakes; rerouting; run fits | small |
+| Attribute | Used for |
+|---|---|
+| Speed | Range, and the last man against a breakaway |
+| Pursuit | When he arrives against the run, and the angle on a breakaway |
+| Zone Coverage | With Speed and Pursuit, how much help he gives over the top |
+| Man Coverage | Tight ends and slots |
+| Ball Skills | Interceptions and breakups |
+| Instincts | Fakes, and disguise |
+| Tackling | Last line |
+| Blitz Timing, Press, Block Shedding, Burst, Agility, Strength | Pressures from depth, rerouting, run fits |
 
 ## Kicker and punter
 
@@ -154,32 +172,216 @@ Every attribute is compressed halfway toward the league average on each snap (`T
 | P placement | Pinning inside the 10 from plus territory | small |
 | P spin | Saving touchbacks, forcing fair catches and muffs | small |
 
-## Still too small to measure
+## Preparation
 
-These are connected and do change individual plays, but a 30-point gap did not move the score in this test: QB throw on the run; RB route running and pass blocking; most tight end side skills; OL speed and burst; interior DL play recognition; safety play recognition, press, shed and strength; kicker trajectory; and all four punter skills individually (together the punter is worth about a point).
+Every position has it. It is how many of the opponent's plays and looks a man learns on his own each week, on top of what his coaches give everybody (DESIGN section 82). On a snap he is ready for, he gets a head start; on one he is not, nothing happens to him.
 
-## Final measurement (after the shape fixes and the rating refit)
+Thirty points of it make a man ready for about 20% more of his snaps. What being ready is worth, a whole group ready on every snap against the same group ready on none:
 
-Same method, 1,600 games per row, engine as committed. Noise is about ±0.7 points on any single row. These supersede the per-attribute point values in the tables above; the "used for" descriptions still apply, with these changes: ball placement (accuracy) now decides much more of whether a throw is catchable; speed is the main separator on deep routes for receivers and the defenders covering them; man-coverage skill carries more of man coverage; hands are part of every catch; interior pressure makes it harder for the quarterback to step up and throw; linebackers move coverage windows less than defensive backs; a missed tackle after the catch is worth more.
-
-| Group | Whole group | Attributes, most valuable first |
+| Position | Points | What he does with it |
 |---|---|---|
-| Quarterback | 11.8 | Arm strength 2.7, Processing 2.7, Short accuracy 2.1, Pocket presence 1.5, Deep accuracy 1.2, Speed 1.1, Decision-making 1.0, Agility small, Contact balance small, Throw on the run small |
-| Running back | 3.9 | Contact balance 1.9, Strength 1.0, Elusiveness small, Vision small, Ball security small, Route running small, Speed small, Hands small, Pass blocking small, Burst small, Agility small |
-| Receivers | 9.1 | Route running 3.1, Burst 1.4, Hands 1.4, Contested catch 1.2, Strength 1.1, Agility 1.0, Speed 0.9, Release small, Elusiveness small, Contact balance small |
-| Tight end | 3.8 | Route running 1.0, Agility 1.0, Burst small, Release small, Blocking awareness small, Contested catch small, Run blocking small, Hands small, Pass blocking small, Strength small, Elusiveness small, Ball security small, Speed small |
-| Offensive line | 6.0 | Run blocking 1.9, Pass blocking 1.9, Strength 1.7, Agility 1.6, Blocking awareness 1.4, Burst small, Speed small |
-| Interior defensive line | 5.9 | Block shedding 1.5, Burst 1.3, Pass rush 1.3, Strength 1.0, Agility small, Tackling small, Play recognition small, Strip small |
-| Edge rushers | 6.1 | Block shedding 1.7, Pass rush 1.6, Agility 1.0, Burst 0.9, Tackling 0.8, Strength 0.8, Play recognition small, Speed small, Strip small |
-| Linebackers | 4.6 | Tackling 1.2, Speed 0.9, Play recognition 0.9, Zone coverage small, Burst small, Agility small, Man coverage small, Strength small, Ball skills small, Press small, Block shedding small |
-| Cornerbacks | 6.5 | Man coverage 1.8, Zone coverage 1.1, Ball skills 0.9, Agility 0.8, Press small, Burst small, Speed small, Play recognition small, Strip small, Tackling small, Block shedding small |
-| Safeties | 4.9 | Speed 1.5, Play recognition 1.3, Ball skills 0.7, Zone coverage small, Tackling small, Burst small, Block shedding small, Man coverage small, Strength small, Agility small, Press small |
-| Kicker | 0.8 | Trajectory small, Range small, Falloff small, Consistency small |
-| Punter | 1.4 | Hang time 0.8, Placement small, Spin small, Distance small |
+| Linebackers | 2.9 | Reads the run sooner, fills sooner, bites less on fakes, in the throwing lane sooner |
+| Cornerbacks | 2.5 | Less room on the route he has seen |
+| Offensive line | 1.9 | Into his man first, and the stunt or the blitz is picked up |
+| Edge rushers | 1.5 | Off the ball sooner, home on the boot |
+| Receivers | 1.4 | Knows where the coverage is soft |
+| Safeties | 1.4 | Less room deep, fills sooner |
+| Quarterback | 1.5 | Sees the coverage before the snap and gets to his reads sooner |
+| Running back | 0.7 | Picks up the blitz |
+| Tight ends | 0.5 | Blocks and routes, a little of each |
+| Interior defensive line | 0.3 | Off the ball sooner |
 
-Rating weights (`js/derived.js`, version 4) are fitted to this table: 65% what each attribute moves on the field, 35% the earlier weights, with every position re-centred so its average rating did not change. A typical player moved about one rating point.
+## What each rating is worth (current)
 
-An elite quarterback (92 in every passing skill) takes a bottom-six roster to about ten wins in seventeen; a poor one (62) wins about five with the same roster.
+Both audits run on real simulated games with every lever set at random at once and the effects separated afterwards, which gives every row the whole sample. Each rating is moved 30 points between the two sides, each position group two steps on everything. Points are the change in margin; the noise on a row is about ±0.8, so "small" means under 1.6. The last column is what it visibly moved, better side first.
+
+
+**Quarterback**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Short accuracy | 4.4 | yac 5.81/4.98, ypa 8.10/7.40, pass 20+ 9.5/8.1 |
+| Anticipation throws | 3.7 | window zone 20.4/12.6, pressure 30.1/32.7, cmp 64.9/62.6 |
+| Processing | 3.5 | pressure 26.4/36.5, escape 6.6/10.2, sack 6.6/9.6 |
+| Deep accuracy | 1.8 | ypa 7.97/7.53, pass 20+ 9.5/8.1, yac 5.56/5.23 |
+| Pocket presence | 1.6 | escape 9.2/7.6, sack 7.4/8.8, pressure 30.9/32.0 |
+| Burst | small | ypa 7.85/7.64, yac 5.47/5.31 |
+| Arm strength | small | ypa 7.92/7.57, pass 20+ 9.3/8.3, cmp deep 37.8/33.4 |
+| Throw on the run | small | pressure 32.1/30.8, escape 8.6/8.1 |
+| Decision-making | small | window zone 19.2/13.8, cmp 65.0/62.5, window man 26.2/19.3 |
+| Ball security | small | sack fum 10.3/14.1, ypa 7.84/7.65 |
+| Elusiveness | small | too small to see alone |
+| Speed | small | yaco 2.91/2.83 |
+| Contact balance | small | too small to see alone |
+| Agility | small | escape 8.8/8.0 |
+
+**Running back**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Vision | 1.6 | run yds 4.94/4.66, yaco 2.94/2.80, yac 5.24/5.54 |
+| Blocking awareness | small | too small to see alone |
+| Burst | small | run 10+ 13.3/12.2, ybc 2.00/1.87, run yds 4.88/4.72 |
+| Strength | small | pressure 30.8/32.1, yaco 2.91/2.83, ypa 7.84/7.65 |
+| Elusiveness | small | yaco 2.95/2.79, yac 5.52/5.26, run inside 5.2/5.0 |
+| Speed | small | yaco 2.96/2.78, run outside 4.7/4.3, run yds 4.89/4.71 |
+| Kick slide | small | too small to see alone |
+| Ball security | small | run fumble 1.0/1.5, catch fum 0.9/1.1 |
+| Contact balance | small | too small to see alone |
+| Zone feel | small | too small to see alone |
+| Agility | small | yaco 2.95/2.79, run yds 4.89/4.72, run 20+ 3.6/3.1 |
+| Hands | small | drop 3.8/4.2 |
+| Route running | small | yac 5.49/5.29, cmp short 71.9/70.5, cmp 64.3/63.1 |
+| Pass block | small | too small to see alone |
+
+**Receivers**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Route running | 3.0 | window zone 19.9/13.0, pressure 30.4/32.5, window man 26.1/19.1 |
+| Hands | 2.5 | drop 3.3/4.7, cmp 64.9/62.6, cmp mid 56.1/52.0 |
+| Speed | 2.2 | yac 5.58/5.21, ypa 7.93/7.57, pressure 31.9/30.9 |
+| Contact balance | 2.0 | yac 5.58/5.21, ypa 7.86/7.63, pass 20+ 9.1/8.5 |
+| Agility | 1.8 | ypa 7.91/7.58, yac 5.50/5.28, pass 20+ 9.1/8.4 |
+| Contested catch | 1.7 | cmp covered 39.5/35.6, cmp 64.5/63.0, cmp short 71.8/70.6 |
+| Release | small | window man 25.9/19.5, yac 5.31/5.48, cmp short 71.8/70.6 |
+| Run block | small | too small to see alone |
+| Leaping | small | ypa 7.92/7.57, cmp covered 38.9/36.2, cmp 64.4/63.1 |
+| Ball tracking | small | cmp deep 39.6/32.0, ypa 7.89/7.61, sack 8.5/7.8 |
+| Zone feel | small | window zone 19.1/13.8, cmp short 71.8/70.6 |
+| Elusiveness | small | too small to see alone |
+| Ball security | small | catch fum 0.8/1.1, escape 8.1/8.7, pressure 31.0/31.9 |
+| Burst | small | yac 5.28/5.51, screen yds 4.91/4.30, yaco 2.82/2.92 |
+| Strength | small | yac 5.52/5.26, yaco 2.81/2.93, run yds 4.73/4.88 |
+
+**Tight ends**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Run block | 2.1 | run outside 4.8/4.2, run yds 4.90/4.70, ybc 1.99/1.87 |
+| Contested catch | 2.0 | too small to see alone |
+| Agility | 2.0 | ypa 7.86/7.63, yac 5.48/5.30 |
+| Strength | small | pressure 31.0/31.9 |
+| Release | small | pressure 30.7/32.1, ypa 7.87/7.62, escape 8.0/8.7 |
+| Speed | small | run fumble 1.1/1.3 |
+| Hands | small | drop 3.7/4.3, cmp 64.4/63.1, cmp short 71.8/70.6 |
+| Ball tracking | small | yaco 2.93/2.81, run inside 5.2/5.0, cmp move 50.0/54.4 |
+| Contact balance | small | yac 5.48/5.31 |
+| Route running | small | ypa 7.84/7.65, yac 5.47/5.31 |
+| Kick slide | small | too small to see alone |
+| Zone feel | small | yaco 2.91/2.83 |
+| Leaping | small | cmp mid 55.2/53.0 |
+| Block in space | small | pressure 30.4/32.5 |
+| Elusiveness | small | too small to see alone |
+| Pass block | small | too small to see alone |
+| Burst | small | yaco 2.83/2.91, window man 24.1/21.3 |
+| Blocking awareness | small | too small to see alone |
+
+**Offensive line**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Run block | 4.7 | run yds 5.07/4.49, run inside 5.5/4.8, ybc 2.08/1.76 |
+| Kick slide | 3.5 | pressure 27.8/35.1, escape 7.3/9.4, sack 7.4/8.9 |
+| Strength | 2.7 | pressure 29.7/33.2, run yds 4.92/4.68, run inside 5.3/5.0 |
+| Pass block | 2.1 | pressure 28.2/34.7, escape 7.3/9.5, sack 7.4/8.8 |
+| Blocking awareness | 2.0 | pressure 30.0/32.9, sack 7.6/8.6, run loss 9.5/10.6 |
+| Speed | small | run yds 4.92/4.68, yaco 2.94/2.80, run inside 5.2/5.0 |
+| Block in space | small | run yds 4.99/4.61, run 10+ 13.7/11.9, yaco 2.96/2.78 |
+| Agility | small | pressure 29.7/33.2, escape 7.8/8.9, run yds 4.89/4.72 |
+| Burst | small | too small to see alone |
+
+**Interior defensive line**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Burst | 3.6 | run loss 8.2/11.9, ybc 2.02/1.84, pressure 30.6/32.3 |
+| Block shedding | 3.4 | run loss 8.8/11.4, run yds 5.04/4.54, run inside 5.4/4.8 |
+| Rush footwork | 2.6 | pressure 30.0/32.9, sack 7.7/8.5 |
+| Strength | 2.5 | run yds 4.98/4.62, run loss 9.1/11.0, run inside 5.3/4.9 |
+| Hand fighting | small | too small to see alone |
+| Leaping | small | yaco 2.83/2.91, run yds 4.74/4.87 |
+| Agility | small | pressure 31.0/31.9 |
+| Pursuit | small | too small to see alone |
+| Play recognition | small | too small to see alone |
+| Ball stripping | small | too small to see alone |
+| Speed | small | yac 5.31/5.48 |
+| Tackling | small | yaco 2.80/2.94, run inside 5.0/5.2, run yds 4.73/4.87 |
+
+**Edge rushers**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Burst | 3.5 | pressure 29.6/33.3, sack 7.5/8.8, run outside 4.7/4.3 |
+| Rush footwork | 2.4 | pressure 29.0/33.9, sack 7.4/8.9 |
+| Play recognition | small | escape 8.8/8.0, pressure 30.9/32.0 |
+| Hand fighting | small | pressure 30.1/32.7, sack 7.7/8.6, escape 8.0/8.8 |
+| Strength | small | pressure 30.5/32.4, run outside 4.7/4.3, escape 8.1/8.7 |
+| Pursuit | small | too small to see alone |
+| Speed | small | yaco 2.91/2.83 |
+| Tackling | small | yaco 2.82/2.93, run yds 4.74/4.87 |
+| Block shedding | small | run outside 4.7/4.2, yaco 2.93/2.81, run yds 4.89/4.71 |
+| Ball stripping | small | too small to see alone |
+| Leaping | small | too small to see alone |
+| Agility | small | pressure 30.3/32.6, sack 7.8/8.4, escape 8.1/8.7 |
+
+**Linebackers**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Block shedding | 3.0 | run yds 4.87/4.73 |
+| Speed | 3.0 | run 10+ 13.3/12.2, ypa 7.88/7.62, yac 5.50/5.29 |
+| Man coverage | small | ypa 7.64/7.85 |
+| Play recognition | small | run yds 4.91/4.70, ybc 1.99/1.87, run inside 5.2/5.0 |
+| Zone coverage | small | yaco 2.95/2.79, run inside 5.2/5.0, run yds 4.89/4.71 |
+| Strength | small | cmp covered 38.4/36.8 |
+| Blitz timing | small | too small to see alone |
+| Tackling | small | yaco 2.94/2.80, run yds 4.87/4.74 |
+| Press | small | window man 24.5/20.9 |
+| Pursuit | small | ybc 2.00/1.86, scram yds 7.95/7.06, run 10+ 13.2/12.3 |
+| Rush footwork | small | run yds 4.87/4.73, yaco 2.91/2.83 |
+| Burst | small | yaco 2.93/2.81, run yds 4.89/4.72, run outside 4.6/4.4 |
+| Hand fighting | small | too small to see alone |
+| Ball skills | small | too small to see alone |
+| Agility | small | too small to see alone |
+| Ball stripping | small | catch fum 0.9/1.1 |
+
+**Cornerbacks**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Ball skills | 2.5 | cmp covered 39.2/35.9, cmp 64.7/62.8, cmp short 72.2/70.2 |
+| Zone coverage | 2.4 | window zone 19.6/13.3, cmp 64.4/63.1, cmp short 71.9/70.5 |
+| Man coverage | 2.1 | window man 28.5/16.4, cmp pressed 67.4/61.3, ypa 7.83/7.65 |
+| Tackling | 2.1 | yac 5.53/5.26, ypa 7.87/7.62, pass 20+ 9.1/8.5 |
+| Speed | 1.9 | window zone 17.8/15.2, ypa 7.85/7.64, throwaway 2.3/2.6 |
+| Press | 1.6 | window man 26.5/18.8, cmp pressed 66.7/62.0 |
+| Pursuit | small | yac 5.51/5.28, yaco 2.92/2.82, drop 3.8/4.2 |
+| Block shedding | small | yaco 2.91/2.83 |
+| Leaping | small | yac 5.29/5.49 |
+| Play recognition | small | window zone 18.2/14.7, cmp short 71.8/70.6, screen yds 4.83/4.38 |
+| Agility | small | window zone 17.5/15.4, pressure 31.0/31.9 |
+| Strength | small | run loss 9.7/10.4 |
+| Burst | small | window man 25.3/20.1 |
+| Blitz timing | small | too small to see alone |
+
+**Safeties**
+
+| Rating | Points | What it moved (better side / worse side) |
+|---|---|---|
+| Pursuit | 2.1 | run 10+ 14.1/11.5, ybc 2.02/1.84, run yds 4.93/4.68 |
+| Ball skills | 1.8 | pressure 30.9/31.9, int 2.1/2.5 |
+| Speed | 1.6 | yaco 2.94/2.80, run yds 4.90/4.71, run 10+ 13.2/12.4 |
+| Agility | small | too small to see alone |
+| Zone coverage | small | window zone 17.7/15.3, yaco 2.83/2.91 |
+| Tackling | small | yaco 2.94/2.80 |
+| Burst | small | run outside 4.6/4.4, yaco 2.91/2.84 |
+| Man coverage | small | window man 24.3/21.1 |
+| Block shedding | small | yaco 2.91/2.83 |
+| Leaping | small | escape 8.1/8.6 |
+| Blitz timing | small | yaco 2.81/2.93 |
+| Play recognition | small | too small to see alone |
+| Strength | small | too small to see alone |
 
 ## Size
 

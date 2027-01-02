@@ -38,7 +38,7 @@ function campOn() { return !!(state.camp && state.camp.season === state.season);
 function campOf(p) { return p.camp && p.camp.s === state.season ? p.camp : (p.camp = { s: state.season, r: [0, 0, 0], oo: [[0, 0], [0, 0], [0, 0]], sc: [], notes: [], form: round1(hashGauss(p.id, 811, state.season) * 2.2) }); }
 // ---- the coach who runs his room, and how sharp his eye is ----
 function campCoach(tid, pos) { return pos === 'K' || pos === 'P' ? C(T(tid).stc) : posCoach(tid, pos); }
-function campCoachQ(c) { return !c ? 38 : typeof c.dev === 'number' && typeof c.coh === 'number' ? (c.dev + c.coh) / 2 : c.k && c.k.cov !== undefined ? (c.k.cov + c.k.ret) / 2 : c.ovr || 50; }
+function campCoachQ(c) { return !c ? 38 : isAsst(c) ? asstAvg(c) : c.k && c.k.cov !== undefined ? (c.k.cov + c.k.ret) / 2 : c.ovr || 50; }
 // every coach reads his room as well as any other; what sets them apart is what they lean toward
 function campEyeWord(c) { return !c ? 'No position coach: the coordinator reads the room' : ({ Teacher: 'Leans toward young players he can coach up', 'Old school': 'Trusts veterans who know the job', Demanding: 'Rewards discipline and work', "Players' coach": 'Backs the leaders in his room', Innovator: 'Falls for athletes', Motivator: 'Rewards the ones who work hardest' })[c.style] || 'Calls it as he sees it'; }
 // what a coach's temperament makes him lean toward (advisory only)
@@ -91,12 +91,12 @@ function campTraits(p) {
 const CAMP_SK = {
   rec: p => p.a.rte * 0.35 + (p.a.rel || 50) * 0.15 + p.a.spd * 0.2 + p.a.hnd * 0.15 + (p.a.cth || 50) * 0.15,
   cov: p => (p.a.man || 40) * 0.4 + (p.a.zone || 40) * 0.12 + p.a.spd * 0.2 + (p.a.prs || 40) * 0.08 + (p.a.bsk || 40) * 0.1 + p.a.agi * 0.1,
-  pro: p => (p.a.pbk || 40) * 0.6 + p.a.str * 0.2 + p.a.agi * 0.2,
-  rush: p => (p.a.prsh || 40) * 0.5 + p.a.bur * 0.25 + p.a.str * 0.25,
-  rblk: p => (p.a.rbk || 40) * 0.6 + p.a.str * 0.25 + p.a.bur * 0.15,
+  pro: p => (p.a.pbk || 40) * 0.4 + (p.a.ksl || 40) * 0.2 + p.a.str * 0.2 + p.a.agi * 0.2,
+  rush: p => rushOf(p) * 0.5 + p.a.bur * 0.25 + p.a.str * 0.25,
+  rblk: p => (p.a.rbk || 40) * 0.45 + (p.a.spc || 40) * 0.15 + p.a.str * 0.25 + p.a.bur * 0.15,
   fit: p => (p.a.shed || 40) * 0.4 + (p.a.tkl || 40) * 0.3 + p.a.str * 0.2 + (p.a.prec || 50) * 0.1,
   run: p => (p.a.elu || 40) * 0.35 + (p.a.bal || 40) * 0.25 + (p.a.vis || 40) * 0.2 + p.a.bur * 0.2,
-  tkl: p => (p.a.tkl || 40) * 0.5 + (p.a.prec || 50) * 0.2 + p.a.spd * 0.15 + p.a.agi * 0.15,
+  tkl: p => (p.a.tkl || 40) * 0.5 + (p.a.pur || 50) * 0.2 + p.a.spd * 0.15 + p.a.agi * 0.15,
 };
 // offense group, its skill, defense groups, their skill, and what the drill is called
 const CAMP_DRILLS = [[['WR'], 'rec', ['CB'], 'cov', 'one-on-ones'], [['TE'], 'rec', ['S', 'LB'], 'cov', 'one-on-ones'], [['RB'], 'rec', ['LB'], 'cov', 'one-on-ones'],
@@ -381,9 +381,9 @@ function planGroupMove(gid, dir) { const pl = ensurePlan(); for (const r in pl.g
 // =====================================================================
 const BRIEF_ROOMS = { HC: ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'CB', 'S'], OC: ['QB', 'RB', 'WR', 'TE', 'OL'], DC: ['DL', 'LB', 'CB', 'S'], STC: ['K', 'P'], SC: ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'CB', 'S'],
   PGC: ['QB', 'WR', 'TE'], RGC: ['RB', 'OL'], DPC: ['CB', 'S'], DRC: ['DL', 'LB'], QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], OL: ['OL'], DL: ['DL'], LB: ['LB'], DB: ['CB', 'S'] };
-const BRIEF_ASK = { sacc: 'be accurate underneath', dacc: 'hit the deep ball', arm: 'drive the ball outside the numbers', proc: 'get through his reads on time', dec: 'protect the football', pkt: 'stay calm with bodies around him', tor: 'make throws on the move',
-  vis: 'find the right lane', elu: 'make the first man miss', bal: 'run through contact', bsec: 'hold onto the ball', rte: 'run the whole route tree', rel: 'get off the line against press', hnd: 'catch everything thrown his way', cth: 'win in traffic',
-  pbk: 'hold up in pass protection', rbk: 'move people in the run game', bawr: 'clean up the assignment errors', prsh: 'win as a rusher', shed: 'get off blocks', tkl: 'tackle in space', prec: 'diagnose it faster', man: 'stay with his man',
+const BRIEF_ASK = { sacc: 'be accurate underneath', dacc: 'hit the deep ball', arm: 'drive the ball outside the numbers', proc: 'get through his reads on time', dec: 'protect the football', pkt: 'stay calm with bodies around him', tor: 'make throws on the move', ant: 'let it go before the receiver breaks',
+  vis: 'find the right lane', elu: 'make the first man miss', bal: 'run through contact', bsec: 'hold onto the ball', rte: 'run the whole route tree', rel: 'get off the line against press', hnd: 'catch everything thrown his way', cth: 'win in traffic', zfl: 'find the soft spots against zone', trk: 'run under the deep ball',
+  pbk: 'hold up in pass protection', rbk: 'move people in the run game', spc: 'find and finish his man in the open field', bawr: 'clean up the assignment errors', ksl: 'keep speed rushers in front of him', hfi: 'win with his hands as a rusher', rft: 'turn the corner on his rush', btm: 'time up his blitzes', shed: 'get off blocks', tkl: 'tackle in space', prec: 'diagnose it faster', prp: 'get more out of his film work', pur: 'take better angles to the ball', man: 'stay with his man',
   zone: 'keep his eyes right in zone', prs: 'win at the line of scrimmage', bsk: 'make a play on the ball', spd: 'show he can run with this league', bur: 'show some suddenness', agi: 'change direction cleanly', str: 'hold up physically',
   kcon: 'make the ones he should make', krng: 'show the leg from distance', pdis: 'flip the field', phng: 'give the coverage time to get there' };
 function briefPL(p) { return typeof playerLink === 'function' ? playerLink(p, true) : pname(p); }
@@ -433,7 +433,7 @@ function coachBrief(tid, role) {
       sec('Jobs that are open', [starts.length ? `${starts.length} starting job${starts.length === 1 ? ' is' : 's are'} open as far as I am concerned: ${starts.map(b => `${b.label.toLowerCase()} (${briefList(battleBoard2(b), 3)})`).join('; ')}.` : 'Every starting job has a name on it going in. Somebody is welcome to change my mind.',
         spots.length ? `The back of the roster is tight at ${spots.map(b => POS_NAME_CAMP[b.pos]).join(', ')}. Those decisions get made on the practice field and on special teams.` : null]);
       sec('The rookies', [picks.length ? `${briefPL(picks[0])} was picked to play. ${picks.length > 1 ? `${briefList(picks.slice(1), 4)} have to earn it like everyone else.` : ''}` : null, rk.length - picks.length ? `${rk.length - picks.length} undrafted rookies are in camp. One or two of those always make somebody uncomfortable.` : null]);
-      sec('What I want out of camp', [knob(c, 'acc') >= 65 ? 'Details. I will not carry a man who costs us flags and assignments, whatever he runs.' : 'Competition. Nobody has a job because of what he did last year.',
+      sec('What I want out of camp', [knob(c, 'dis') >= 65 ? 'Details. I will not carry a man who costs us flags and assignments, whatever he runs.' : 'Competition. Nobody has a job because of what he did last year.',
         thin.length ? `Find answers in the ${thin[0]}. If they are not in this building, tell me early.` : 'Come out of it healthy and knowing who our best 53 are.', 'And every man on the bubble plays special teams. If he cannot help there, he had better be clearly better than the man next to him.']);
     } else {
       const [up, dn] = movers(ro), settled = (cm.settled || []).filter(s => s.blk === cm.blocks);
@@ -492,9 +492,10 @@ function coachBrief(tid, role) {
   }
   return { title, c, eye: POS_ROLES.includes(role) || role === 'STC' ? campEyeWord(c) : null, sections: S };
 }
-// how sharp a man is coming out of the summer: starters who did not play in August open the season a step slow
+// How sharp a man is coming out of the summer. Starters who did not play in August open the season a step slow, and how slow depends on
+// how well his coordinator ran camp: under a poor one even the men who played are not quite ready, under a great one sitting out costs little.
 const SHARP_SNAPS = 16; // the usual build-up (a series, then a quarter) is enough
-function setSharpness() { for (const p of Object.values(state.players)) { if (p.tid < 0 || !p.a || p.pos === 'K' || p.pos === 'P') { delete p.rust; continue; } const s = p.preS ? p.preS.snp || 0 : 0; if (s >= SHARP_SNAPS) delete p.rust; else p.rust = Math.round((1 - s / SHARP_SNAPS) * 100) / 100; } }
+function setSharpness() { for (const p of Object.values(state.players)) { if (p.tid < 0 || !p.a || p.pos === 'K' || p.pos === 'P') { delete p.rust; continue; } const s = p.preS ? p.preS.snp || 0 : 0, t = T(p.tid), k = knob(C(PRAC_SIDE[p.pos] === 'D' ? t.dc : t.oc), 'camp'), r = Math.max(0, 1 - s / SHARP_SNAPS) * clamp(1 - (k - 54) * 0.02, 0.4, 1.5) + clamp((54 - k) * 0.012, 0, 0.35); if (r < 0.03) delete p.rust; else p.rust = Math.round(r * 100) / 100; } }
 
 // =====================================================================
 //  THE REPS CHART

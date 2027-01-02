@@ -590,10 +590,10 @@ function pbFlip(d) {
 
 // ---------- the chapters ----------
 function pbInsBar(tid, side) {
-  const t = T(tid), v = installedPct(tid, side), pl = installPlan(tid, side), sz = sysSize(tid, side), big = sz >= (side === 'O' ? 0.95 : 0.5), small = sz <= (side === 'O' ? 0.65 : 0.22);
+  const t = T(tid), v = installedPct(tid, side), sz = sysSize(tid, side), big = sz >= (side === 'O' ? 0.95 : 0.5), small = sz <= (side === 'O' ? 0.65 : 0.22);
   return `<div class="pb-ins"><div class="pb-ins-h"><b>${Math.round(v)}%</b> <span>installed · ${esc(teamSchemeLabel(t, side) || '')}</span></div>
-    <div class="chm-t" style="height:8px;margin:5px 0"><i style="width:${Math.round(v)}%;background:${gradeColor(v)}"></i>${pl.cap < 99 ? `<b style="left:${Math.round(pl.cap)}%"></b>` : ''}</div>
-    <div class="cl-foot">${big ? 'A big system: more answers, more to learn.' : small ? 'A compact system: quick to learn, less in it.' : 'An ordinary-sized system.'} ${pl.cap < 99 ? `Under this coordinator the unit tops out near ${Math.round(pl.cap)}%.` : ''} ${v < 88 ? 'Until it is in, the caller keeps to what the players know: fewer formations, concepts and looks.' : ''}</div></div>`;
+    <div class="chm-t" style="height:8px;margin:5px 0"><i style="width:${Math.round(v)}%;background:${gradeColor(v)}"></i></div>
+    <div class="cl-foot">${big ? 'A big system: more answers, more to learn.' : small ? 'A compact system: quick to learn, less in it.' : 'An ordinary-sized system.'} ${v < 88 ? 'Until it is in, the caller keeps to what the players know: fewer formations, concepts and looks.' : ''}</div></div>`;
 }
 function pbChem(tid, us) { return `<div class="chm-col">${us.map(u => { const v = u === 'D' ? defChem(tid) : unitChem(tid, u); return `<div class="chm"><span class="chm-l">${u === 'D' ? 'The defense' : CH_NAME[u]}</span><span class="chm-t"><i style="width:${Math.round(v)}%;background:${gradeColor(v)}"></i></span><span class="chm-w">${chemWord(v)}</span></div>`; }).join('')}</div>`; }
 function pbOverHTML(t) {
@@ -615,7 +615,7 @@ function pbOverHTML(t) {
     + clSec('Tendencies', bars([['Man coverage', dt.man], ['Two-high shells', dt.high], ['Blitz', dt.blitz], ['Sim pressure', dt.sim], ['Stunts', dt.stunt], ['Base personnel', dt.base, 'Against nickel and dime'], ['Dime', dt.dime, 'How readily the staff goes to six defensive backs: against four wide, and on third and long']]))
     + clSec('Chemistry', pbChem(tid, ['DL', 'LB', 'DB', 'D']));
   const third = clSec('Most called', topList(top.slice(0, 8)), '', 'pb-sec') + (dtop.length ? clSec('On defense', topList(dtop.slice(0, 6).map(it => [it, it.v]))) : '')
-    + clSec('Practice', `<p class="pb-p"><b>${Math.round(repAllowance(tid))}</b> reps in a week <span class="muted">(100 is ordinary)</span>. ${hc ? esc(cname(hc)) + ' runs it. ' : ''}The extra, or the shortfall, lands on the second and third team.</p>`)
+    + clSec('Practice', `<p class="pb-p">${hc ? esc(cname(hc)) + ' runs it. ' : ''}${practiceWords(tid)}</p>`)
     + clSec('Kicking', pbChem(tid, ['KB']));
   return `<div class="cl-body pb-over"><div class="cl-col">${offense}</div><div class="cl-col">${defense}</div><div class="cl-col">${third}</div></div>`;
 }
@@ -672,7 +672,7 @@ function playbookHTML() {
   const zone = (pl.run.IZ || 0) + (pl.run.WZ || 0), gap = (pl.run.POWER || 0) + (pl.run.COUNTER || 0) + (pl.run.DUO || 0);
   const figs = [fig('Offense in', Math.round(installedPct(tid, 'O')) + '%', '', 'How much of the offense the first team knows'), fig('Pass rate', pbPc(tn.pass || 0), '', 'On neutral downs'), fig('Play-action', pbPc(pl.pass.PA || 0), '', 'Of his passes'),
     fig('Run game', zone >= gap ? 'Zone' : 'Gap', pbPc(Math.max(zone, gap)), 'Zone runs against gap runs, of his runs'), fig('Defense in', Math.round(installedPct(tid, 'D')) + '%', '', 'How much of the defense the first team knows'), fig('Man', pbPc(dt.man || 0), '', 'Man coverage, of his coverage calls'),
-    fig('Two-high', pbPc(dt.high || 0), '', 'Two safeties deep, of his coverage calls'), fig('Blitz', pbPc(dt.blitz || 0)), fig('Practice', Math.round(repAllowance(tid)), '', 'Reps in a week; 100 is ordinary')];
+    fig('Two-high', pbPc(dt.high || 0), '', 'Two safeties deep, of his coverage calls'), fig('Blitz', pbPc(dt.blitz || 0)), fig('Practice', knob(C(t.hc), 'prac') >= 60 ? 'Sharp' : knob(C(t.hc), 'prac') >= 47 ? 'Solid' : 'Loose', '', 'How well the head coach runs it')];
   const strip = PB_CH.map(([k, l]) => `${PB_SEP[k] ? '<i class="pb-sep"></i>' : ''}<button class="${k === ch ? 'on' : ''}" data-action="pbTab" data-v="${k}">${l}${counts[k] !== undefined ? `<i>${counts[k]}</i>` : ''}</button>`).join('');
   const sel = (l, chg, list, cur) => `<label class="rs-vl"><span>${l}</span><select data-change="${chg}">${list.map(([v, x]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
   let ctl = '';

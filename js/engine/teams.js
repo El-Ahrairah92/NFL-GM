@@ -20,7 +20,7 @@ function stCover(p) { return stv_(p, 'st') * 0.45 + stv_(p, 'spd') * 0.25 + stv_
 function stBlock(p) { return stv_(p, 'st') * 0.45 + stv_(p, 'str') * 0.2 + Math.max(stv_(p, 'rbk'), stv_(p, 'shed')) * 0.2 + stv_(p, 'spd') * 0.15; }
 function stGun(p) { return stv_(p, 'st') * 0.4 + stv_(p, 'spd') * 0.35 + stv_(p, 'tkl') * 0.15 + stv_(p, 'bur') * 0.1; }
 function stJam(p) { return stv_(p, 'st') * 0.4 + stv_(p, 'spd') * 0.3 + Math.max(stv_(p, 'man'), stv_(p, 'rbk')) * 0.3; }
-function stRush(p) { return stv_(p, 'st') * 0.35 + stv_(p, 'bur') * 0.3 + stv_(p, 'spd') * 0.2 + stv_(p, 'prsh') * 0.15; }
+function stRush(p) { return stv_(p, 'st') * 0.35 + stv_(p, 'bur') * 0.3 + stv_(p, 'spd') * 0.2 + rushOf(p) * 0.15; }
 function stRole(p, key) { return key === 'KO' ? stCover(p) : key === 'KRU' ? stBlock(p) : key === 'PU' ? stCover(p) * 0.6 + stBlock(p) * 0.4 : stBlock(p) * 0.6 + stRush(p) * 0.4; }
 // what your staff believes about a man's special teams value: close on your own players, vaguer on everyone else's
 function stSeen(p, v) { const mine = typeof state !== 'undefined' && state && (p.tid === state.userTid || (p.tid === -3 && p.psTid === state.userTid)); return v + hashGauss(p.id, 4141, 7) * (mine ? 1.5 : 4); }

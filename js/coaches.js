@@ -6,48 +6,47 @@
 const COACH_ROLES = ['HC', 'OC', 'DC', 'STC', 'SC'];
 const ROLE_LABEL = { HC: 'Head Coach', OC: 'Offensive Coordinator', DC: 'Defensive Coordinator', STC: 'Special Teams Coordinator', SC: 'Strength & Conditioning' };
 const ROLE_SHORT = { HC: 'HC', OC: 'OC', DC: 'DC', STC: 'ST', SC: 'S&C' };
-// What each coach is rated on. One job per rating (DESIGN section 52).
+// What each coach is rated on. One job per rating (DESIGN section 82). No rating makes plays: the playbook is the collection each man brings.
 const KNOBS = {
-  HC: ['prac', 'gm', 'acc', 'tb'],
-  OC: ['runD', 'passD', 'protD', 'inst'],
-  DC: ['frontD', 'covD', 'presD', 'inst'],
+  HC: ['gm', 'tb', 'prac', 'dis'],
+  OC: ['know', 'camp', 'plan'],
+  DC: ['know', 'camp', 'plan'],
   STC: ['cov', 'ret', 'kop', 'tech'],
   SC: ['dur', 'recov', 'cond', 'ath'],
 };
+const SPEC_KNOBS = ['film', 'adj', 'drl'], POS_KNOBS = ['dev', 'coh', 'acct']; // kept on the man himself (c.film ...), not in c.k
+function asstKeys(c) { return SPEC_ROLES.includes(c.role) ? SPEC_KNOBS : POS_KNOBS; }
+function asstAvg(c) { const v = asstKeys(c).map(k => c[k]).filter(x => typeof x === 'number'); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 50; }
 // Play Calling belongs to whoever calls the plays. Every head coach and coordinator has it, but it is only known for a man who
-// calls plays now, and remembered (as it was) for one who used to. Adjusting during a game is the specialists' work.
+// calls plays now, and remembered (as it was) for one who used to.
 const CALL_KNOBS = ['pc'], CALLER_ROLES = ['HC', 'OC', 'DC'];
 const KNOB_LABEL = {
-  prac: 'Organizing Practice', gm: 'Game Management', acc: 'Accountability', tb: 'Team Building',
-  runD: 'Run Design', passD: 'Pass Design', protD: 'Protection Design', frontD: 'Front Design', covD: 'Coverage Design', presD: 'Pressure Design',
-  inst: 'Install', pc: 'Play Calling', adj: 'Adjustments',
+  gm: 'Game Management', tb: 'Team Building', prac: 'Running Practice', dis: 'Discipline',
+  know: 'Knowledge', camp: 'Running Camp', plan: 'Gameplanning', pc: 'Play Calling',
+  film: 'Film Study', adj: 'Adjustments', drl: 'Running Drills',
+  dev: 'Technique Coaching', coh: 'Unit Cohesion', acct: 'Accountability',
   cov: 'Coverage Units', ret: 'Return Units', kop: 'Kicking Operation', tech: 'Technique',
   dur: 'Durability', recov: 'Recovery', cond: 'Conditioning', ath: 'Athletic Development',
-  cre: 'Concept Creativity', coh: 'Cohesion', dev: 'Technique',
-  dQB: 'QB Development', dBC: 'Ball Carrier Dev.', dREC: 'Receiver Dev.', dOL: 'O-Line Dev.',
-  dPR: 'Pass Rush Dev.', dRD: 'Run Defense Dev.', dCOV: 'Coverage Dev.',
 };
 const KNOB_HELP = {
-  prac: 'How much gets done in a week of practice. More reps reach the second and third team.', gm: 'Fourth downs, timeouts, the clock, two-point tries.',
-  acc: 'Penalties and blown assignments.', tb: 'How fast a new player gets up to speed: chemistry and the first half of the playbook.',
-  runD: 'How good his run schemes are.', passD: 'How good his pass concepts are against coverage.', protD: 'Blitz pickup, twists passed off, the slide going the right way.',
-  frontD: 'How sound his fronts are against the run.', covD: 'How much his coverages take away.', presD: 'Whether blitzes and line games get home.',
-  inst: 'How fast his unit learns the playbook past the basics, and how much of it they can ever hold.',
-  pc: 'The right call for the situation and the opponent, from the first snap to the last.', adj: 'How fast his part of the team catches on to what the opponent keeps doing during a game. It works against the other staff\'s creativity.',
-  cov: 'Kickoff and punt coverage.', ret: 'Blocking for your returners.', kop: 'Snap, hold and protection on kicks.', tech: 'Development of the players he coaches.',
+  gm: 'The clock, timeouts, fourth downs and two-point tries, and how much of what his staff spots in the first half reaches the players at halftime.',
+  tb: 'How fast new players fit in with the men around them.', prac: 'How much the whole team gets out of a week of practice.', dis: 'Roughness, taunting and the other fouls that come from losing your head.',
+  know: 'How fast his side of the ball grows mentally, and what he adds at halftime. He also covers for a head coach who is weak on game day.',
+  camp: 'How ready his side is by the opener: the playbook, new positions and early-season rust. Late arrivals catch up faster too.',
+  plan: 'How many of the opponent\'s core plays everybody on his side is ready for each week.',
+  pc: 'The right call for the situation and the opponent, from the first snap to the last.',
+  film: 'How many of the opponent\'s formations and looks players are ready for in his part of the game.', adj: 'How many problems he spots in his part of the game during the first half.', drl: 'Steady technical growth for everyone who uses his part of the game, starters and backups alike.',
+  dev: 'Technical growth in the players he coaches.', coh: 'How far his room can get on the same page.', acct: 'Blown assignments and flags before the snap in his room.',
+  cov: 'Kickoff and punt coverage.', ret: 'Blocking for your returners.', kop: 'Snap, hold and protection on kicks.', tech: 'Growth of your kicker and punter.',
   dur: 'How often players get hurt.', recov: 'How quickly injured players return.', cond: 'Stamina within a game and wear across a season.', ath: 'Speed, strength and burst in young players, and how long older players keep them.',
-  cre: 'How hard his part of the game is for an opponent to figure out as the game goes on. More of it also means a bigger playbook to learn.',
-  coh: 'How far his room can get on the same page.', dev: 'Development of the players in his room.',
 };
-// which coach knob develops each attribute (DESIGN §6b)
-const DEV_GROUPS = {
-  dQB: ['sacc', 'dacc', 'proc', 'dec', 'pkt', 'tor'], dBC: ['vis', 'elu', 'bal', 'bsec'], dREC: ['rte', 'rel', 'hnd', 'cth'], dOL: ['pbk', 'rbk', 'bawr'],
-  dPR: ['prsh', 'strp'], dRD: ['shed', 'tkl', 'prec'], dCOV: ['man', 'zone', 'prs', 'bsk'],
-  tech: ['kcon', 'kfal', 'ktrj', 'pplc', 'pspn', 'phng'], ath: ['str', 'arm', 'krng', 'pdis', 'spd', 'bur', 'agi'],
+// Who teaches what (DESIGN section 82). Technical skills: the position coach, for everyone in his room, and the specialist, for
+// the skills his part of the game uses. Mental skills: the coordinator. The body: the strength coach. Kicking: special teams.
+const SPEC_SKILLS = {
+  PGC: ['sacc', 'dacc', 'tor', 'rte', 'rel', 'hnd', 'cth', 'trk', 'pbk', 'ksl'], RGC: ['rbk', 'spc', 'elu', 'bal', 'bsec'],
+  DPC: ['man', 'prs', 'bsk', 'hfi', 'rft'], DRC: ['shed', 'tkl', 'strp'],
 };
-const DEV_OWNER = { dQB: 'OC', dBC: 'OC', dREC: 'OC', dOL: 'OC', dPR: 'DC', dRD: 'DC', dCOV: 'DC', tech: 'STC', ath: 'SC' };
-const ATTR_DEV = {};
-for (const k in DEV_GROUPS) for (const a of DEV_GROUPS[k]) ATTR_DEV[a] = k;
+const SPEC_SKILL_OF = {}; for (const r in SPEC_SKILLS) for (const a of SPEC_SKILLS[r]) SPEC_SKILL_OF[a] = r;
 
 // ---------- traditions ----------
 // What a coach draws his playbook from. No coach is one of these: see newMix below. The labels here are never shown for
@@ -126,6 +125,8 @@ function giveSheet(c, side, from) {
 function C(id) { return id == null ? null : state.coaches[id]; }
 function cname(c) { return c ? c.first + ' ' + c.last : 'Vacant'; }
 function knob(c, k) { return c && c.k[k] !== undefined ? c.k[k] : 35; } // vacancies are bad at everything
+// What a rating is worth on Sunday: the first steps above ordinary are worth the most. A staff of geniuses still needs players, and a hopeless one still has them.
+function onSunday(v) { return 54 + soft(v - 54, 26) * 1.1; }
 
 function genCoach(role, opts = {}) {
   const [first, last] = randomName();
@@ -136,14 +137,15 @@ function genCoach(role, opts = {}) {
   };
   const q = opts.q !== undefined ? opts.q : gauss(0, 1);
   for (const k of KNOBS[role]) c.k[k] = gauss(52 + q * 7, 11);
-  if (CALLER_ROLES.includes(role)) for (const k of CALL_KNOBS) c.k[k] = gauss(50 + q * 7, 11); // the brilliant designer who cannot call a game exists
+  if (CALLER_ROLES.includes(role)) for (const k of CALL_KNOBS) c.k[k] = gauss(50 + q * 7, 11); // the brilliant teacher who cannot call a game exists
   // identity: a couple of real strengths and a weakness
   const pool = KNOBS[role].filter(k => k !== 'gm');
   shuffle(pool);
   if (pool[0]) c.k[pool[0]] += randInt(10, 18);
   if (pool[1] && rand() < 0.6) c.k[pool[1]] += randInt(6, 14);
   if (pool[2] && rand() < 0.7) c.k[pool[2]] -= randInt(8, 16);
-  for (const k in c.k) c.k[k] = Math.round(clamp(c.k[k], 15, 97));
+  c.style = pick(COACH_STYLES); // the kind of man he is bends what he is good at
+  for (const k in c.k) c.k[k] = Math.round(clamp(c.k[k] + styleBend(c, k), 15, 97));
   if (role === 'OC' || role === 'DC') giveSheet(c, role === 'OC' ? 'O' : 'D', opts.from);
   if ((role === 'OC' || role === 'DC') && rand() < 0.6) noteCalled(c, state.season - randInt(0, 3)); // most coordinators on the market have called plays somewhere
   if (role === 'HC') {
@@ -153,7 +155,7 @@ function genCoach(role, opts = {}) {
     makeCaller(c);
     if (c.t.caller || (c.t.bg !== 'ST' && rand() < 0.6)) noteCalled(c, state.season - (c.t.caller ? 0 : randInt(1, 6)));
   }
-  c.rv = 3; updateCoachOvr(c);
+  c.rv = COACH_RV; updateCoachOvr(c);
   state.coaches[c.id] = c;
   return c;
 }
@@ -171,27 +173,28 @@ function callerState(c) {
 }
 // what his card shows: [{ k, l, v, grey, note }]
 function coachRatings(c) {
-  if (isAsst(c)) return (SPEC_ROLES.includes(c.role) ? ['cre', 'adj'] : ['coh', 'dev']).map(k => ({ k, l: KNOB_LABEL[k], v: c[k] }));
+  if (isAsst(c)) return asstKeys(c).map(k => ({ k, l: KNOB_LABEL[k], v: c[k] }));
   const out = KNOBS[c.role].map(k => ({ k, l: KNOB_LABEL[k], v: c.k[k] })), st = callerState(c);
   if (st) for (const k of CALL_KNOBS) out.push({ k, l: KNOB_LABEL[k], v: st === 'now' ? c.k[k] : (c.seen && c.seen[k] !== undefined ? c.seen[k] : c.k[k]), grey: st !== 'now', note: st === 'now' ? 'He calls the plays' : `As of ${c.called}, the last time he called plays` });
   return out;
 }
+const OVR_W = { SP: { film: 0.4, adj: 0.2, drl: 0.4 }, PO: { dev: 0.5, coh: 0.25, acct: 0.25 } };
 function updateCoachOvr(c) {
   const k = c.k, call = w => callerState(c) || c.tid < 0 ? k.pc * w : 50 * w;
   let v;
-  if (c.tier >= 3) { c.ovr = Math.round(c.cre !== undefined ? (c.cre + c.adj) / 2 : (c.dev + c.coh) / 2); return; }
-  if (c.role === 'HC') v = k.prac * 0.22 + k.gm * 0.26 + k.acc * 0.22 + k.tb * 0.22 + (c.t && c.t.caller ? k.pc * 0.08 : 4);
-  else if (c.role === 'OC') v = k.runD * 0.2 + k.passD * 0.25 + k.protD * 0.15 + k.inst * 0.2 + call(0.2);
-  else if (c.role === 'DC') v = k.frontD * 0.2 + k.covD * 0.22 + k.presD * 0.18 + k.inst * 0.2 + call(0.2);
+  if (isAsst(c)) { const W = OVR_W[SPEC_ROLES.includes(c.role) ? 'SP' : 'PO']; c.ovr = Math.round(Object.keys(W).reduce((s, x) => s + (typeof c[x] === 'number' ? c[x] : 50) * W[x], 0)); return; }
+  if (c.role === 'HC') v = k.gm * 0.24 + k.tb * 0.2 + k.prac * 0.28 + k.dis * 0.18 + (c.t && c.t.caller ? k.pc * 0.1 : 5);
+  else if (c.role === 'OC' || c.role === 'DC') v = k.know * 0.28 + k.camp * 0.18 + k.plan * 0.32 + call(0.22);
   else if (c.role === 'STC') v = k.cov * 0.3 + k.ret * 0.3 + k.kop * 0.2 + k.tech * 0.2;
   else v = k.dur * 0.3 + k.recov * 0.25 + k.cond * 0.25 + k.ath * 0.2;
   c.ovr = Math.round(clamp(v, 1, 99));
 }
 // A coach from a save made before the ratings were rebuilt: each old rating goes to its nearest new one, and the ones with
 // no ancestor are rolled around what kind of coach he was.
+const COACH_RV = 4;
 function migrateCoach(c, teams, coaches) {
-  if (!c || c.rv >= 3) return;
-  if (c.rv === 2) { migrateCoach3(c); return; }
+  if (!c || c.rv >= COACH_RV) return;
+  if (c.rv >= 2) { if (c.rv === 2) migrateCoach3(c); migrateCoach4(c); return; }
   const k = c.k || (c.k = {}), q = c.ovr || 50, n = (v, sd) => Math.round(clamp((v === undefined || isNaN(v) ? q : v) + gauss(0, sd || 0), 15, 97));
   if (c.tier >= 3 || ASST_ROLES.includes(c.role)) {
     if (SPEC_ROLES.includes(c.role)) { if (c.cre === undefined) { c.cre = n(c.exp, 6); c.plan = n(c.exp, 6); } delete c.exp; delete c.disc; if (typeof c.dev === 'number') delete c.dev; }
@@ -208,9 +211,7 @@ function migrateCoach(c, teams, coaches) {
     const past = (c.hist || []).filter(h => h.role === 'OC' || h.role === 'DC').map(h => h.s);
     if (now || past.length) { c.called = now ? (typeof state !== 'undefined' && state ? state.season : 0) : Math.max(...past); c.seen = { pc: k.pc }; }
   }
-  c.rv = 2; migrateCoach3(c);
-  const v = c.tier >= 3 || ASST_ROLES.includes(c.role) ? (c.cre !== undefined ? (c.cre + c.adj) / 2 : (c.dev + c.coh) / 2) : null;
-  if (v !== null) c.ovr = Math.round(v);
+  c.rv = 2; migrateCoach3(c); migrateCoach4(c);
 }
 // Adjusting moved from the caller to the specialists: a specialist's Game Planning becomes his Adjustments, a caller keeps Play Calling alone
 function migrateCoach3(c) {
@@ -218,6 +219,17 @@ function migrateCoach3(c) {
   if (c.k && !ASST_ROLES.includes(c.role)) delete c.k.adj;
   if (c.seen) delete c.seen.adj;
   c.rv = 3;
+}
+// The ratings by level (DESIGN section 82): each old rating goes to the new one nearest to it, and the rest are rolled around how good he was
+function migrateCoach4(c) {
+  const q = c.ovr || 52, n = (v, sd) => Math.round(clamp((v === undefined || isNaN(v) ? q : v) + gauss(0, sd || 0), 15, 97)), k = c.k || (c.k = {}), av = ks => { const v = ks.map(x => k[x]).filter(x => x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : q; };
+  if (!c.style) c.style = pick(COACH_STYLES);
+  if (SPEC_ROLES.includes(c.role)) { c.film = n(c.cre, 5); c.adj = n(c.adj); c.drl = n(((c.cre || q) + (c.adj || q)) / 2 + styleBend(c, 'drl'), 9); delete c.cre; }
+  else if (POS_ROLES.includes(c.role)) { c.dev = n(c.dev); c.coh = n(c.coh); c.acct = n(q + styleBend(c, 'acct'), 9); delete c.cre; }
+  else if (c.role === 'HC') { k.dis = n(k.acc); delete k.acc; for (const x of ['gm', 'tb', 'prac', 'pc']) k[x] = n(k[x]); }
+  else if (c.role === 'OC' || c.role === 'DC') { const D = ['runD', 'passD', 'protD', 'frontD', 'covD', 'presD'], d = av(D); k.plan = n(d, 5); k.know = n(d * 0.5 + q * 0.5 + styleBend(c, 'know'), 8); k.camp = n(k.inst); k.pc = n(k.pc); delete k.inst; for (const x of D) delete k[x]; }
+  c.rv = COACH_RV;
+  if (typeof state !== 'undefined' && state && state.coaches) updateCoachOvr(c); else if (isAsst(c)) c.ovr = Math.round(asstAvg(c));
 }
 function coachTier(v) { return v >= 85 ? 'Elite' : v >= 70 ? 'Strong' : v >= 50 ? 'Average' : 'Weak'; }
 function schemeLabel(c) {
@@ -280,21 +292,9 @@ function formTraits(t) {
 
 function defTend(t) { return blendedTend(t, 'D'); }
 
-// ---------- development (offseason) ----------
-// Returns per-attribute multipliers: grow (how much of a player's growth is realized) and decl (how fast decline hits)
-function teamDev(tid, pos) {
-  if (tid < 0) return null;
-  const t = T(tid), staff = {};
-  for (const r of COACH_ROLES) staff[r] = C(t[r.toLowerCase()]);
-  const room = pos && ROOM_COACH[pos] ? roomDevVal(tid, pos) : null;
-  // football skills: the position coach's room. Physical traits stay with strength & conditioning, kicking with special teams.
-  const val = k => DEV_OWNER[k] === 'OC' || DEV_OWNER[k] === 'DC' ? (room !== null ? room : 0.5 * knob(staff.HC, 'prac') + 25) : knob(staff[DEV_OWNER[k]], k);
-  return {
-    // a position coach's room swings more than the old coordinator-wide effect did: roughly ±25% of a young player's growth
-    grow: a => { const k = ATTR_DEV[a]; return !k ? 1 : (DEV_OWNER[k] === 'OC' || DEV_OWNER[k] === 'DC') && room !== null ? 0.55 + val(k) * 0.009 : 0.7 + val(k) * 0.006; },
-    decl: a => { const k = ATTR_DEV[a]; return k ? 1.25 - val(k) * 0.005 : 1; },
-  };
-}
+// ---------- the strength coach and decline ----------
+// how fast the body goes: what the strength staff is worth to an older player
+function ageMult(tid) { return tid < 0 ? 1.1 : clamp(1.25 - knob(C(T(tid).sc), 'ath') * 0.005, 0.8, 1.25); }
 
 // ---------- in-season wear (S&C Recovery) ----------
 function addWear(p, line, tid) {
@@ -387,14 +387,14 @@ function coachOffseason() {
       if (c.hist.length > 25) c.hist.shift();
     }
   }
-  for (const t of state.teams) for (const c of [offCaller(t), defCaller(t)]) if (c && CALLER_ROLES.includes(c.role)) { for (const k of CALL_KNOBS) c.k[k] = Math.round(clamp(c.k[k] + gauss(c.age < 50 ? 0.9 : 0.2, 1.3), 15, 97)); noteCalled(c, state.season); }
+  for (const t of state.teams) for (const c of [offCaller(t), defCaller(t)]) if (c && CALLER_ROLES.includes(c.role)) { for (const k of CALL_KNOBS) c.k[k] = Math.round(clamp(c.k[k] + gauss(c.age < 50 ? 0.5 : 0, 1.3), 15, 97)); noteCalled(c, state.season); }
   webSeason(); contractsOffseason();
   asstOffseason(recs, rank, pf, pa);
   // aging, growth, retirement
   for (const id in state.coaches) {
     const c = state.coaches[id];
     c.age++;
-    const drift = c.age < 45 ? 0.8 : c.age < 60 ? 0.1 : -1.0;
+    const drift = c.age < 45 ? 0.4 : c.age < 60 ? -0.7 : -1.7; // (clubs keep the good ones, so men must not improve on average or the whole league creeps up)
     for (const k in c.k) c.k[k] = Math.round(clamp(c.k[k] + gauss(drift, 1.4), 15, 97));
     updateCoachOvr(c);
     if (c.age >= 72 || (c.age >= 64 && rand() < 0.15) || (c.tid < 0 && rand() < 0.2)) {
@@ -438,19 +438,19 @@ function schemeMults(spot, side, tend) {
   const set = (k, v) => { m[k] = clamp((m[k] || 1) * v, 0.6, 1.6); };
   if (side === 'O') {
     const t = tend, dz = t.zone - 0.55, dd = t.deep - 0.18, dq = t.quick - 0.32, dp = t.pass - 0.56, dpa = t.pa + t.boot - 0.3, dr = t.qbRun + t.rpo * 0.5 - 0.1, ds = t.screen - 0.08;
-    if (g === 'QB') { set('dacc', 1 + dd * 2.5); set('arm', 1 + dd * 2.5); set('sacc', 1 + dq * 1.5); set('proc', 1 + dq * 1.2 + dp); set('spd', 1 + dr * 3); set('agi', 1 + dr * 2); set('elu', 1 + dr * 3); set('tor', 1 + dpa * 1.5); set('pkt', 1 + dd * 1.5); }
+    if (g === 'QB') { set('dacc', 1 + dd * 2.5); set('arm', 1 + dd * 2.5); set('sacc', 1 + dq * 1.5); set('proc', 1 + dq * 1.2 + dp); set('ant', 1 + dq * 1.2 + dp); set('spd', 1 + dr * 3); set('agi', 1 + dr * 2); set('elu', 1 + dr * 3); set('tor', 1 + dpa * 1.5); set('pkt', 1 + dd * 1.5); }
     if (g === 'RB') { set('vis', 1 + dz * 1.2); set('bal', 1 - dz); set('str', 1 - dz); set('hnd', 1 + ds * 3 + dp); set('rte', 1 + dp); set('pbk', 1 + dp * 1.2); }
-    if (g === 'WR') { set('spd', 1 + dd * 2.5); set('rte', 1 + dq * 1.2); set('rel', 1 + dq); set('elu', 1 + ds * 3); set('cth', 1 + dd * 1.5); set('rbk', 1 + dz * 0.8 - dp * 0.5); }
-    if (g === 'TE') { set('rbk', 1 + dz * 0.6 - dp * 0.8); set('pbk', 1 + dd); set('rte', 1 + dp * 1.2); set('hnd', 1 + dp); }
-    if (g === 'OL') { set('agi', 1 + dz * 1.4); set('str', 1 - dz * 1.2); set('pbk', 1 + dp * 1.2); set('rbk', 1 - dp * 1.2); set('bawr', 1 + dpa * 0.6); }
+    if (g === 'WR') { set('spd', 1 + dd * 2.5); set('rte', 1 + dq * 1.2); set('rel', 1 + dq); set('elu', 1 + ds * 3); set('cth', 1 + dd * 1.5); set('trk', 1 + dd * 2.5); set('zfl', 1 + dq * 1.2); set('rbk', 1 + dz * 0.8 - dp * 0.5); }
+    if (g === 'TE') { set('spc', 1 + dz * 0.8 + ds * 2); set('rbk', 1 + dz * 0.6 - dp * 0.8); set('pbk', 1 + dd); set('rte', 1 + dp * 1.2); set('hnd', 1 + dp); }
+    if (g === 'OL') { set('spc', 1 + dz * 0.8 + ds * 2); set('agi', 1 + dz * 1.4); set('str', 1 - dz * 1.2); set('pbk', 1 + dp * 1.2); set('ksl', 1 + dp * 1.2 + dd); set('rbk', 1 - dp * 1.2); set('bawr', 1 + dpa * 0.6); }
   } else {
     const t = tend, dm = t.man - 0.35, dh = t.high - 0.45, db = t.blitz - 0.25, dsim = t.sim + t.stunt - 0.3;
     const two = t.front === '3-4' || t.front === 'Tite', w9 = t.front === 'Wide-9';
-    if (g === 'IDL') { set('shed', two ? 1.25 : 1); set('str', two ? 1.2 : 1); set('prsh', two ? 0.85 : w9 ? 1.1 : 1); set('bur', w9 ? 1.15 : two ? 0.9 : 1); }
-    if (g === 'EDGE') { set('spd', w9 ? 1.25 : 1); set('bur', w9 ? 1.2 : 1); set('shed', two ? 1.15 : 1); set('zone', 1 + dsim * 1.5); }
-    if (g === 'LB') { set('man', 1 + dm * 1.5); set('zone', 1 - dm * 1.2 + dh * 0.5); set('prsh', 1 + db * 2.5); set('spd', 1 + dh * 0.6); }
-    if (g === 'CB') { set('man', 1 + dm * 1.8); set('prs', 1 + dm * 1.5); set('zone', 1 - dm * 1.4 + dh * 0.6); set('prec', 1 - dm * 0.8 + dh * 0.5); }
-    if (g === 'S') { set('zone', 1 + dh * 1.2); set('spd', 1 + dh * 0.8); set('man', 1 + dm * 1.4); set('prsh', 1 + db * 2); set('tkl', 1 - dh * 0.8); }
+    if (g === 'IDL') { set('shed', two ? 1.25 : 1); set('str', two ? 1.2 : 1); set('hfi', two ? 0.85 : w9 ? 1.1 : 1); set('rft', (two ? 0.85 : w9 ? 1.1 : 1) * (1 + dsim * 0.5)); set('bur', w9 ? 1.15 : two ? 0.9 : 1); }
+    if (g === 'EDGE') { set('spd', w9 ? 1.25 : 1); set('bur', w9 ? 1.2 : 1); set('rft', w9 ? 1.15 : 1); set('shed', two ? 1.15 : 1); set('zone', 1 + dsim * 1.5); }
+    if (g === 'LB') { set('man', 1 + dm * 1.5); set('zone', 1 - dm * 1.2 + dh * 0.5); set('btm', 1 + db * 2.5); set('spd', 1 + dh * 0.6); set('pur', 1 + dh * 0.6); }
+    if (g === 'CB') { set('man', 1 + dm * 1.8); set('prs', 1 + dm * 1.5); set('zone', 1 - dm * 1.4 + dh * 0.6); set('prec', 1 - dm * 0.8 + dh * 0.5); set('btm', 1 + db * 2); }
+    if (g === 'S') { set('pur', 1 + dh * 0.8); set('zone', 1 + dh * 1.2); set('spd', 1 + dh * 0.8); set('man', 1 + dm * 1.4); set('btm', 1 + db * 2); set('tkl', 1 - dh * 0.8); }
   }
   return m;
 }
@@ -497,6 +497,16 @@ const LEANS = {
   DRC: { PENETRATE: ['Penetrating', { stunt: 1.6, base: -0.4 }], TWOGAP: ['Two-gap', { base: 0.8, stunt: -0.8 }] },
 };
 const COACH_STYLES = ['Demanding', "Players' coach", 'Teacher', 'Old school', 'Innovator', 'Motivator'];
+// The kind of man he is: a little of what he is good and bad at, at every level, and what bends a promotion
+const STYLE_BENT = {
+  Demanding: { dis: 7, acct: 7, prac: 3, tb: -6, coh: -5 }, "Players' coach": { tb: 7, coh: 7, dis: -6, acct: -5 },
+  Teacher: { dev: 7, know: 7, drl: 4, camp: 3, gm: -5, adj: -4 }, 'Old school': { prac: 6, drl: 5, dis: 4, plan: -5, film: -5 },
+  Innovator: { plan: 7, film: 7, adj: 4, acct: -5, dis: -4, camp: -4 }, Motivator: { tb: 5, coh: 5, camp: 6, prac: 2, film: -4, know: -5 },
+};
+function styleBend(c, k) { const b = c && STYLE_BENT[c.style]; return (b && b[k]) || 0; }
+// a new job's rating: about half of it follows what he did in the old one, the kind of man he is pushes it, and the rest nobody knows
+const PROMO = { link: 0.5, sd: 11, style: 1.1 };
+function linkRoll(c, k, old, w) { return Math.round(clamp(gauss(53 + ((old === undefined ? 54 : old) - 54) * (w === undefined ? PROMO.link : w) + styleBend(c, k) * PROMO.style, PROMO.sd), 15, 97)); }
 function leanLabel(c) { const r = SPEC_ROLES.includes(c.role) ? c.role : SPEC_OVER[c.role]; return c.lean && LEANS[r] && LEANS[r][c.lean] ? LEANS[r][c.lean][0] : ''; }
 // whose playbook an assistant has been learning: his club's play-caller on his side, or the last coach he worked under who had one
 function rootsOf(c) {
@@ -514,8 +524,9 @@ function genAssistant(role, opts = {}) {
   const c = { id: state.nextCid++, first, last, role, tid: -1, tier: spec ? 3 : 4, age: clamp(Math.round(gauss(spec ? 45 : 40, 7)), 27, 68),
     k: {}, t: {}, arch: null, rec: { w: 0, l: 0, t: 0, titles: 0 }, mentors: [], hist: [], yrs: 0,
     style: pick(COACH_STYLES), lean: pick(Object.keys(LEANS[spec ? role : SPEC_OVER[role]])) };
-  if (spec) { c.cre = r(); c.adj = r(); } else { c.dev = opts.dev !== undefined ? Math.round(clamp(opts.dev, 15, 97)) : r(); c.coh = r(); }
-  c.rv = 3; updateCoachOvr(c);
+  for (const k of spec ? SPEC_KNOBS : POS_KNOBS) c[k] = Math.round(clamp(r() + styleBend(c, k), 15, 97));
+  if (!spec && opts.dev !== undefined) c.dev = Math.round(clamp(opts.dev, 15, 97));
+  c.rv = COACH_RV; updateCoachOvr(c);
   state.coaches[c.id] = c;
   return c;
 }
@@ -531,6 +542,14 @@ function setAsst(t, role, c, quiet) {
   if (c) { c.tid = t.id; c.yrs = 0; const boss = C(ASST_SIDE[role] === 'O' ? t.oc : t.dc) || C(t.hc); if (boss && !c.mentors.includes(boss.id)) c.mentors.push(boss.id);
     if (!quiet && t.id === state.userTid) addNews(`${t.abbr} hired ${ASST_LABEL[role].toLowerCase()} ${cname(c)}.`, [t.id], 'coach'); }
   TEND_VER++;
+}
+// saves from before one man could hold only one job: a chair held by a man with another title gets a real assistant, and a man with
+// a title but no chair is let go
+function healStaff(st) {
+  let n = 0;
+  for (const t of st.teams) for (const r of ASST_ROLES) { const c = asst(t, r); if (c && c.role !== r) { t.asst[r] = null; setAsst(t, r, genAssistant(r), true); n++; } }
+  for (const c of Object.values(st.coaches)) if (c.tid >= 0) { const t = T(c.tid), held = t && (isAsst(c) ? t.asst && t.asst[c.role] : t[c.role.toLowerCase()]); if (held !== c.id) { c.tid = -1; n++; } }
+  return n;
 }
 function vacateCoach(c) { // he leaves his club, whatever his job was
   if (!c || c.tid < 0) return;
@@ -572,25 +591,20 @@ function bookLike(ov, side) { const A = BOOK_ANCHORS[side] || BOOK_ANCHORS.D; re
 function bookPref(ov, side) { return 4 * bookLike(ov, side); }
 function knowsBook(c, side, book) { const m = rootsOf(c), b = m && coachBook(m, side); return b ? bookPref(pkOverlap(b, book), side) : 0; }
 // ---- what the lower tiers do ----
-// development: mostly the position coach, with the head coach's culture and the specialist over the room
-function roomDevVal(tid, pos) {
-  const t = T(tid), pc = posCoach(tid, pos), sp = specOver(tid, pos);
-  return 0.82 * (pc ? pc.dev : 38) + 0.18 * knob(C(t.hc), 'prac'); // the position coach's technique, in the practice the head coach runs
-}
-function roomDisc(tid, pos) { return 52 + (knob(C(T(tid).hc), 'acc') - 52) * 0.45; } // discipline is the head coach's accountability now (it reaches every room, so each room feels less of it than it did of its own coach)
+function roomDisc(tid, pos) { const pc = posCoach(tid, pos); return pc ? pc.acct : 38; } // blown assignments and flags before the snap: the position coach's Accountability
 function teachMult(tid, pos) { const pc = posCoach(tid, pos); return 0.9 + (pc ? pc.dev : 38) / 500; } // ~0.95-1.1: learning a new position is the position coach's technique
-// design ratings: the coordinator's plan, sharpened or dulled by the specialist for that area
-const DESIGN_SPEC = { passD: 'oc', runD: 'oc', protD: 'oc', covD: 'dc', presD: 'dc', frontD: 'dc' };
-function designKnob(t, k) { return 50 + (knob(C(t[DESIGN_SPEC[k]]), k) - 50) * 0.8; } // the scheme is the coordinator's (scaled so the gap between a good and a bad one is what it was)
+// (a vacant job is done badly by somebody: 38)
+function specVal(t, role, key) { const c = asst(t, role); return c && typeof c[key] === 'number' ? c[key] : 38; }
 // tendencies: the play-caller's sheet, a share of the coordinator's when the head coach calls it, bent by each specialist
 function applyLean(tn, role, lean, s) {
   const L = LEANS[role] && LEANS[role][lean];
   if (!L) return;
   for (const k in L[1]) { if (typeof tn[k] !== 'number') continue; tn[k] = k === 'zone' ? round2(clamp(tn[k] + L[1][k] * s, 0.05, 0.95)) : round2(clamp(tn[k] * (1 + L[1][k] * s), 0, 0.95)); }
 }
-function leanStrength(t, sp) { // 8-18% from the specialist, a touch more when his position coaches think the same way
+const BOOK_SHARE = { lean: 0.135, pk: 0.115 }; // how much of his own a specialist puts in the book: the same for everyone, it is what he brings that differs
+function leanStrength(t, sp) { // a touch more when his position coaches think the same way
   const echo = POS_ROLES.filter(r => SPEC_OVER[r] === sp.role).map(r => asst(t, r)).filter(c => c && c.lean === sp.lean).length;
-  return (0.08 + sp.cre / 1000) * (1 + 0.15 * echo);
+  return BOOK_SHARE.lean * (1 + 0.15 * echo);
 }
 const TEND_CACHE = {};
 function blendedTend(t, side) {
@@ -604,7 +618,7 @@ function blendedTend(t, side) {
   else tn = Object.assign({}, caller.t);
   if (side === 'O') { // the pass game and run game coordinators install their packages on top of the caller's sheet
     tn.pers = Object.assign({}, tn.pers); ensureOffSheet(tn, caller ? caller.arch : 'WCO'); tn.by = {};
-    for (const r of ['PGC', 'RGC']) { const sp = asst(t, r); if (!sp || !sp.pks) continue; const b = 0.06 + sp.cre / 1000; for (const id of sp.pks) { if (!OFF_PK[id]) continue; const had = OFF_PK[id][3](tn); OFF_PK[id][2](tn, b); if (!had && !OFF_PK[id][3](tn)) OFF_PK[id][2](tn, b); if (!tn.by[id]) tn.by[id] = sp.id; } } // he brought it: more of it, and his name on it
+    for (const r of ['PGC', 'RGC']) { const sp = asst(t, r); if (!sp || !sp.pks) continue; const b = BOOK_SHARE.pk; for (const id of sp.pks) { if (!OFF_PK[id]) continue; const had = OFF_PK[id][3](tn); OFF_PK[id][2](tn, b); if (!had && !OFF_PK[id][3](tn)) OFF_PK[id][2](tn, b); if (!tn.by[id]) tn.by[id] = sp.id; } } // he brought it: more of it, and his name on it
     for (const k in tn) if (typeof tn[k] === 'number') tn[k] = round2(clamp(tn[k], 0, 0.95));
   } else { const sp = asst(t, 'DRC'); if (sp) applyLean(tn, 'DRC', sp.lean, leanStrength(t, sp)); }
   if (side === 'D') { const pk = teamDefPk(t); tn.pk = pk; tn.dime = pk.dime; tn.man = pkShare(pk.sh, MAN_SHELLS); tn.high = pkShare(pk.sh, HIGH_SHELLS); tn.blitz = pkShare(pk.pr, ['BLITZ', 'FZ']); tn.sim = pk.pr.SIM || 0; tn.stunt = pk.stunt; }
@@ -622,9 +636,11 @@ function tendInfluences(t, side) {
   return out;
 }
 // ---- the ladder ----
+// what he was in the job he leaves: he is that again if he ever goes back to it
+function keepPast(c, tier, keys) { const o = { role: c.role }; for (const k of keys) o[k] = c[k]; c.past = Object.assign(c.past || {}, { [tier]: o }); }
 function promoteToSpecialist(c) {
   const role = SPEC_OVER[c.role];
-  c.role = role; c.tier = 3; { const b0 = (c.dev + c.coh) / 2; c.cre = Math.round(clamp(gauss(b0, 8), 20, 95)); c.adj = Math.round(clamp(gauss(b0, 8), 20, 95)); delete c.dev; delete c.coh; }
+  c.role = role; c.tier = 3; { const was = asstAvg(Object.assign({}, c, { role: 'QB' })), d = c.dev; keepPast(c, 'pos', POS_KNOBS); c.drl = linkRoll(c, 'drl', d); c.film = linkRoll(c, 'film', was, 0.25); c.adj = linkRoll(c, 'adj', was, 0.25); for (const k of POS_KNOBS) delete c[k]; } // a good teacher usually runs good drills; whether he can read film nobody knows yet
   if (!LEANS[role][c.lean]) c.lean = pick(Object.keys(LEANS[role]));
   delete c.pks; ensureDefPk(c); ensureOffPk(c);
   c.yrs = 0; updateCoachOvr(c); TEND_VER++;
@@ -634,25 +650,25 @@ function promoteToSpecialist(c) {
 // lean baked in and his packages on top. A man who never learned one draws his own from two traditions.
 function promoteToCoordinator(c, roots) {
   const side = ASST_SIDE[c.role], from = c.role, role = side === 'O' ? 'OC' : 'DC';
-  const base = c.cre !== undefined ? (c.cre + c.adj) / 2 : (c.dev + c.coh) / 2;
   giveSheet(c, side, roots === undefined ? rootsOf(c) : roots); delete c.bg;
   if (LEANS[from]) applyLean(c.t, from, c.lean, 0.22);
-  c.k = {}; for (const k of [...KNOBS[role], ...CALL_KNOBS]) c.k[k] = Math.round(clamp(gauss(base - 3, 9), 15, 95)); // a good assistant is a good bet, not a sure thing
-  const boost = { PGC: ['passD', 'protD'], RGC: ['runD'], DPC: ['covD', 'presD'], DRC: ['frontD'] }[from] || [];
-  for (const k of boost) c.k[k] = Math.round(clamp(c.k[k] + 7, 15, 97));
+  keepPast(c, 'spec', SPEC_KNOBS);
+  c.k = { plan: linkRoll(c, 'plan', c.film), know: linkRoll(c, 'know', c.film), camp: linkRoll(c, 'camp', c.drl), pc: linkRoll(c, 'pc', c.adj) }; // a good assistant is a good bet, not a sure thing
   if (role === 'DC') { for (const id of c.pks || []) { if (SHELLS[id]) c.pk.sh[id] = (c.pk.sh[id] || 0) + 0.15; else if (PRESSURES[id]) c.pk.pr[id] = (c.pk.pr[id] || 0) + 0.12; else if (id === 'DISG') c.pk.disg = Math.min(0.6, c.pk.disg + 0.25); else if (id === 'STUNT') c.pk.stunt = Math.min(0.5, c.pk.stunt + 0.1); } normShares(c.pk.sh); normShares(c.pk.pr); }
   if (role === 'OC') { c.t.pers = Object.assign({}, c.t.pers); for (const id of c.pks || []) if (OFF_PK[id]) OFF_PK[id][2](c.t, 0.15); for (const k in c.t) if (typeof c.t[k] === 'number') c.t[k] = round2(clamp(c.t[k], 0, 0.95)); }
   delete c.pks;
-  c.role = role; c.tier = 2; delete c.cre; delete c.adj; delete c.dev; delete c.coh; delete c.called; delete c.seen; c.promoted = state.season;
+  c.role = role; c.tier = 2; for (const k of [...SPEC_KNOBS, ...POS_KNOBS]) delete c[k]; delete c.called; delete c.seen; c.promoted = state.season;
   updateCoachOvr(c); TEND_VER++;
   return c;
 }
 // a coordinator becomes a head coach: he keeps his side of the ball and often the play sheet; a special teams man runs the building and leaves the calls to his coordinators
 function promoteToHead(c) {
   const from = c.role, side = from === 'OC' ? 'O' : from === 'DC' ? 'D' : 'ST', own = c.t, st = side === 'ST';
-  const num = (v, m, sd) => v !== undefined ? v : Math.round(clamp(gauss(m, sd), 20, 90));
-  c.role = 'HC';
-  { const r0 = (m, sd) => Math.round(clamp(gauss(m, sd), 20, 92)); c.k = { prac: r0(st ? 56 : 51, 11), gm: r0(st ? 55 : 50, 10), acc: r0(st ? 56 : 52, 11), tb: r0(52, 11), pc: num(c.k.pc, 42, 8) }; }
+  c.role = 'HC'; c.past = Object.assign(c.past || {}, { co: { role: from, k: Object.assign({}, c.k) } });
+  // what he did as a coordinator says something about his practices and a little about his game days. Nothing he did says whether he can
+  // hold a building together or keep it in line: that is the gamble, and only the kind of man he is gives a hint.
+  { const o = c.k, up = st ? 3 : 0, r = (k, old, w) => Math.round(clamp(linkRoll(c, k, old, w) + up, 15, 97)); // (a special teams coach has worked with the whole roster)
+    c.k = { prac: r('prac', st ? o.tech : o.camp), gm: r('gm', st ? undefined : o.pc, 0.25), dis: r('dis', undefined, 0), tb: r('tb', undefined, 0), pc: st ? Math.round(clamp(gauss(42, 8), 20, 90)) : o.pc }; }
   c.t = { aggr: round2(clamp(gauss(0.5, 0.17), 0.05, 0.95)), clock: round2(clamp(gauss(0.5, 0.17), 0.05, 0.95)), bg: side };
   if (st) { c.t.caller = null; delete c.ct; c.arch = null; delete c.pk; }
   else { c.ct = own; c.t.caller = rand() < (side === 'O' ? 0.75 : 0.65) ? side : null; } // his playbook comes with him, called or not
@@ -694,19 +710,19 @@ function asstOffseason(recs, rank, pf, pa) {
   }
   for (const c of Object.values(state.coaches)) {
     if (!isAsst(c)) continue;
-    const drift = c.age < 42 ? 0.9 : c.age < 58 ? 0.1 : -0.9;
-    for (const k of ['cre', 'adj', 'dev', 'coh']) if (typeof c[k] === 'number') c[k] = Math.round(clamp(c[k] + gauss(drift, 1.5), 15, 97));
+    const drift = c.age < 42 ? 0.5 : c.age < 58 ? -0.5 : -1.4;
+    for (const k of asstKeys(c)) if (typeof c[k] === 'number') c[k] = Math.round(clamp(c[k] + gauss(drift, 1.5), 15, 97));
     updateCoachOvr(c);
   }
   // the ladder: good position coaches get specialist jobs, good specialists get coordinator interviews
   for (const c of Object.values(state.coaches)) {
     if (!isAsst(c) || c.age >= 62) continue;
     const mine = c.tid === state.userTid && !isAI(state.userTid);
-    if (SPEC_ROLES.includes(c.role) && (c.cre + c.adj) / 2 >= 66 && (c.yrs || 0) >= 2 && rand() < 0.14) {
+    if (SPEC_ROLES.includes(c.role) && asstAvg(c) >= 65 && (c.yrs || 0) >= 2 && rand() < 0.14) {
       const roots = rootsOf(c);
       if (c.tid >= 0) { if (mine) addNews(`${ASST_LABEL[c.role]} ${cname(c)} is leaving to interview for coordinator jobs.`, [c.tid], 'coach'); vacateCoach(c); }
       promoteToCoordinator(c, roots);
-    } else if (POS_ROLES.includes(c.role) && (c.dev + c.coh) / 2 >= 64 && (c.yrs || 0) >= 2 && rand() < 0.1) {
+    } else if (POS_ROLES.includes(c.role) && asstAvg(c) >= 63 && (c.yrs || 0) >= 2 && rand() < 0.1) {
       if (c.tid >= 0) { if (mine) addNews(`${ASST_LABEL[c.role]} ${cname(c)} is leaving for a bigger job elsewhere.`, [c.tid], 'coach'); vacateCoach(c); }
       promoteToSpecialist(c);
     }
@@ -879,7 +895,7 @@ function coachKnown(c) { return !state.car || c.tid === state.userTid || !!state
 // ---- putting a man in a job ----
 function placeCoach(t, role, c, quiet) {
   const roots = isAsst(c) ? rootsOf(c) : null;
-  if (c.tid >= 0 && c.tid !== t.id) vacateCoach(c);
+  if (c.tid >= 0 && staffCoach(t, role) !== c) vacateCoach(c); // he leaves the job he has, at another club or at this one
   if (c.role !== role) { if (POS_ROLES.includes(c.role) && SPEC_ROLES.includes(role)) promoteToSpecialist(c); else if (SPEC_ROLES.includes(c.role)) promoteToCoordinator(c, roots); else if (role === 'HC' && ['OC', 'DC', 'STC'].includes(c.role)) promoteToHead(c); }
   c.hiredS = state.season;
   const cur = staffCoach(t, role);
@@ -957,7 +973,8 @@ function userFire(role) {
 // ---- other clubs: a hire brings the men tied to him ----
 function bringNetwork(t, c, role) {
   let n = 0;
-  for (const g of guysOf(c, role, t)) { const cur = staffCoach(t, g.role); if (cur && linkOf(c, cur) >= g.w) continue; if (rand() < 0.35 + g.w * 0.5) { placeCoach(t, g.role, C(g.cid), true); n++; bringNetwork(t, C(g.cid), g.role); } }
+  for (const g of guysOf(c, role, t)) { if (!fitsJob(C(g.cid), g.role, t)) continue; // the last man in may have brought him along already
+    const cur = staffCoach(t, g.role); if (cur && linkOf(c, cur) >= g.w) continue; if (rand() < 0.35 + g.w * 0.5) { placeCoach(t, g.role, C(g.cid), true); n++; bringNetwork(t, C(g.cid), g.role); } }
   return n;
 }
 function aiHireRoles(roles) {
@@ -1202,12 +1219,12 @@ function teamDefPk(t) {
   const src = caller && caller.pk ? caller.pk : genDefPk('C3');
   const pk = { sh: Object.assign({}, src.sh), pr: Object.assign({}, src.pr), fr: Object.assign({ UNDER: 0, BEAR: 0, BIGN: 0 }, src.fr || {}), stunt: src.stunt, disg: src.disg, lib: src.lib || null, by: {} };
   if (caller && caller.role === 'HC' && coord && coord.pk) { for (const cat of ['sh', 'pr']) { for (const k in pk[cat]) pk[cat][k] *= 0.7; for (const k in coord.pk[cat]) pk[cat][k] = (pk[cat][k] || 0) + coord.pk[cat][k] * 0.3; } pk.stunt = pk.stunt * 0.7 + coord.pk.stunt * 0.3; pk.disg = pk.disg * 0.7 + coord.pk.disg * 0.3; }
-  for (const r of ['DPC', 'DRC']) { const sp = asst(t, r); if (!sp || !sp.pks) continue; const b = 0.06 + sp.cre / 1000;
+  for (const r of ['DPC', 'DRC']) { const sp = asst(t, r); if (!sp || !sp.pks) continue; const b = BOOK_SHARE.pk;
     for (const id of sp.pks) { if (SHELLS[id]) pk.sh[id] = (pk.sh[id] || 0) + b; else if (PRESSURES[id]) pk.pr[id] = (pk.pr[id] || 0) + b; else if (id === 'STUNT') pk.stunt = Math.min(0.6, pk.stunt + b); else if (id === 'DISG') pk.disg = Math.min(0.7, pk.disg + b * 2); else if (pk.fr[id] !== undefined) pk.fr[id] = round2(Math.min(0.5, pk.fr[id] + b * (id === 'BEAR' ? 1 : 2))); pk.by[id] = sp.id; } }
   // how readily the staff goes to six defensive backs: the caller's own lean (most coaches go sometimes, a few nearly never and a few
   // at every chance), and a pass defense coordinator who believes in shells or in matching up pushes it further
   { const own = c => 0.1 + 0.9 * Math.pow(coachTrait(c, 'dm'), 1.5); pk.dime = caller ? own(caller) : 0.45; if (caller && caller.role === 'HC' && coord) pk.dime = pk.dime * 0.7 + own(coord) * 0.3;
-    const dpc = asst(t, 'DPC'); if (dpc && (dpc.lean === 'SHELL' || dpc.lean === 'MAN')) pk.dime += (dpc.lean === 'SHELL' ? 0.12 : 0.06) + (dpc.cre || 50) / 600; pk.dime = round2(clamp(pk.dime, 0, 1)); }
+    const dpc = asst(t, 'DPC'); if (dpc && (dpc.lean === 'SHELL' || dpc.lean === 'MAN')) pk.dime += (dpc.lean === 'SHELL' ? 0.12 : 0.06) + 0.09; pk.dime = round2(clamp(pk.dime, 0, 1)); }
   normShares(pk.sh); normShares(pk.pr); pk.stunt = round2(pk.stunt); pk.disg = round2(pk.disg);
   return pk;
 }

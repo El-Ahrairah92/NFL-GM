@@ -1292,7 +1292,7 @@ function pracLineup(t, tab, vid, pass, str) {
 }
 // ---------- playbook (view only) ----------
 const PERS_LABEL = { '10': '10 (1 RB, 0 TE, 4 WR)', '11': '11 (1 RB, 1 TE, 3 WR)', '12': '12 (1 RB, 2 TE, 2 WR)', '13': '13 (1 RB, 3 TE, 1 WR)', '21': '21 (2 RB, 1 TE, 2 WR)', '22': '22 (2 RB, 2 TE, 1 WR)', JUMBO: 'Jumbo (6 OL)' };
-const TYPE_LABEL = { RUN: 'Designed runs', DRAW: 'Draws', OPTION: 'Option', SNEAK: 'QB sneak', JET: 'Jet sweep', QUICK: 'Quick game', DROP: 'Dropback', DEEP: 'Deep shots', RBSCR: 'RB screen', WRSCR: 'WR screen', GADGET: 'Gadgets (reverse, flea flicker)' };
+const TYPE_LABEL = { RUN: 'Designed runs', DRAW: 'Draws', OPTION: 'Option', SNEAK: 'QB sneak', JET: 'Jet sweep', QUICK: 'Quick game', DROP: 'Dropback', DEEP: 'Deep shots', RBSCR: 'RB screen', WRSCR: 'WR screen', GADGET: 'Trick plays' };
 const FORM_LABEL = { SG: 'Shotgun', UC: 'Under center', PI: 'Pistol', EMP: 'Empty' };
 const TAG_LABEL = { PA: 'Play-action', MOTION: 'Motion', RPO: 'RPO', BOOT: 'Bootleg' };
 const SIT_LABEL = { '1st': '1st down', '2L': '2nd & long (7+)', '2S': '2nd & short', '3S': '3rd/4th & 1–2', '3M': '3rd & 3–6', '3L': '3rd & 7+' };
@@ -1865,11 +1865,11 @@ function ratingBarsHTML(c) {
 }
 function coachRoleBlurb(c) {
   return { HC: 'He runs the building and the game: practice, discipline, how fast new players fit in, and the decisions on Sunday.',
-    OC: 'His scheme, and how much of it his players ever learn. If he calls the plays, the calls and the adjustments are his too.', DC: 'His scheme, and how much of it his players ever learn. If he calls the plays, the calls and the adjustments are his too.',
+    OC: 'He gets his side ready: the playbook in camp, the opponent every week, and the thinking part of the game all year. If the plays are his to call, that is his job too.', DC: 'He gets his side ready: the playbook in camp, the opponent every week, and the thinking part of the game all year. If the plays are his to call, that is his job too.',
     STC: 'Coverage and return units, the kicking operation, and the kickers and punters themselves.', SC: 'Who gets hurt, how fast they come back, how fresh the team is late, and how bodies develop and age.',
-    PGC: 'His creativity keeps your passing game hard to figure out; his adjustments figure out their pass defense as the game goes on.', RGC: 'His creativity keeps your run game hard to figure out; his adjustments figure out their run defense as the game goes on.',
-    DPC: 'His creativity keeps your coverage and pressure hard to figure out; his adjustments figure out their passing game as the game goes on.', DRC: 'His creativity keeps your run defense hard to figure out; his adjustments figure out their run game as the game goes on.' }[c.role]
-    || 'Cohesion is how far his room can get on the same page: the ceiling on its chemistry. Technique is how fast his players improve.';
+    PGC: 'He gets your passing game ready for the looks it will see, finds what their pass defense is doing by halftime, and drills the throwing, catching and pass blocking.', RGC: 'He gets your run game ready for the looks it will see, finds what their run defense is doing by halftime, and drills the run blocking and ball carrying.',
+    DPC: 'He gets your pass defense ready for the looks it will see, finds what is hurting it by halftime, and drills the coverage and the rush.', DRC: 'He gets your run defense ready for the looks it will see, finds what is hurting it by halftime, and drills the tackling and block shedding.' }[c.role]
+    || 'He teaches his room its technique, gets it on the same page, and keeps it from making mistakes.';
 }
 function coachNameLink(c) { return c ? `<button class="link" data-action="coach" data-cid="${c.id}">${esc(cname(c))}</button>` : '<span class="bad">Vacant</span>'; }
 function lastUnitLine(c) {
@@ -1928,8 +1928,8 @@ function assistantsHTML(t, mine, canHire) {
         { k: 'r', l: 'Position coach', f: r => `<b>${ASST_LABEL[r.role].replace(' Coach', '')}</b>` },
         { k: 'n', l: 'Coach', f: r => coachNameLink(r.c) },
         { k: 'a', l: 'Age', f: r => r.c ? r.c.age : '', num: 1 },
-        { k: 'd', l: 'Development', f: r => r.c ? wordPill(asstWord(r.c, 'dev')) : '' },
-        { k: 'i', l: 'Discipline', f: r => r.c ? wordPill(asstWord(r.c, 'disc')) : '' },
+        { k: 'd', l: 'Technique', f: r => r.c ? wordPill(asstWord(r.c, 'dev')) : '' },
+        { k: 'i', l: 'Accountability', f: r => r.c ? wordPill(asstWord(r.c, 'acct')) : '' },
         { k: 'k', l: 'Keywords', f: r => r.c ? kwPills(r.c) : '' },
         { k: 't', l: 'Track record', f: r => r.c ? `<span class="small muted">${asstTrack(r.c)}</span>` : '' },
         { k: 'ct', l: 'Contract', f: r => r.c && r.c.sal !== undefined ? `<span class="small">${fmtMoney(r.c.sal)} × ${r.c.cyrs}</span>` : '' },
@@ -1944,8 +1944,8 @@ function asstPoolModal(role) {
   let h = `<h2 style="margin-top:0">${ASST_LABEL[role]}</h2><p class="small muted">${cur ? `Currently ${esc(cname(cur))}. Hiring someone else lets him go.` : 'The job is open. If you leave it empty, your coordinator fills it when you continue.'} Ratings on men you have not worked with are rougher guesses.</p>`;
   h += pool.length ? table('apool', [
     { k: 'n', l: 'Name', f: c => coachNameLink(c) }, { k: 'a', l: 'Age', f: c => c.age, num: 1 },
-    ...(spec ? [{ k: 'l', l: 'Leans', f: c => `<span class="pill on">${esc(leanLabel(c))}</span>` }, { k: 'e', l: 'Expertise', f: c => wordPill(asstWord(c, 'cre')) }]
-      : [{ k: 'd', l: 'Development', f: c => wordPill(asstWord(c, 'dev')) }, { k: 'i', l: 'Discipline', f: c => wordPill(asstWord(c, 'coh')) }]),
+    ...(spec ? [{ k: 'l', l: 'Leans', f: c => `<span class="pill on">${esc(leanLabel(c))}</span>` }, { k: 'e', l: 'Film study', f: c => wordPill(asstWord(c, 'film')) }, { k: 'dr', l: 'Running drills', f: c => wordPill(asstWord(c, 'drl')) }]
+      : [{ k: 'd', l: 'Technique', f: c => wordPill(asstWord(c, 'dev')) }, { k: 'i', l: 'Accountability', f: c => wordPill(asstWord(c, 'acct')) }]),
     { k: 'k', l: 'Keywords', f: c => kwPills(c) },
     { k: 'h', l: '', f: c => `<button class="sm primary" data-action="asstHire" data-cid="${c.id}">Hire</button>` },
   ], pool, { nosort: 1 }) : '<p class="muted">Nobody is available for this job right now.</p>';
@@ -1961,7 +1961,7 @@ function asstModal(c, replace) {
     const L = LEANS[c.role][c.lean];
     ensureDefPk(c); ensureOffPk(c);
     h += `<div class="section-title" style="margin-top:0">What he brings</div><div class="small">Leans <b>${esc(L[0])}</b>${c.pks && c.pks.length ? `<div style="margin-top:6px">${c.pks.map(id => `<span class="pill on">${PK_NAME[id]}</span>`).join(' ')}</div>` : ''}</div>
-      <p class="small muted" style="margin-top:8px">${t ? tendInfluences(t, ASST_SIDE[c.role]).filter(x => x.includes(cname(c))).map(esc).join(' ') : 'More creativity means more for an opponent to prepare for, and more for your own players to learn.'}</p>`;
+      <p class="small muted" style="margin-top:8px">${t ? tendInfluences(t, ASST_SIDE[c.role]).filter(x => x.includes(cname(c))).map(esc).join(' ') : 'What he has collected goes in the book: more for an opponent to prepare for, and more for your own players to learn.'}</p>`;
   } else h += `<div class="section-title" style="margin-top:0">Background</div><div class="small">${rootsOf(c) ? `Learned his playbook under ${esc(cname(rootsOf(c)))} (${esc(bgLabel(c))})` : 'No playbook of his own yet'} · ${esc(c.style)}</div><p class="small muted" style="margin-top:8px">${rootsOf(c) ? 'If he is ever promoted, he starts from that playbook and makes it his own.' : 'If he is ever promoted, he draws up his own.'}</p>`;
   h += `</div></div>`;
   h += `<p class="small muted">${c.tid === state.userTid ? ((c.yrs || 0) >= 3 ? 'Your staff knows him well: these reads are reliable.' : 'He is still new to your staff: these reads will firm up over a couple of seasons.') : 'You have not worked with him: treat these reads as rough.'}</p>`;
@@ -2096,11 +2096,11 @@ function medalHTML(t, role, canHire) {
     if (role === 'HC') body = `<b>${esc(cname(c))}</b><i>Head coach · ${staffSeason(c)}</i><em>${tier}${c.rec && c.rec.w + c.rec.l ? ` · Career ${c.rec.w}-${c.rec.l}${c.rec.t ? '-' + c.rec.t : ''}${c.rec.titles ? `, ${c.rec.titles} title${c.rec.titles > 1 ? 's' : ''}` : ''}` : ''}</em><em class="pm-sub">${schemeLabel(c) ? esc(schemeLabel(c)) : coachStrengths(c)}</em>`;
     else body = role === 'OC' || role === 'DC' ? `<b>${esc(cname(c))}</b><i>${label}</i><em>${tier} · ${schemeLabel(c) ? esc(schemeLabel(c)) : staffSeason(c)}</em>` : `<b>${esc(cname(c))}</b><i>${label}</i><em>${tier}</em><em class="pm-sub">${staffSeason(c)}</em>`;
   } else if (spec) {
-    ensureDefPk(c); ensureOffPk(c); const w = asstWord(c, 'cre'); metal = WORD_METAL[w] || 'steel';
-    body = `<b>${esc(cname(c))}</b><i>${label}</i><em title="Creativity: ${esc(w)}">${wordSpan(w)}${leanLabel(c) ? ' · ' + esc(leanLabel(c)) : ''}</em>`;
+    ensureDefPk(c); ensureOffPk(c); const w = asstWord(c, 'film'); metal = WORD_METAL[w] || 'steel';
+    body = `<b>${esc(cname(c))}</b><i>${label}</i><em title="Film study: ${esc(w)}">${wordSpan(w)}${leanLabel(c) ? ' · ' + esc(leanLabel(c)) : ''}</em>`;
   } else {
     const dv = asstWord(c, 'dev'), co = asstWord(c, 'coh'); metal = WORD_METAL[dv] || 'steel';
-    body = `<b title="${esc(cname(c))}">${shortName(c)}</b><em title="Technique: how fast his room improves"><u>Tech</u>${wordSpan(dv)}</em><em title="Cohesion: how far his room can get on the same page"><u>Coh</u>${wordSpan(co)}</em>`;
+    body = `<b title="${esc(cname(c))}">${shortName(c)}</b><em title="Technique: how fast his room improves"><u>Tech</u>${wordSpan(dv)}</em><em title="Cohesion: how fast his room gets on the same page"><u>Coh</u>${wordSpan(co)}</em>`;
   }
   return `<button class="pm ${r}${nar} m-${metal}" style="${pos}" data-action="coach" data-cid="${c.id}" title="${esc(cname(c))}, ${esc(roleName(role).toLowerCase())}: open his card"><span class="pm-disc"><b>${roleCode(role)}</b></span><span class="pm-plate">${body}${calls ? `<span class="pm-calls">${calls}</span>` : ''}</span></button>`;
 }
@@ -2111,7 +2111,7 @@ function staffPyramidHTML(t, canHire) {
     return `<path class="${b === 'HC' ? 'top' : ''}" d="M${X(b)} ${br.y + br.d / 2}V${cr.y - 14}H${X(r)}V${cr.y}"/>`; }).join('');
   const split = has ? `<path class="split" d="M50 ${PYR_ROWS[2].y - 28}V${H}"/>` : '';
   const medal = r => medalHTML(t, r, canHire);
-  const key = `<div class="pyr-key" title="The rim is his rating: head coach and coordinators by their tier; the game coordinators by their creativity, the position coaches by their technique">${[['gold', 'Elite'], ['silver', 'Strong'], ['bronze', 'Average'], ['iron', 'Weak']].map(([m, l]) => `<span><i class="m-${m}"></i>${l}</span>`).join('')}</div>`;
+  const key = `<div class="pyr-key" title="The rim is his rating: head coach and coordinators by their tier; the game coordinators by their film study, the position coaches by their technique">${[['gold', 'Elite'], ['silver', 'Strong'], ['bronze', 'Average'], ['iron', 'Weak']].map(([m, l]) => `<span><i class="m-${m}"></i>${l}</span>`).join('')}</div>`;
   return `<section class="pyr-wrap"><div class="pyr-head">${key}<span class="spacer"></span><span class="pyr-hint">Click a coach for his card · ← → walks the staff</span>${state.carWrap ? `<button class="link cl-more" data-action="nav" data-view="carwrap">League coaching moves ›</button>` : ''}</div>
     <div class="pyr" style="height:${H}px"><svg class="pyr-lines" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><g class="hi">${paths}</g><g class="ln">${split}${paths}</g></svg>
       ${has ? '<span class="pyr-wm o">Offense</span><span class="pyr-wm d">Defense</span>' : ''}
@@ -2239,6 +2239,8 @@ function coachesHTML() {
       ${fold('allstaff', 'League staffs', league)}
       <div class="rs-foot"><span>Changes happen in the coaching search, right after the season.</span></div></div></div>`;
 }
+// how well a head coach runs practice, in words
+function practiceWords(tid) { const v = knob(C(T(tid).hc), 'prac'); return v >= 72 ? 'His practices are sharp: everybody gets more out of the week.' : v >= 60 ? 'He runs a good practice.' : v >= 47 ? 'He runs an ordinary practice.' : v >= 38 ? 'His practices drag: the players get less out of the week.' : 'His practices are a mess, and the whole team pays for it.'; }
 function coachModal(cid, replace) {
   const c = C(cid);
   if (!c) return;
@@ -2248,7 +2250,7 @@ function coachModal(cid, replace) {
   const callsFor = (c.role === 'OC' || c.role === 'DC') && t && C(t.hc) && C(t.hc).t.caller === (c.role === 'OC' ? 'O' : 'D');
   let html = `<div class="row"><h2 style="margin:0">${esc(cname(c))}</h2><span class="pill">${ROLE_LABEL[c.role]}</span> ${tierChip(c.ovr)}</div>
     <div class="muted" style="margin:4px 0 12px">${c.tid >= 0 ? teamLink(c.tid, true) : 'Available'} · Age ${c.age}${schemeLabel(c) ? ' · ' + esc(schemeLabel(c)) : ''}${c.role === 'HC' ? ` · Career ${c.rec.w}-${c.rec.l}${c.rec.titles ? `, ${c.rec.titles} title${c.rec.titles > 1 ? 's' : ''}` : ''}` : ''}</div>`;
-  if (callsFor) html += `<div class="callout small">The head coach calls the ${c.role === 'OC' ? 'offense' : 'defense'}: this coordinator contributes design and development.</div>`;
+  if (callsFor) html += `<div class="callout small">The head coach calls the ${c.role === 'OC' ? 'offense' : 'defense'}: this coordinator still gets the players ready and teaches them.</div>`;
   html += staffFileHTML(c);
   let left = `<div class="section-title" style="margin-top:0">Ratings</div>${ratingBarsHTML(c)}<p class="small muted" style="margin-top:8px">${coachRoleBlurb(c)}</p>`;
   const tend = tendencySummary(c);
@@ -2256,9 +2258,9 @@ function coachModal(cid, replace) {
   const lu = lastUnitLine(c);
   if (lu) left += `<div class="small muted" style="margin-top:6px">${lu}</div>`;
   let right = '';
-  if (c.tid >= 0 && (c.role === 'OC' || c.role === 'DC')) { const side = c.role === 'OC' ? 'O' : 'D', pl = installPlan(c.tid, side), ins = installedPct(c.tid, side);
-    right += `<div class="section-title" style="margin-top:0">His system here</div>${railBar('Installed', ins / 100, 'How much of the playbook the first team knows')}<div class="small muted">${pl.cap < 99 ? 'His players are not going to get all of it in: the unit tops out short of the full book.' : 'Nothing stops this unit learning all of it.'} ${sysSize(c.tid, side) >= (side === 'O' ? 0.95 : 0.5) ? 'It is a big system.' : sysSize(c.tid, side) <= (side === 'O' ? 0.65 : 0.22) ? 'It is a compact system.' : ''}</div>`; }
-  if (c.tid >= 0 && c.role === 'HC') right += `<div class="section-title" style="margin-top:0">His practice</div>${railBar('Reps in a week', (repAllowance(c.tid) - 60) / 80, 'An ordinary week is 100')}<div class="small muted">${Math.round(repAllowance(c.tid))} reps where an ordinary practice has 100. The extra, or the shortfall, lands on the second and third team.</div>`;
+  if (c.tid >= 0 && (c.role === 'OC' || c.role === 'DC')) { const side = c.role === 'OC' ? 'O' : 'D', ins = installedPct(c.tid, side);
+    right += `<div class="section-title" style="margin-top:0">His system here</div>${railBar('Installed', ins / 100, 'How much of the playbook the first team knows')}<div class="small muted">${sysSize(c.tid, side) >= (side === 'O' ? 0.95 : 0.5) ? 'It is a big system.' : sysSize(c.tid, side) <= (side === 'O' ? 0.65 : 0.22) ? 'It is a compact system.' : ''}</div>`; }
+  if (c.tid >= 0 && c.role === 'HC') right += `<div class="section-title" style="margin-top:0">His practice</div><div class="small muted">${practiceWords(c.tid)}</div>`;
   right += `<div class="section-title"${right ? '' : ' style="margin-top:0"'}>Player development</div>`;
   if (c.dev && c.dev.length) right += table('cdev', [
     { k: 's', l: 'Offseason', f: d => d.s }, { k: 't', l: 'Team', f: d => T(d.tid).abbr }, { k: 'n', l: 'Young players', f: d => d.n, num: 1 },
@@ -2335,7 +2337,7 @@ function closeModal(all) {
 const CAREER_COLS = {
   QB: [['passC', 'Cmp'], ['passA', 'Att'], ['pct', 'Pct', s => s.passA ? round1(100 * s.passC / s.passA) : 0], ['passY', 'Yds'], ['passTD', 'TD'], ['passInt', 'Int'], ['rtg', 'Rtg', s => round1(passerRating(s.passC || 0, s.passA || 0, s.passY || 0, s.passTD || 0, s.passInt || 0))], ['ypa', 'Y/A', s => s.passA ? round1(s.passY / s.passA) : 0], ['sacked', 'Sck'], ['passLng', 'Lng'], ['rushA', 'Car'], ['rushY', 'RuYds'], ['rushTD', 'RuTD'], ['fum', 'Fum']],
   RB: [['snp', 'Snaps'], ['rushA', 'Car'], ['rushY', 'Yds'], ['ypc', 'Avg', s => s.rushA ? round1(s.rushY / s.rushA) : 0], ['rushTD', 'TD'], ['rushLng', 'Lng'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['recY', 'RecYds'], ['recTD', 'RecTD'], ['fum', 'Fum']],
-  WR: [['snp', 'Snaps'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cpct', 'Catch%', s => s.tgt ? round1(100 * s.rec / s.tgt) : 0], ['recY', 'Yds'], ['ypr', 'Avg', s => s.rec ? round1(s.recY / s.rec) : 0], ['recTD', 'TD'], ['recLng', 'Lng'], ['rushA', 'Car'], ['rushY', 'RuYds'], ['fum', 'Fum']],
+  WR: [['snp', 'Snaps'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cpct', 'Catch%', s => s.tgt ? round1(100 * (s.rec || 0) / s.tgt) : 0], ['recY', 'Yds'], ['ypr', 'Avg', s => s.rec ? round1(s.recY / s.rec) : 0], ['recTD', 'TD'], ['recLng', 'Lng'], ['rushA', 'Car'], ['rushY', 'RuYds'], ['fum', 'Fum']],
   OL: [['snp', 'Snaps'], ['pen', 'Pen']],
   DEF: [['snp', 'Snaps'], ['pen', 'Pen'], ['tkl', 'Tkl'], ['tfl', 'TFL'], ['sck', 'Sck'], ['prs', 'Prs'], ['dint', 'Int'], ['pd', 'PD'], ['ff', 'FF'], ['fr', 'FR'], ['dtd', 'TD']],
   K: [['fgm', 'FGM'], ['fga', 'FGA'], ['fgp', 'FG%', s => s.fga ? round1(100 * s.fgm / s.fga) : 0], ['fgLng', 'Lng'], ['xpm', 'XPM'], ['xpa', 'XPA'], ['xpp', 'XP%', s => s.xpa ? round1(100 * s.xpm / s.xpa) : 0]],
@@ -2696,7 +2698,7 @@ const FILE_GROUPS = {
     ['Rushing', [['rushA', 'Car'], ['rushY', 'Yds'], ['ypc', 'Avg', fileYpc], ['rushTD', 'TD'], ['fum', 'Fum']]]],
   RB: [['Rushing', [['snp', 'Snaps', null, FILE_LO], ['rushA', 'Car'], ['rushY', 'Yds'], ['ypc', 'Avg', fileYpc], ['rushTD', 'TD'], ['rushLng', 'Lng', null, FILE_LO], ['fum', 'Fum']]],
     ['Receiving', [['tgt', 'Tgt'], ['rec', 'Rec'], ['recY', 'Yds'], ['ypr', 'Avg', fileYpr, FILE_LO], ['recTD', 'TD']]]],
-  WR: [['Receiving', [['snp', 'Snaps', null, FILE_LO], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cpct', 'Catch%', s => s.tgt ? round1(100 * s.rec / s.tgt) : 0, FILE_LO], ['recY', 'Yds'], ['ypr', 'Avg', fileYpr], ['recTD', 'TD'], ['recLng', 'Lng', null, FILE_LO]]],
+  WR: [['Receiving', [['snp', 'Snaps', null, FILE_LO], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cpct', 'Catch%', s => s.tgt ? round1(100 * (s.rec || 0) / s.tgt) : 0, FILE_LO], ['recY', 'Yds'], ['ypr', 'Avg', fileYpr], ['recTD', 'TD'], ['recLng', 'Lng', null, FILE_LO]]],
     ['Rushing', [['rushA', 'Car'], ['rushY', 'Yds'], ['rushTD', 'TD'], ['fum', 'Fum']]]],
   OL: [['Blocking', [['snp', 'Snaps'], ['pen', 'Penalties']]]],
   DEF: [['Tackling', [['snp', 'Snaps', null, FILE_LO], ['tkl', 'Tkl'], ['tfl', 'TFL'], ['sck', 'Sck'], ['prs', 'Pres'], ['pen', 'Pen', null, FILE_LO]]],
@@ -2739,7 +2741,7 @@ function fileReadHTML(p) {
     !prospect && form.length && [`Last ${form.length} games`, form.map(g => gradeChip(Math.round(g))).join(' ')],
     box && ['This season', box],
     p.injury && ['Status', `<span class="bad">Injured: ${esc(p.injury.name)}, out ${p.injury.weeks} more week${p.injury.weeks > 1 ? 's' : ''}${onIR(p) ? ' (injured reserve)' : ''}</span>`],
-    p.rust && ['Status', '<span class="warn">Rusty: short of preseason work, a step slow until he has played a game or two</span>'],
+    p.rust > 0.35 && ['Status', '<span class="warn">Rusty: short of preseason work, a step slow until he has played a game or two</span>'],
     [own ? 'Your staff' : 'Your scouts', stamp], p.awards && p.awards.length && ['Honours', p.awards.slice(-4).map(esc).join(' · ') + (p.awards.length > 4 ? ` · and ${p.awards.length - 4} more` : '')]];
   const m = p.upM, future = [['Upside', `${upsidePill(p)}${dv ? ` <span class="pill ${dv.cls}">${dv.k}</span>` : ''}${prospect ? '' : ' ' + trackPill(p)}`]];
   let note = '';
@@ -2750,18 +2752,19 @@ function fileReadHTML(p) {
     if (b && !same) future.push(['Best case', compLink(b) + compBuild(p, b)]);
     note = `A projection from ${filmBasis(p)}; rewritten as the film comes in.`;
   } else if (dv) future.push(['Outlook', esc(dv.line)]);
+  { const clue = typeof growthClue === 'function' ? growthClue(p) : null; if (clue) future.push(['Your coaches say', esc(clue)]); }
   if (m && !prospect) note += `${note ? ' ' : ''}<span class="${m.d > 0 ? 'good' : 'bad'}">${m.d > 0 ? '▲' : '▼'} Upside ${m.d > 0 ? 'raised' : 'lowered'} from ${esc(m.from)} after ${esc(m.why)} (${esc(String(m.s))}).</span>`;
   return `<div class="pf-lead">${esc(scoutProfile(p))}.</div><div class="pf-viewed">${esc(viewed)}</div><div class="pf-sub">Today</div>${fileKV(today)}${prospect ? '' : readRangeHTML(p)}<div class="pf-sub">The future</div>${fileKV(future)}${note ? `<div class="sc-fine">${note}</div>` : ''}`;
 }
 // the pane beside the read: whichever of his pages you choose
 function fileSideViews(p) {
   const prospect = p.tid === -2, manage = cardManageHTML(p);
-  return [['sw', 'Strengths and weaknesses'], !prospect && ['adv', 'Advanced stats'], !prospect && scWhereHTML(p) && ['where', 'Where he plays'], p.m && ['phys', 'Physical'], manage && ['manage', 'In the building'],
+  return [['skills', 'Skills'], ['sw', 'Strengths and weaknesses'], !prospect && ['adv', 'Advanced stats'], !prospect && scWhereHTML(p) && ['where', 'Where he plays'], p.m && ['phys', 'Physical'], manage && ['manage', 'In the building'],
     prospect && typeof protoReportHTML === 'function' && ['proto', 'New report (prototype)'], trueOn() && ['attrs', 'Ratings (debug)']].filter(Boolean);
 }
 function fileSideHTML(p) {
-  const views = fileSideViews(p), v = views.some(x => x[0] === ui.fileSide) ? ui.fileSide : 'sw', title = views.find(x => x[0] === v)[1];
-  const html = v === 'adv' ? cardAdvHTML(p) : v === 'where' ? scWhereHTML(p).replace(/^\s*<div class="ds-rule"><\/div>/, '') : v === 'phys' ? `${spiderHTML(p)}<div class="ds-rule"></div>${scPhysicalHTML(p)}`
+  const views = fileSideViews(p), v = views.some(x => x[0] === ui.fileSide) ? ui.fileSide : 'skills', title = views.find(x => x[0] === v)[1];
+  const html = v === 'skills' ? skillPoolHTML(p) : v === 'adv' ? cardAdvHTML(p) : v === 'where' ? scWhereHTML(p).replace(/^\s*<div class="ds-rule"><\/div>/, '') : v === 'phys' ? `${spiderHTML(p)}<div class="ds-rule"></div>${scPhysicalHTML(p)}`
     : v === 'manage' ? cardManageHTML(p) : v === 'proto' ? protoReportHTML(p) : v === 'attrs' ? attributesHTML(p) : scTraitsHTML(p);
   return filePane('side', title, html, views.length > 1 ? fileSelect('fileSide', views, v, p.id) : '', 'fill');
 }
@@ -2898,6 +2901,7 @@ function boxModal(gid, replace) {
     { k: 'q', l: 'Q', f: s => s.q > 4 ? 'OT' : s.q }, { k: 'c', l: 'Time', f: s => fmtClock(s.clock) }, { k: 't', l: 'Team', f: s => T(s.tid).abbr },
     { k: 'x', l: 'Play', f: s => esc(s.text) }, { k: 's', l: T(a).abbr + '-' + T(h).abbr, f: s => s.score ? `${s.score[1]}-${s.score[0]}` : '', num: 1 },
   ], b.scoring, { nosort: 1 }) : '<div class="muted">No scoring.</div>';
+  if (b.half) html += `<div class="section-title">At halftime</div>${[1, 0].map(s => { const x = b.half[s]; return x ? `<div class="small"><b>${esc(T(b.tids[s]).abbr)}</b> staff found ${x.found} problem${x.found === 1 ? '' : 's'}, and ${x.told} got across to the players.${x.top.length ? ` Biggest: ${esc(x.top.join('; '))}.` : ''}</div>` : ''; }).join('')}`;
   // team stats
   const ts = b.ts, tsr = (l, f) => `<tr><td class="num">${f(ts[1])}</td><td style="text-align:center" class="muted">${l}</td><td>${f(ts[0])}</td></tr>`;
   html += `<div class="section-title">Team Stats</div><table style="max-width:520px"><thead><tr><th class="num">${T(a).abbr}</th><th style="text-align:center"></th><th>${T(h).abbr}</th></tr></thead><tbody>

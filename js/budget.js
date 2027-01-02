@@ -378,7 +378,7 @@ function priceNow(tid) { return clubBudget(tid).y[0].price; }
 function moneyCost(tid, amounts) {
   const b = clubBudget(tid).y; let s = 0;
   amounts.forEach((a, i) => { if (a) s += a * (i === 0 ? b[0].price : b[1].price * Math.pow(0.9, i - 1)); }); // a negative amount (cutting costs cap room) is a reason to keep
-  return s;
+  return s / capFactor(); // the price is for money at the first cap: a dollar buys less as the cap grows
 }
 // a contract as the yearly amounts a club pays above the minimum
 function overMin(amt, yrs) { const a = Math.max(0, amt - MIN_SALARY), out = []; for (let i = 0; i < Math.max(1, yrs); i++) out.push(a); return out; }

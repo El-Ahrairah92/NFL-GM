@@ -65,7 +65,7 @@ function staffRead(p, tid, key, L, spot) {
   // the specialists' skills count for the men from that room (a passing-down back is a back who catches, not a receiver)
   const spec = key === 'RB3D' && p.pos === 'RB' ? ((a('hnd') + a('pbk') + a('rte')) / 3 - 60) * 0.9 : key === 'RBSY' && (p.pos === 'RB' || p.spot === 'FB') ? ((a('str') + a('bal')) / 2 - 70) * 1.6 : key === 'Y3D' && p.pos === 'TE' ? ((a('rte') + a('hnd')) / 2 - 60) * 0.6 : 0;
   const se = staffErr(p, tid); // the staff grades its own men as well as it knows them
-  if (ax !== null) return lineSlotRating(p, ax) + ((p.a.prsh || 40) - 60) * 0.35 - (p.pos === 'DL' ? 0 : p.pos === 'LB' ? 4 : 8) + yb + se; // the pass-down rushers
+  if (ax !== null) return lineSlotRating(p, ax) + (rushOf(p) - 60) * 0.35 - (p.pos === 'DL' ? 0 : p.pos === 'LB' ? 4 : 8) + yb + se; // the pass-down rushers
   // a seat on defense: how he grades where the coach lines that seat up, look by look
   const sg = CHART_UNIT(key) === 'def' && tid >= 0 ? seatGrade(p, T(tid), key) : null;
   if (sg !== null && LINE_SEATS.has(key)) return sg - (p.pos === 'DL' ? 0 : p.pos === 'LB' ? (STAND_SEATS.has(key) ? 0 : 4) : 8) + yb + se;
@@ -172,7 +172,8 @@ const OFF_HOME = { H: '12', FB: '21', SLOT2: '10', Y2: '13', OL6: 'JUMBO' }, DEF
 function homeView(tab, key) { return tab === 'off' ? OFF_HOME[key] || '11' : DEF_HOME[key] || 'BASE'; }
 // where everyone lines up in a view: [{ key, name, spot, col, row, label }]
 const JOB_SHORT = { NOSE: 'NOSE', T3: '3-TECH', WE: 'W END', SE: 'S END', WOLB: 'W OLB', SOLB: 'S OLB', DT: 'DT', WEDGE: 'W EDGE', SEDGE: 'S EDGE', SHADE: 'SHADE', END: 'END', WIDE: 'WIDE', OLB: 'EDGE', MLB: 'MIKE', WLB: 'WILL', SAM: 'SAM', CB: 'CB', NCB: 'NICKEL', DIME: 'DIME', FS: 'FS', SS: 'SS', RUSHE: 'RUSH', RUSHI: 'RUSH', WLBP: 'WILL', NCBP: 'NICKEL' };
-function dcLayout(t, tab, vid, pass) {
+function dcLayout(t, tab, vid0, pass) { // on offense a view is a grouping ('11') or one of its formations ('11|Bunch')
+  const vid = tab === 'off' ? vid0.split('|')[0] : vid0;
   if (tab === 'off') { const c = t.dch, own = c && !c.auto.off, oneTE = PERSONNEL[vid].includes('Y') && !PERSONNEL[vid].includes('H');
     // on a passing down or in short yardage the package job has the spot, if you have named one
     const jobOf = s => !own ? s : s === 'RB' ? (pass === 'pass' && hasList(c, 'RB3D') ? 'RB3D' : pass === 'short' && hasList(c, 'RBSY') ? 'RBSY' : s) : s === 'Y' && pass === 'pass' && oneTE && hasList(c, 'Y3D') ? 'Y3D' : s;
@@ -195,7 +196,7 @@ function dcLineup(tid, tab, vid, pass, without) {
 function dcLineup0(tid, tab, vid, pass) {
   const short = tab === 'off' && pass === 'short', g = { tids: [tid, tid], side: [null, null], ps: {}, famPen: [0, 0], down: short ? 3 : 1, togo: short ? 1 : 10, ydl: 30, preview: true }; initSide(g, 0);
   const t = T(tid), L = tab === 'off' ? null : defLookOf(t, vid);
-  const u = tab === 'off' ? offUnit(g, 0, vid, pass === 'pass' ? { passDown: true } : null) : defUnit(g, 0, L.front, L.pkg, !!pass && (L.pkg === 'NICKEL' || L.pkg === 'DIME'), false, lookTOf(L));
+  const [pers, fm] = vid.split('|'), u = tab === 'off' ? offUnit(g, 0, pers, { passDown: pass === 'pass', fm }) : defUnit(g, 0, L.front, L.pkg, !!pass && (L.pkg === 'NICKEL' || L.pkg === 'DIME'), false, lookTOf(L));
   const m = {}, why = {}; for (const e of u) { m[e.name] = e.p; if (e.why) why[e.name] = e.why; } Object.defineProperty(m, '_why', { value: why }); return m;
 }
 // who plays on Sunday by your chart, and by the staff's for any unit you have left to them: everyone who starts somewhere (as many
@@ -217,6 +218,29 @@ function chartDress(tid) {
   for (const id of core) keep.add(id);
   keep.core = core; // the men who play, ahead of the next men if not everyone fits in 48
   return keep;
+}
+// the side of the ball a one-look placement belongs to
+const ovSide = k => PERSONNEL[k.split(/[|:]/)[0]] ? 'off' : 'def';
+// the one-look placement in force at a spot of a view, if any (b: a row of dcLayout)
+function subKeyAt(t, tab, vid, pass, b) {
+  const c = t.dch; if (!c || c.auto[tab]) return null;
+  if (tab === 'off') { const [pers, fm] = vid.split('|'), one = PERSONNEL[pers].includes('Y') && !PERSONNEL[pers].includes('H');
+    return offSubKey(c, pers, fm, b.name, b.name === 'RB' ? (pass === 'pass' ? 'RB3D' : pass === 'short' ? 'RBSY' : null) : b.name === 'Y' && one && pass === 'pass' ? 'Y3D' : null); }
+  const L = defLookOf(t, vid); return defSubKey(c, L.front, L.pkg, lookTOf(L), !!pass && (L.pkg === 'NICKEL' || L.pkg === 'DIME'), b.name, b.type);
+}
+// Put a man at a spot in one look, for the job named. Where your order already has him there, there is nothing to keep. mates: the
+// job's other spots in the look. The man he replaces is the one who comes off, so anyone who would slide over to cover is held where he is.
+function setFormSub(tid, tab, vid, pass, job, name, pid, mates = []) {
+  const t = T(tid), c = ensureChart(tid); if (c.auto[tab]) setChartAuto(tid, tab, false); // your sub, your side: it starts from the staff's chart as it stands
+  const a = (tab === 'off' ? vid : ovKeyFor(t, tab, vid, pass)) + ':', k = a + (['RB3D', 'RBSY', 'Y3D'].includes(job) ? job : name), was = dcLineup(tid, tab, vid, pass);
+  for (const o in c.ov) if (o.startsWith(a) && c.ov[o] === pid) delete c.ov[o]; // one spot for him in a look
+  delete c.ov[k]; const now = dcLineup(tid, tab, vid, pass)[name]; if (!now || now.id !== pid) c.ov[k] = pid;
+  const is = dcLineup(tid, tab, vid, pass); for (const m of mates) if (was[m] && was[m].a && was[m].id !== pid && is[m] !== was[m]) c.ov[a + m] = was[m].id;
+}
+// the lineup as it would be without some of the one-look placements
+function lineupWithout(tid, tab, vid, pass, keys) {
+  const c = T(tid).dch, ov = c && c.ov; if (!ov || !keys.length) return dcLineup(tid, tab, vid, pass);
+  c.ov = Object.fromEntries(Object.entries(ov).filter(([k]) => !keys.includes(k))); try { return dcLineup(tid, tab, vid, pass); } finally { c.ov = ov; }
 }
 function ovKeyFor(t, tab, vid, pass) { if (tab === 'off') return vid; const L = defLookOf(t, vid); return defLookKey(L.front, L.pkg, lookTOf(L), !!pass && (L.pkg === 'NICKEL' || L.pkg === 'DIME')); }
 function setOverride(tid, tab, vid, pass, name, pid) {
@@ -301,7 +325,7 @@ const CHART_TABS = { off: 'off', def: 'def' };
 function ensureViewLists() {}
 function setChartAuto(tid, unit, on) {
   const c = ensureChart(tid);
-  if (on) { for (const k in c.ov) if ((unit === 'off') === !!PERSONNEL[k.split(':')[0]] && unit !== 'st') delete c.ov[k]; c.auto[unit] = true; refreshChart(tid); }
+  if (on) { for (const k in c.ov) if (ovSide(k) === unit) delete c.ov[k]; c.auto[unit] = true; refreshChart(tid); }
   else { c.auto[unit] = true; refreshChart(tid); c.auto[unit] = false; } // start from the staff's chart as it stands
 }
 // what is wrong with the charts you run: a job the system needs that nobody is listed at
@@ -360,10 +384,10 @@ function practiceReps(tid) {
 
 // =====================================================================
 //  PRACTICE · PLAYBOOK KNOWLEDGE · CHARACTER
-//  Every week each position room practices. How a player practices comes from his Passion and (less) his Discipline, the
-//  tone the room's veterans set (Leadership, weighted by seniority within that room; a respected veteran with bad
-//  habits drags it down), and how much of the playbook he knows. Consistency raises his floor.
-//  A good week is a small edge on game day; a bad one a small drag.
+//  Every week each position room practices, and every man gets a score for it, against his own standard: talent is not in it, so a
+//  backup can have a great week. It comes from his Discipline, how well the head coach runs practice, whether the room has a
+//  veteran who sets the tone, and whether he knows the playbook (a new man is behind until he does). Consistency raises his floor.
+//  A good week is a small edge on game day, a bad one a small drag, and the score feeds his growth (develop.js).
 //  Playbook knowledge (0-100) is learned through reps. Calls have a complexity; a player who does not know a call
 //  loses the snap to someone who does when possible, and risks a bust when he has to play it anyway.
 // =====================================================================
@@ -400,11 +424,10 @@ function pbLearn(p, reps, room, weeks) {
   if (!PB_RATE[p.pos] || pbOf(p) >= 100) return;
   ensureCharacter(p);
   const tid = p.tid >= 0 ? p.tid : p.psTid;
-  const on = tid >= 0 && tid !== undefined, side = PRAC_SIDE[p.pos], pl = on ? installPlan(tid, side) : { lvl: 55, fast: 1, slow: 1, cap: 100 };
+  const on = tid >= 0 && tid !== undefined, side = PRAC_SIDE[p.pos], pl = on ? installPlan(tid, side) : { lvl: 55, fast: 1, slow: 1 };
   const f = (0.72 + p.h.amb / 200 + (learnRate(p, true) - 1) * 0.4) * reps * (1 + room * 0.08) * (on ? sysLearn(tid, side) : 1);
   let k = pbOf(p);
-  // the basics come quickly under a head coach who builds a team; the rest is the coordinator's install, and a poor one never gets it all in
-  for (let i = 0; i < (weeks || 1); i++) { if (k >= pl.cap) break; k = Math.min(pl.cap, k + PB_RATE[p.pos] * Math.max(0.2, f * (k < pl.lvl ? pl.fast : pl.slow)) * (104 - k)); }
+  for (let i = 0; i < (weeks || 1); i++) k = Math.min(100, k + PB_RATE[p.pos] * Math.max(0.12, f * (k < pl.lvl ? pl.fast : pl.slow)) * (104 - k)); // the pace is his coordinator's
   p.pb = Math.min(100, Math.round(k * 10) / 10);
 }
 // a new coordinator with a new system: everyone on that side starts over (partly)
@@ -480,23 +503,26 @@ function crossTrainWeek(p, weeks) {
   }
   if (comfortOf(p, p.xt) >= 100) delete p.xt;
 }
+// what an ordinary week of his looks like: what his habits, his head coach and his room make of it
+const PRAC = { base: 47, disc: 0.4, run: 0.25, lead: 7, pb: 0.35, noise: 10 };
+function pracBase(p, rp, eff) { return PRAC.base + (p.h.disc - 56) * PRAC.disc + (rp - 53) * PRAC.run + eff * PRAC.lead + Math.min(0, pbOf(p) - 92) * PRAC.pb * 0.5; }
 function practiceTeam(tid) {
-  const rf = repFactors(tid), cul = knob(C(T(tid).hc), 'acc'), wk = state.season * 100 + (state.phase === 'REG' ? state.week : 0);
+  const rp = knob(C(T(tid).hc), 'prac'), wk = state.season * 100 + (state.phase === 'REG' ? state.week : 0);
   for (const pos in PRAC_SIDE) {
-    const rs = roomState(tid, pos), order = repsOrder(tid, pos), cd = roomDisc(tid, pos); // the position coach runs this room
+    const rs = roomState(tid, pos), order = repsOrder(tid, pos);
     const squad = psOf(tid).filter(p => p.pos === pos);
     for (const p of [...rs.room, ...squad]) {
       ensureCharacter(p);
       const onPS = p.tid === -3, i = order.indexOf(p), tier = onPS || i < 0 ? 2 : repsTier(i, pos), eff = roomEffectOn(p, rs) - ROOM_AVG.work;
-      if (p.injury) { p.prac = { g: null, t: tier, wk, dnp: 1, rf: rf[tier] }; pbLearn(p, 0.35, eff); continue; } // meetings only
-      let noise = gauss(0, 10);
+      if (p.injury) { p.prac = { g: null, t: tier, wk, dnp: 1 }; pbLearn(p, 0.35, eff); continue; } // meetings only
+      let noise = gauss(0, PRAC.noise);
       if (noise < 0) noise *= clamp(1.3 - p.h.cons / 90, 0.3, 1.25); // steady players rarely have a bad week
       const xt = p.xt && (p.tid === tid || (onPS && p.psTid === tid)) ? 1 : 0; // splitting his week between two jobs
-      const g = clamp(46 + (cd - 52) * 0.12 - xt * 3 + (p.h.pas - 55) * 0.42 + (p.h.disc - 55) * 0.28 + eff * 9 + (pbOf(p) - 75) * 0.14 + (cul - 50) * 0.08 + noise, 5, 99);
-      p.prac = { g: Math.round(g), t: tier, wk, rf: rf[tier] }; // rf: his reps against an ordinary week, from how the head coach runs practice
+      const g = clamp(pracBase(p, rp, eff) - xt * 3 + noise, 5, 99);
+      p.prac = { g: Math.round(g), t: tier, wk };
       (p.pracH = p.pracH || []).push(Math.round(g)); if (p.pracH.length > 6) p.pracH.shift();
       p.pa = p.pa ? [p.pa[0] + g, p.pa[1] + 1] : [g, 1]; // what he has shown since the last checkpoint
-      pbLearn(p, Math.min(1, REPS_MULT[tier] * clamp(rf[tier], 0.5, 1.6)) * (xt ? 0.85 : 1), eff);
+      pbLearn(p, REPS_MULT[tier] * (xt ? 0.85 : 1), eff);
       if (xt) crossTrainWeek(p);
       if (p.tid === state.userTid || p.psTid === state.userTid) p.seenW = (p.seenW || 0) + 1; // your staff gets to know him
     }
@@ -521,12 +547,14 @@ function defNeed(dc) {
   return Math.min(80, n);
 }
 // after the huddle breaks: anyone on the field who does not know this call may blow his assignment
+// how much the position coach's Accountability cuts blown assignments and flags before the snap: about 1.2 under a poor one, 0.75 under a great one
+function acctMult(tid, pos) { return clamp(1 + (53 - roomDisc(tid, pos)) * 0.009, 0.6, 1.4); }
 function playbookBusts(g, units) {
   for (const e of units) {
     if (!e.p.a || !PRAC_SIDE[e.p.pos]) continue;
     const need = g.pbNeed[e.s], k = pbOf(e.p);
     if (k >= need) continue;
-    if (rand() < (need - k) / 100 * 0.55 * (1.35 - (e.p.h && e.p.h.disc !== undefined ? (e.p.h.disc + e.p.h.int) / 2 : 55) / 100) * (e.p.tid >= 0 ? 1.2 - roomDisc(e.p.tid, e.p.pos) / 260 : 1)) { e.bust = true; if (typeof avInc === 'function') avInc(g, e.p, 'bust'); }
+    if (rand() < (need - k) / 100 * 0.55 * (1.35 - (e.p.h && e.p.h.disc !== undefined ? (e.p.h.disc + e.p.h.int) / 2 : 55) / 100) * (e.p.tid >= 0 ? acctMult(e.p.tid, e.p.pos) : 1)) { e.bust = true; if (typeof avInc === 'function') avInc(g, e.p, 'bust'); }
   }
 }
 // your staff's read on a player's character: vague at first, sharper the longer he is in the building

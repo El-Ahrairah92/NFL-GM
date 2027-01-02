@@ -36,7 +36,7 @@ function playKey(oc, res) {
   switch (oc.type) {
     case 'RUN': return oc.carrier === 'QB' ? 'OPTION' : oc.carrier === 'FB' ? 'FB' : oc.duo ? 'DUO' : oc.counter ? 'COUNTER' : oc.scheme === 'GAP' ? 'POWER' : oc.wide ? 'WZ' : 'IZ';
     case 'DRAW': return 'DRAW'; case 'OPTION': return 'OPTION'; case 'JET': return 'JET'; case 'SNEAK': return 'SNEAK';
-    case 'GADGET': return oc.gadget === 'reverse' ? 'REV' : 'FLEA';
+    case 'GADGET': return trickKey(oc);
     case 'RBSCR': return 'RBSCR'; case 'WRSCR': return 'WRSCR';
   }
   return (res && res.cpt) || oc.cpt || null;

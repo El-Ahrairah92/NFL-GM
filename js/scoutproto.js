@@ -13,9 +13,9 @@ const PR_DEPTHS = [['Area scout', 'One look at the tape and the box scores. Tool
   ['Full workup', 'Film, coaches, interviews, background, the strength staff: the full report.']];
 const PR_SD = { tool: [2, 2, 2], T: [10, 6, 3.5], M: [14, 8, 5] }; // read error by depth: tools are measured, so every depth sees the same numbers
 const PR_NOUN = { spd: 'speed', bur: 'burst', agi: 'change of direction', str: 'strength', jmp: 'leaping', sacc: 'short accuracy', dacc: 'deep accuracy', arm: 'arm strength',
-  proc: 'processing', dec: 'decision-making', pkt: 'pocket feel', tor: 'accuracy on the move', vis: 'vision', elu: 'elusiveness', bal: 'contact balance', bsec: 'ball security',
-  rte: 'route craft', rel: 'release', hnd: 'hands', cth: 'catch-point skills', pbk: 'pass sets', rbk: 'run-blocking technique', bawr: 'blocking awareness', prsh: 'rush plan',
-  shed: 'hands at the point of attack', tkl: 'tackling', strp: 'ball punching', prec: 'instincts', man: 'man technique', zone: 'zone eyes', prs: 'press technique', bsk: 'ball skills',
+  proc: 'processing', dec: 'decision-making', pkt: 'pocket feel', tor: 'accuracy on the move', ant: 'anticipation', vis: 'vision', elu: 'elusiveness', bal: 'contact balance', bsec: 'ball security',
+  rte: 'route craft', rel: 'release', hnd: 'hands', cth: 'catch-point skills', zfl: 'feel for zones', trk: 'deep-ball tracking', pbk: 'pass sets', rbk: 'run-blocking technique', spc: 'blocking on the move', bawr: 'blocking awareness', ksl: 'kick slide', hfi: 'hands as a rusher', rft: 'rush footwork', btm: 'blitz timing',
+  shed: 'hands at the point of attack', tkl: 'tackling', strp: 'ball punching', prec: 'instincts', pur: 'pursuit angles', prp: 'preparation', man: 'man technique', zone: 'zone eyes', prs: 'press technique', bsk: 'ball skills',
   kcon: 'consistency', krng: 'leg', kfal: 'range', ktrj: 'trajectory', pdis: 'leg', pplc: 'placement', phng: 'hang time', pspn: 'spin control', len: 'length', w: 'mass', h: 'height' };
 const PR_NOUN_DL = { bur: 'get-off', agi: 'bend', str: 'power' }, PR_NOUN_OL = { agi: 'feet', bur: 'quickness off the snap', str: 'anchor' };
 function prNoun(spot, k) { return (['NT', 'DT', 'DE', 'EDGE'].includes(spot) && PR_NOUN_DL[k]) || (['LT', 'LG', 'C', 'RG', 'RT'].includes(spot) && PR_NOUN_OL[k]) || PR_NOUN[k] || k; }
@@ -24,28 +24,29 @@ function prTool(k) { return k === 'len' || k === 'w' || k === 'h' || (ATTRS[k] &
 
 // ---- the jobs, as the engine plays them (weights from trench.js / plays.js; b: body terms in sd from the spot's norm) ----
 const PR_JOBS = {
-  rush: { n: 'pass rusher', pick: 'max', paths: [{ l: 'speed and bend', w: { prsh: 0.55, bur: 0.25, agi: 0.2 }, b: { len: 1.8, w: -0.5 } }, { l: 'power', w: { prsh: 0.55, str: 0.45 }, b: { w: 2.4, h: -0.3 } }] },
+  rush: { n: 'pass rusher', pick: 'max', paths: [{ l: 'speed and bend', w: { rft: 0.45, bur: 0.25, agi: 0.2, hfi: 0.1 }, b: { len: 1.8, w: -0.5 } }, { l: 'power', w: { str: 0.55, hfi: 0.3, bur: 0.15 }, b: { w: 2.4, h: -0.3 } }, { l: 'his hands', w: { hfi: 0.6, agi: 0.2, rft: 0.2 }, b: { len: 0.9 } }] },
   runD: { n: 'run defender', pick: 'avg', paths: [{ l: 'against zone runs', w: { shed: 0.5, bur: 0.25, agi: 0.25 }, b: { len: 1.2, w: -0.4 } }, { l: 'against gap runs', w: { shed: 0.5, str: 0.5 }, b: { w: 2.4, h: -0.3, len: 0.4 } }] },
   lbRun: { n: 'run defender', pick: 'avg', paths: [{ l: 'taking on blocks', w: { shed: 0.4, spd: 0.3, prec: 0.3 }, b: { w: 1.5 } }] },
   tackle: { n: 'tackler', pick: 'avg', paths: [{ l: 'in space', w: { tkl: 0.5, spd: 0.2, agi: 0.2, str: 0.1 }, b: { w: 0.4, len: 0.8 } }, { l: 'in traffic', w: { tkl: 0.6, spd: 0.15, str: 0.25 }, b: { w: 1.8, len: 0.3 } }] },
-  blitz: { n: 'blitzer', pick: 'avg', paths: [{ l: 'getting home', w: { prsh: 0.5, bur: 0.5 } }] },
+  blitz: { n: 'blitzer', pick: 'avg', paths: [{ l: 'coming free', w: { btm: 0.75, bur: 0.25 } }, { l: 'when he is blocked', w: { hfi: 0.25, rft: 0.25, bur: 0.5 } }] },
+  chase: { n: 'pursuit player', pick: 'avg', paths: [{ l: 'running plays down', w: { pur: 0.6, spd: 0.4 } }] },
   man: { n: 'man coverage defender', pick: 'avg', paths: [{ l: 'underneath', w: { man: 0.6, agi: 0.15, bur: 0.25 }, b: { w: 0.3, len: 0.5 } }, { l: 'at the intermediate level', w: { man: 0.55, agi: 0.1, bur: 0.15, spd: 0.2 }, b: { w: 0.3, len: 0.5 } }, { l: 'downfield', w: { man: 0.45, agi: 0.1, spd: 0.45 }, b: { len: 1.1, w: 0.5 } }] },
   zone: { n: 'zone defender', pick: 'avg', paths: [{ l: 'underneath', w: { zone: 0.45, prec: 0.25, spd: 0.15, agi: 0.15 } }, { l: 'deep', w: { zone: 0.4, prec: 0.2, spd: 0.4 } }] },
   ball: { n: 'playmaker on the ball', pick: 'avg', paths: [{ l: 'at the catch point', w: { bsk: 0.6, spd: 0.25, jmp: 0.15 } }] },
-  pass: { n: 'pass protector', pick: 'min', paths: [{ l: 'against speed', w: { pbk: 0.65, agi: 0.2, bawr: 0.15 }, b: { len: 1.8, w: -0.4 } }, { l: 'against power', w: { pbk: 0.55, str: 0.45 }, b: { w: 2.6, h: -0.3 } }] },
-  runB: { n: 'run blocker', pick: 'avg', paths: [{ l: 'in zone schemes', w: { rbk: 0.5, agi: 0.27, bawr: 0.13, bur: 0.1 }, b: { len: 0.6 } }, { l: 'in gap schemes', w: { rbk: 0.5, str: 0.27, bawr: 0.13, bur: 0.1 }, b: { w: 1.5 } }, { l: 'climbing to the second level', w: { rbk: 0.45, agi: 0.22, str: 0.15, spd: 0.18 }, b: { w: -0.3 } }] },
-  routes: { n: 'route runner', pick: 'avg', paths: [{ l: 'short', w: { rte: 0.5, agi: 0.2, bur: 0.3 }, b: { w: 0.3 } }, { l: 'intermediate', w: { rte: 0.45, agi: 0.15, bur: 0.2, spd: 0.2 }, b: { w: 0.3 } }, { l: 'deep', w: { rte: 0.63, agi: 0.1, spd: 0.27 }, b: { h: 0.6, w: 0.5 } }] },
-  catch: { n: 'pass catcher', pick: 'avg', paths: [{ l: 'in rhythm', w: { hnd: 1 } }, { l: 'in traffic', w: { cth: 0.75, hnd: 0.15, jmp: 0.1 }, b: { h: 1, w: 1.5 } }] },
+  pass: { n: 'pass protector', pick: 'min', paths: [{ l: 'against speed', w: { ksl: 0.6, agi: 0.25, bawr: 0.15 }, b: { len: 1.8, w: -0.4 } }, { l: 'against power', w: { pbk: 0.5, str: 0.5 }, b: { w: 2.6, h: -0.3 } }, { l: 'against quick hands', w: { pbk: 0.7, str: 0.15, agi: 0.15 }, b: { len: 0.9 } }] },
+  runB: { n: 'run blocker', pick: 'avg', paths: [{ l: 'in zone schemes', w: { rbk: 0.5, agi: 0.27, bawr: 0.13, bur: 0.1 }, b: { len: 0.6 } }, { l: 'in gap schemes', w: { rbk: 0.5, str: 0.27, bawr: 0.13, bur: 0.1 }, b: { w: 1.5 } }, { l: 'on the move', w: { spc: 0.42, rbk: 0.13, agi: 0.2, str: 0.11, spd: 0.14 }, b: { w: -0.3 } }] },
+  routes: { n: 'route runner', pick: 'avg', paths: [{ l: 'short', w: { rte: 0.5, agi: 0.2, bur: 0.3 }, b: { w: 0.3 } }, { l: 'intermediate', w: { rte: 0.45, agi: 0.15, bur: 0.2, spd: 0.2 }, b: { w: 0.3 } }, { l: 'deep', w: { rte: 0.63, agi: 0.1, spd: 0.27 }, b: { h: 0.6, w: 0.5 } }, { l: 'against zone', w: { rte: 0.3, zfl: 0.35, bur: 0.2, spd: 0.15 } }] },
+  catch: { n: 'pass catcher', pick: 'avg', paths: [{ l: 'in rhythm', w: { hnd: 1 } }, { l: 'in traffic', w: { cth: 0.75, hnd: 0.15, jmp: 0.1 }, b: { h: 1, w: 1.5 } }, { l: 'on the deep ball', w: { trk: 0.8, spd: 0.2 } }] },
   carry: { n: 'ball carrier', pick: 'avg', paths: [{ l: 'making men miss', w: { elu: 0.52, agi: 0.11, bur: 0.17, spd: 0.2 } }, { l: 'through contact', w: { bal: 0.5, elu: 0.25, str: 0.15, spd: 0.1 }, b: { w: 1.6, h: -0.7 } }, { l: 'finding the hole', w: { vis: 1 } }] },
   qbAcc: { n: 'thrower', pick: 'avg', paths: [{ l: 'short', w: { sacc: 1 } }, { l: 'intermediate', w: { sacc: 0.4, dacc: 0.4, arm: 0.2 } }, { l: 'deep', w: { dacc: 0.6, arm: 0.4 } }] },
-  qbMind: { n: 'processor', pick: 'avg', paths: [{ l: 'reading the field', w: { proc: 0.5, dec: 0.5 } }] },
+  qbMind: { n: 'processor', pick: 'avg', paths: [{ l: 'reading the field', w: { proc: 0.5, dec: 0.5 } }, { l: 'throwing receivers open', w: { ant: 0.75, proc: 0.25 } }] },
   qbPkt: { n: 'pocket passer', pick: 'avg', paths: [{ l: 'in the pocket', w: { pkt: 0.55, agi: 0.2, spd: 0.1, bur: 0.15 } }, { l: 'on the move', w: { tor: 0.5, spd: 0.25, agi: 0.25 } }] },
   kick: { n: 'kicker', pick: 'avg', paths: [{ l: 'for range', w: { krng: 0.6, kfal: 0.4 } }, { l: 'for accuracy', w: { kcon: 1 } }] },
   punt: { n: 'punter', pick: 'avg', paths: [{ l: 'for distance and hang', w: { pdis: 0.6, phng: 0.4 } }, { l: 'for placement', w: { pplc: 0.6, pspn: 0.4 } }] },
 };
 const PR_SPOT_JOBS = { EDGE: ['rush', 'runD', 'tackle'], DE: ['rush', 'runD', 'tackle'], DT: ['runD', 'rush', 'tackle'], NT: ['runD', 'rush', 'tackle'],
-  MLB: ['lbRun', 'tackle', 'zone', 'man', 'blitz'], WLB: ['lbRun', 'zone', 'man', 'tackle', 'blitz'], CB: ['man', 'zone', 'ball', 'tackle'], NCB: ['man', 'zone', 'ball', 'tackle'],
-  FS: ['zone', 'ball', 'man', 'tackle'], SS: ['tackle', 'zone', 'man', 'lbRun', 'ball'], LT: ['pass', 'runB'], RT: ['pass', 'runB'], LG: ['pass', 'runB'], C: ['pass', 'runB'], RG: ['pass', 'runB'],
+  MLB: ['lbRun', 'tackle', 'zone', 'chase', 'man', 'blitz'], WLB: ['lbRun', 'zone', 'chase', 'man', 'tackle', 'blitz'], CB: ['man', 'zone', 'ball', 'tackle'], NCB: ['man', 'zone', 'ball', 'tackle'],
+  FS: ['zone', 'ball', 'chase', 'man', 'tackle'], SS: ['tackle', 'zone', 'chase', 'man', 'lbRun', 'ball'], LT: ['pass', 'runB'], RT: ['pass', 'runB'], LG: ['pass', 'runB'], C: ['pass', 'runB'], RG: ['pass', 'runB'],
   TEY: ['runB', 'pass', 'routes', 'catch'], TEH: ['routes', 'catch', 'runB'], WRX: ['routes', 'catch'], WRZ: ['routes', 'catch'], SLOT: ['routes', 'catch'],
   RB: ['carry', 'catch', 'routes', 'pass'], FB: ['runB', 'carry', 'catch'], QB: ['qbMind', 'qbAcc', 'qbPkt'], K: ['kick'], P: ['punt'] };
 const PR_ALT = { EDGE: ['WLB', 'MLB', 'DE'], DE: ['EDGE', 'DT'], DT: ['DE', 'NT'], NT: ['DT'], MLB: ['WLB', 'SS'], WLB: ['MLB', 'EDGE', 'SS'], CB: ['NCB', 'FS'], NCB: ['CB', 'SS', 'FS'],
@@ -162,8 +163,8 @@ function prUsage(p) {
     case 'DL': { const inner = ['DT', 'NT'].includes(p.spot) ? 1 : 0;
       return { split: prShare([['Wide', (1 - inner) * (1 + (a('bur') + a('agi') - 150) / 30 - B.w * 0.4) + n(1)], ['Tight', 0.8 + B.w * 0.2 + n(2)], ['Inside', 0.25 + inner * 1.6 + B.w * 0.4 + (a('str') - 70) / 30 + n(3)]]),
         extra: [['Dropped into coverage', clamp(0.03 + (a('zone') - 35) / 300 + (a('spd') - 70) / 300 - inner * 0.04 + n(4) * 0.1, 0, 0.3)]] }; }
-    case 'LB': return { split: prShare([['Box', 1.2 + (a('str') - 60) / 40 + n(1)], ['Overhang / slot', 0.4 + (a('man') + a('zone') - 100) / 60 + (a('spd') - 72) / 40 + n(2)], ['On the edge', 0.15 + (a('prsh') - 45) / 60 + n(3)]]),
-      extra: [['Blitzed', clamp(0.1 + (a('prsh') - 40) / 300 + n(4) * 0.1, 0.03, 0.35)], ['Dropped into coverage', clamp(0.45 + (a('zone') - 50) / 200 + n(5) * 0.1, 0.2, 0.7)]] };
+    case 'LB': return { split: prShare([['Box', 1.2 + (a('str') - 60) / 40 + n(1)], ['Overhang / slot', 0.4 + (a('man') + a('zone') - 100) / 60 + (a('spd') - 72) / 40 + n(2)], ['On the edge', 0.15 + ((a('hfi') + a('rft')) / 2 - 45) / 60 + n(3)]]),
+      extra: [['Blitzed', clamp(0.14 + (a('btm') - 62) / 300 + n(4) * 0.1, 0.03, 0.35)], ['Dropped into coverage', clamp(0.45 + (a('zone') - 50) / 200 + n(5) * 0.1, 0.2, 0.7)]] };
     case 'CB': return { split: prShare([['Outside', (p.spot === 'NCB' ? 0.4 : 1.4) + B.h * 0.2 + n(1)], ['Slot', (p.spot === 'NCB' ? 1.4 : 0.3) + (a('agi') - 75) / 30 + n(2)]]),
       extra: [['Press', clamp(0.35 + (a('prs') - 55) / 120 + n(3) * 0.1, 0.05, 0.85)], ['Man coverage', clamp(0.4 + (a('man') - a('zone')) / 100 + n(4) * 0.1, 0.1, 0.8)]] };
     case 'S': return { split: prShare([['Deep', (p.spot === 'FS' ? 1.5 : 0.6) + (a('spd') - 80) / 30 + n(1)], ['Box', (p.spot === 'SS' ? 1.2 : 0.4) + (a('str') - 60) / 40 + n(2)], ['Slot', 0.35 + (a('man') - 55) / 60 + n(3)]]) };

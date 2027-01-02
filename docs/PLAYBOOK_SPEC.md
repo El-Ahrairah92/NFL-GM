@@ -39,10 +39,10 @@ Individual blocking matchups come from alignment (the DC's front), so a bad RT o
 - Double team = combined Pass Block (+Strength/Agility) vs. one rusher → rusher win rate collapses.
 
 *Run blocking*
-- **Box count:** if box defenders > blockers, one defender is unblocked by numbers (usually the extra safety/backside LB) and his tackle chance uses Speed + Play Recognition. In Option/Bootleg the unblocked defender is intentional (the read).
+- **Box count:** if box defenders > blockers, one defender is unblocked by numbers (usually the extra safety/backside LB) and his tackle chance uses Speed + Instincts. In Option/Bootleg the unblocked defender is intentional (the read).
 - **Combo blocks (Zone):** two blockers on a DL → displacement (Run Block + Strength vs. Block Shedding + Strength), then one **climbs** to the LB. Climb timing = **Blocking Awareness** + Agility. Too early → DL not moved (penetration); too late → LB free.
 - **Gap schemes:** down blocks/doubles at the point of attack + puller kick-out/lead (Run Block + Agility + Speed).
-- **Second level:** climbing blockers vs. LBs (Run Block + Agility vs. Block Shedding + Speed + Play Recognition).
+- **Second level:** climbing blockers vs. LBs (Run Block + Agility vs. Block Shedding + Speed + Instincts).
 
 **Step 3 — Resolve** each assignment, then aggregate into run-lane quality (by gap) or the pressure clock (time until the first rusher gets home).
 
@@ -87,22 +87,27 @@ All hidden (1–99). Each side of the ball shares one pool, so every defender ha
 | **Release** | Beating press at the line; timing on Quick game |
 | **Hands** | Drop rate, catch % on catchable balls |
 | **Contested Catch** | Winning 50/50 balls (with Size): deep shots, red zone, Hail Mary |
+| **Zone Feel** | Raises or lowers Route Running against zone coverage, most underneath and least deep; option routes |
+| **Ball Tracking** | Getting under a deep ball that is within reach (from 15 yards, fully from 20), with a little help from Speed |
 
 ### 1e. Blocking (OL, TE, FB, RB, WR)
 | Attribute | What it does |
 |---|---|
-| **Pass Block** | Pass protection technique. vs. speed rush it pairs with Agility; vs. power rush with Strength. RB/TE blitz pickup |
+| **Pass Block** | Punch, hands and anchor in pass protection: the answer to a rusher's hands, and with Strength to power. RB/TE blitz pickup |
+| **Kick Slide** | The feet of a pass set: the answer to a rusher going around him (with Agility and Blocking Awareness). Matters most at tackle |
 | **Run Block** | Run-blocking technique. Zone pairs with Agility; Gap/pulling pairs with Strength (drive) & Agility (pull). WR = stalk blocking, FB = lead blocking |
 | **Blocking Awareness** | The mental side: identifying blitzers, passing off stunts/twists, combo-block climb timing, not missing assignments. OL, TE, RB, FB |
 
 ### 1f. Defense (DL, EDGE, LB, CB, S)
 | Attribute | What it does |
 |---|---|
-| **Pass Rush** | Rush technique/moves. With Burst + Agility = speed rusher; with Strength = power rusher. Also blitzing |
+| **Hand Fighting** | Beating the blocker's punch. Leads the hand rush, helps the power rush. Pass rush only: Block Shedding is the run-game version |
+| **Rush Footwork** | Path, angle and bend. Leads the rush around a blocker; looping on stunts; crossing a blocker's face on a slant; staying in his lane against a quarterback who can escape |
+| **Blitz Timing** | Whether a man coming from depth gets there unblocked (against Blocking Awareness and the quarterback's Processing); who gets sent; hitting the gap on a run blitz. LB, CB, S |
 | **Block Shedding** | Beating run blocks at the point of attack; setting the edge; holding up vs. double teams (with Strength) |
 | **Tackling** | Form/finishing: missed-tackle rate, wrapping up, limiting yards after contact |
 | **Ball Stripping** | Punch-outs and strips: forced-fumble chance on every tackle, strip-sacks for rushers. Independent of Tackling |
-| **Play Recognition** | Diagnosing run/pass/misdirection. The universal counter to Play-Action, Draw, Screens, RPO, Option, reverses, Bootleg contain, Gadget; also jumping routes |
+| **Instincts** | Diagnosing run/pass/misdirection. The universal counter to Play-Action, Draw, Screens, RPO, Option, reverses, Bootleg contain, Gadget; also jumping routes |
 | **Man Coverage** | Mirroring a receiver (Cover 0/1); what rub concepts (Mesh, Drive) attack |
 | **Zone Coverage** | Spacing, depth, and passing off routes (Cover 2/3/4); safety range with Speed |
 | **Press** | Jamming at the line (vs. Release): disrupts Quick game and WR Screens |
@@ -143,7 +148,7 @@ FG make % = Kick Consistency inside Comfort Range; beyond it, decays at a rate s
 | Explosive | Speed, Burst, Agility | Peaks ~24–26, declines first. RBs/CBs feel it most |
 | Power | Strength, Arm Strength, Comfort Range, Punt Distance, Hang Time | Peaks ~26–30, slow decline |
 | Technique | Accuracy (both), Throw on the Run, Route Running, Release, Hands, Contested Catch, Elusiveness, Contact Balance, Ball Security, Pass/Run Block, Pass Rush, Block Shedding, Tackling, Ball Stripping, Man/Zone Coverage, Press, Ball Skills, Kick Consistency, Range Falloff, Trajectory, Directional Placement, Spin Control | Peaks ~26–29 (kickers/punters ~28–34) |
-| Mental | Processing, Decision-Making, Pocket Presence, Vision, Play Recognition, Blocking Awareness | Grows into early/mid 30s |
+| Mental | Processing, Decision-Making, Pocket Presence, Vision, Instincts, Blocking Awareness | Grows into early/mid 30s |
 
 ---
 
@@ -194,7 +199,7 @@ Carrier: **RB/FB** or **QB** · Direction: **Inside** or **Outside** · Scheme: 
 |---|---|---|
 | Point of attack | C/G/T vs. NT/DT/DE; MLB fill | T/TE + WR stalk blocks vs. EDGE/DE setting the edge; WLB/S/CB pursuit |
 | O | OL Run Block, TE/FB Run Block; carrier Vision, Contact Balance, Strength | OL/TE Run Block + Agility, WR Run Block; carrier Burst, Speed, Elusiveness |
-| D | NT/DT/DE Block Shedding + Strength; MLB Play Recognition + Tackling | EDGE/DE Block Shedding (contain); WLB/S Speed + Tackling; CB Tackling |
+| D | NT/DT/DE Block Shedding + Strength; MLB Instincts + Tackling | EDGE/DE Block Shedding (contain); WLB/S Speed + Tackling; CB Tackling |
 | Shape | Steady, low variance: ~4.0 YPC, ~20% stuffed (≤0), ~8% 10+ | Boom/bust: ~4.5 YPC, ~23% stuffed, ~13% 10+ |
 
 **Scheme**
@@ -202,8 +207,8 @@ Carrier: **RB/FB** or **QB** · Direction: **Inside** or **Outside** · Scheme: 
 |---|---|---|
 | Blockers | OL Run Block + **Agility**; one weak link = penetration | OL Run Block + **Strength**; pulling G/T Agility + Speed; FB/TE kick-out (Run Block) |
 | Carrier | **Vision** weighted heavily (cutbacks) | **Contact Balance** + Strength weighted (downhill) |
-| D | Penetrating DT/DE (Burst + Agility) wreck it; LB Play Recognition (gap discipline) | Strong NT/DT (Strength + Block Shedding) stonewall it; fast LBs (Speed + Play Recognition) beat pullers |
-| Beats | Over-pursuing, low-Play Recognition defenses | Light boxes, weaker defensive fronts |
+| D | Penetrating DT/DE (Burst + Agility) wreck it; LB Instincts (gap discipline) | Strong NT/DT (Strength + Block Shedding) stonewall it; fast LBs (Speed + Instincts) beat pullers |
+| Beats | Over-pursuing, low-Instincts defenses | Light boxes, weaker defensive fronts |
 
 **QB as carrier:** uses QB Speed, Burst, Elusiveness, Contact Balance, Ball Security. Gets a numbers bonus (+) (an extra blocker vs. the box). Higher injury exposure (Durability matters). Only called if QB mobility clears the OC's threshold.
 **FB as carrier:** Inside only (dive/short yardage).
@@ -216,17 +221,17 @@ Carrier: **RB/FB** or **QB** · Direction: **Inside** or **Outside** · Scheme: 
 - **Called when:** passing downs (2nd/3rd & long), mostly from Shotgun/Pistol.
 - **Trenches:** OL show pass (Pass Block) then block (Run Block); DL rushing upfield takes itself out of the play.
 - **O:** RB Vision + Burst; OL Pass Block → Run Block.
-- **D:** DL/LB **Play Recognition** (key); the higher the rushers' aggressiveness (Pass Rush focus, sub-rush package, blitz), the better the draw works (+).
-- **Beats:** Dime, sub-rush packages, 5-man blitz. **Dies to:** Base package, high-Play Recognition LBs.
+- **D:** DL/LB **Instincts** (key); the higher the rushers' aggressiveness (Pass Rush focus, sub-rush package, blitz), the better the draw works (+).
+- **Beats:** Dime, sub-rush packages, 5-man blitz. **Dies to:** Base package, high-Instincts LBs.
 - **Target shape:** ~4.8 YPC on passing downs; bimodal.
 
 #### 3.3 Option (read/zone-read/speed option)
 - **Called when:** OC runs option (mobile QB required); Shotgun/Pistol.
 - **Trenches:** one defender (usually EDGE) left unblocked and "read"; the rest Zone blocking.
 - **O:** QB **Processing** (the read) + Speed + Burst + Elusiveness; RB Burst + Vision; Ball Security for both (mesh/pitch).
-- **D:** Read defender (EDGE) **Play Recognition** + Speed + Tackling; LB Play Recognition; S Tackling.
+- **D:** Read defender (EDGE) **Instincts** + Speed + Tackling; LB Instincts; S Tackling.
 - **Risk:** mesh/pitch fumbles (Ball Security); QB hits (Durability).
-- **Beats:** aggressive EDGEs, low-Play Recognition fronts. **Dies to:** disciplined EDGE (Play Recognition), fast LBs.
+- **Beats:** aggressive EDGEs, low-Instincts fronts. **Dies to:** disciplined EDGE (Instincts), fast LBs.
 - **Target shape:** ~5.0 YPC.
 
 #### 3.4 QB Sneak
@@ -240,7 +245,7 @@ Carrier: **RB/FB** or **QB** · Direction: **Inside** or **Outside** · Scheme: 
 - **Called when:** OC tendency; WR with Speed is on the field.
 - **Trenches:** OL Agility (reach), TE/WR Run Block (stalk).
 - **O:** WR Speed + Burst + Elusiveness + Ball Security.
-- **D:** EDGE Play Recognition (contain) + Speed; CB/S Speed + Tackling; LB Speed.
+- **D:** EDGE Instincts (contain) + Speed; CB/S Speed + Tackling; LB Speed.
 - **Beats:** slow-flowing defenses, Cover 2 (corners squatting) … **Dies to:** disciplined contain, fast EDGEs.
 - **Target shape:** ~6 YPC, high variance. Running it also makes Motion fakes more effective later in the game (see Motion).
 
@@ -253,13 +258,13 @@ All pass plays run the same steps; each play type weights them differently.
 4. **Throw:** **Short/Deep Accuracy** by depth, **Arm Strength** for tight windows and range; under pressure, **Pocket Presence** decides throw/throwaway/scramble/sack (+ Speed/Agility to escape).
 5. **Catch:** **Hands** (drops); contested → **Contested Catch** + Size vs. **Ball Skills** + Size.
 6. **After catch:** **Elusiveness**, Contact Balance, Speed vs. **Tackling**, Speed.
-7. **Risk:** INT chance from inaccurate/contested throws × QB **Decision-Making** × defender **Ball Skills** (+ Play Recognition for jumped routes). Sack chance from protection loss × (1 − Pocket Presence). Fumbles on sacks/catches: **Ball Stripping** vs. **Ball Security**.
+7. **Risk:** INT chance from inaccurate/contested throws × QB **Decision-Making** × defender **Ball Skills** (+ Instincts for jumped routes). Sack chance from protection loss × (1 − Pocket Presence). Fumbles on sacks/catches: **Ball Stripping** vs. **Ball Security**.
 
 #### 3.6 Quick
 - **What:** 3-step timing (slants, hitches, outs, quick flats); ball out < ~2.2s.
 - **Trenches:** rush barely matters (sacks rare; mostly unblocked blitzers).
 - **O:** QB Short Accuracy + Processing (fast), Arm (outs); WR **Release** + Route Running + Hands; YAC: Elusiveness.
-- **D:** CB **Press** + Man Coverage; LB/Slot CB Zone Coverage (underneath windows); Play Recognition + Ball Skills (jumped routes → pick-sixes).
+- **D:** CB **Press** + Man Coverage; LB/Slot CB Zone Coverage (underneath windows); Instincts + Ball Skills (jumped routes → pick-sixes).
 - **Beats:** off coverage, Cover 3/4 underneath space, blitzes (hot throws). **Dies to:** press man (Cover 1 with good Press), Cover 2 squatting corners.
 - **Target shape:** ~75% comp, ~4 aDOT, ~6.0 Y/A, ~2% sacks, ~1.5% INT.
 
@@ -275,7 +280,7 @@ All pass plays run the same steps; each play type weights them differently.
 - **What:** 7-step or max protection; 1–2 deep routes.
 - **Trenches:** long protection (RB/TE usually stay in to Pass Block) → pass rush amplified.
 - **O:** QB **Arm Strength** + **Deep Accuracy** + Pocket Presence; WR **Speed** + Release + Contested Catch + Size.
-- **D:** CB **Speed** + Man/Zone + Ball Skills; FS **Speed** + Zone + Play Recognition (help over the top); Pass Rush.
+- **D:** CB **Speed** + Man/Zone + Ball Skills; FS **Speed** + Zone + Instincts (help over the top); Pass Rush.
 - **Beats:** Cover 0/1 with weak CBs, single-high vs. speed. **Dies to:** Cover 2/4 two-high shells, strong pass rush.
 - **Target shape:** ~38% comp, ~25 aDOT, ~9.5 Y/A, ~9% sacks, ~5% INT.
 
@@ -283,24 +288,24 @@ All pass plays run the same steps; each play type weights them differently.
 - **What:** let the rush through, OL release to set a convoy.
 - **Trenches:** OL Pass Block briefly, then **Agility** + Speed releasing downfield.
 - **O:** RB Hands + **Elusiveness** + Vision + Burst; QB Short Accuracy (touch over the rush).
-- **D:** LB **Play Recognition** + Speed + Tackling; DL Play Recognition (retreating); aggressive rushers/blitz = (+).
-- **Beats:** blitzes, aggressive 4-man rushes. **Dies to:** high-Play Recognition LBs, disciplined rush.
+- **D:** LB **Instincts** + Speed + Tackling; DL Instincts (retreating); aggressive rushers/blitz = (+).
+- **Beats:** blitzes, aggressive 4-man rushes. **Dies to:** high-Instincts LBs, disciplined rush.
 - **Target shape:** ~85% comp, ~6 Y/A, occasional explosive, ~2% TFL.
 
 #### 3.10 WR Screen (bubble/tunnel)
 - **What:** instant throw to the perimeter behind WR/TE stalk blocks.
 - **Trenches:** none (ball out instantly; tunnel uses OL Agility).
 - **O:** WR/TE **Run Block** (stalk); target Elusiveness + Burst + Speed + Hands; QB Short Accuracy.
-- **D:** CB **Press** / rolled-up corners; CB/S Tackling + Play Recognition.
-- **Beats:** off coverage, Cover 3/4 with soft corners, light numbers outside. **Dies to:** press, Cover 2 corners, high-Play Recognition DBs.
+- **D:** CB **Press** / rolled-up corners; CB/S Tackling + Instincts.
+- **Beats:** off coverage, Cover 3/4 with soft corners, light numbers outside. **Dies to:** press, Cover 2 corners, high-Instincts DBs.
 - **Target shape:** ~90% comp, ~5.5 Y/A, low variance.
 
 #### 3.11 Gadget (reverse, flea flicker)
 - **What:** one call, two kinds. A **reverse** is a run: jet motion, then the ball goes back the other way; it lives or dies on the backside defender reading it. A **flea flicker** is a pass: the handoff and pitch back to the quarterback are the biggest run fake there is, then a shot. The kind decides whether it counts as a run or a pass. (Non-QB passers are not built.)
 - **Trenches:** long-developing → protection must hold (Pass Block vs. Pass Rush).
 - **O:** passer Arm Strength + Short/Deep Accuracy; deep target Speed + Release; carrier Ball Security (exchange).
-- **D:** CB/S **Play Recognition** (key), Zone Coverage, Ball Skills.
-- **Beats:** aggressive, low-Play Recognition secondaries; teams that have been beaten by the run. **Dies to:** disciplined safeties, pressure.
+- **D:** CB/S **Instincts** (key), Zone Coverage, Ball Skills.
+- **Beats:** aggressive, low-Instincts secondaries; teams that have been beaten by the run. **Dies to:** disciplined safeties, pressure.
 - **Target shape:** ~45% comp, ~11 Y/A, ~6% INT, rare (≤0.5% of plays).
 
 ### SITUATIONAL (triggered by the game state, not the OC's mix)
@@ -325,10 +330,10 @@ Up to **2 tags** per play. Stacking allowed only where the compatibility matrix 
 
 | Tag | Effect | O attributes | D attributes (counter) |
 |---|---|---|---|
-| **Motion** | Reveals man vs. zone → QB read (+); moving receiver gets leverage/separation (+) on the snap; gives Jet Sweep and fake-jet looks. Fake-jet effect grows once the team has actually run Jet Sweeps that game | QB Processing; motion player Speed/Agility | Play Recognition (disguise holds) |
-| **Play-Action** | Fake handoff pulls LBs/S up → bigger windows behind them (+). Strength scales with the offense's **actual run success that game/season** and Under center (+). Costs: longer drop, back to the defense → pressure risk (−) | QB Pocket Presence; OL Pass Block | LB/S **Play Recognition** (don't bite) |
-| **Bootleg** | QB moves the pocket: half-field read (Processing demand (−)), avoids interior rush, adds run option. Unblocked backside EDGE is the danger | QB **Throw on the Run** + Speed + Agility | EDGE **Play Recognition** (contain) + Speed |
-| **RPO** | Run play with an attached quick throw; QB picks post-snap by reading a conflict defender (LB/S). Effectively lets the offense pick the better of the run and a Quick throw | QB **Processing** + Decision-Making + Short Accuracy | Conflict defender **Play Recognition** |
+| **Motion** | Reveals man vs. zone → QB read (+); moving receiver gets leverage/separation (+) on the snap; gives Jet Sweep and fake-jet looks. Fake-jet effect grows once the team has actually run Jet Sweeps that game | QB Processing; motion player Speed/Agility | Instincts (disguise holds) |
+| **Play-Action** | Fake handoff pulls LBs/S up → bigger windows behind them (+). Strength scales with the offense's **actual run success that game/season** and Under center (+). Costs: longer drop, back to the defense → pressure risk (−) | QB Pocket Presence; OL Pass Block | LB/S **Instincts** (don't bite) |
+| **Bootleg** | QB moves the pocket: half-field read (Processing demand (−)), avoids interior rush, adds run option. Unblocked backside EDGE is the danger | QB **Throw on the Run** + Speed + Agility | EDGE **Instincts** (contain) + Speed |
+| **RPO** | Run play with an attached quick throw; QB picks post-snap by reading a conflict defender (LB/S). Effectively lets the offense pick the better of the run and a Quick throw | QB **Processing** + Decision-Making + Short Accuracy | Conflict defender **Instincts** |
 
 Not tags:
 - **Rubs** are part of the concepts that are built on them (Mesh, Drive) and of bunch formations. There is no rub tag.
@@ -368,15 +373,15 @@ Not tags:
 | **Cover 1** | Man + single-high FS | Runs (8-man box), Quick vs. good press | Rub/crossers, Deep vs. slow CBs, mismatches (RB/TE on LB) | Man Coverage, Press; FS Speed + Zone |
 | **Cover 2** | 2 deep halves, 5 under; corners squat | Quick outs/flats, WR Screen, outside runs (corners support) | Deep middle/seams, Dropback intermediate holes, inside runs | CB Press + Tackling; S Zone + Speed |
 | **Cover 3** | 3 deep, 4 under; single-high | Runs (8-man box), Deep outside | Flats/seams, Quick, WR Screen, curl-flat Dropback | CB Zone + Speed; FS range |
-| **Cover 4** (quarters) | 4 deep; safeties read run | Deep Shot, verticals; runs *if* safeties have Play Recognition | Quick underneath, flats, WR Screen, Play-Action vs. safeties | S Zone + Play Recognition; CB Zone |
+| **Cover 4** (quarters) | 4 deep; safeties read run | Deep Shot, verticals; runs *if* safeties have Instincts | Quick underneath, flats, WR Screen, Play-Action vs. safeties | S Zone + Instincts; CB Zone |
 
 ### 5d. Pressure
 | Pressure | Effect | Key attributes |
 |---|---|---|
-| **4-man rush** | Baseline | DL/EDGE Pass Rush vs. OL Pass Block |
-| **5-man blitz** | Faster pressure/sacks (+) for D; one fewer cover man → hot throws, RB/WR Screens, Draws (+) for O | Blitzer Pass Rush + Burst vs. RB/TE Pass Block; QB Processing (hot read) + Pocket Presence |
+| **4-man rush** | Baseline | DL/EDGE Hand Fighting, Rush Footwork, Strength vs. OL Pass Block, Kick Slide, Strength |
+| **5-man blitz** | Faster pressure/sacks (+) for D; one fewer cover man → hot throws, RB/WR Screens, Draws (+) for O | Blitzer **Blitz Timing** + Burst vs. the blockers' **Blocking Awareness**; if he is picked up, his hands and feet vs. theirs; QB Processing (hot read) + Pocket Presence |
 | **Sim pressure** | 4 rushers from unexpected spots, a DL drops: confuses protection & reads without losing coverage bodies | OL/RB **Blocking Awareness** (pickup) + QB **Processing**; dropping DL uses their (low) Zone Coverage → small hole |
-| **Stunt / Twist** | DL games: rushers exchange gaps to create a free lane without adding rushers. Can pair with any rush count | Looper Pass Rush + Agility vs. OL **Blocking Awareness** (passing it off) |
+| **Stunt / Twist** | DL games: rushers exchange gaps to create a free lane without adding rushers. Can pair with any rush count | Looper **Rush Footwork** + the line's chemistry vs. OL **Blocking Awareness** (passing it off) |
 
 ---
 
@@ -461,14 +466,19 @@ Each eligible receiver gets a weight = **concept role** × **coverage leverage**
 | Release | Quick, Deep Shot, vs. Press everywhere |
 | Hands | All catches (drops), punt returns (muffs) |
 | Contested Catch | Deep Shot, Dropback tight windows, red zone, Hail Mary |
+| Zone Feel | All passes against zone, option routes |
+| Ball Tracking | Throws of 15 yards and up |
 | Pass Block | All passes (OL, TE, RB pickup), double teams, Draw (initial set), FG protection |
+| Kick Slide | All passes, against a rusher going around (tackles most) |
 | Run Block | All runs (OL/TE/FB/WR stalk), combos & climbs, pullers, WR Screen, Jet Sweep, return blocking |
 | Blocking Awareness | Blitz pickup, stunt/twist pickup, Sim pressure, combo climb timing, missed assignments (all runs and passes) |
-| Pass Rush | All passes, blitzes, FG blocks |
+| Hand Fighting | All passes (hand and power rushes), sack finishing, FG blocks |
+| Rush Footwork | All passes (rushes around the edge), stunts, slants, containing the quarterback, FG blocks |
+| Blitz Timing | Blitzes, sim pressure, run blitzes |
 | Block Shedding | All runs (point of attack, edge setting), QB Sneak |
 | Tackling | All runs & catches (missed tackles, yards after contact), Screens, special teams coverage |
 | Ball Stripping | Forced fumbles on every tackle, strip-sacks |
-| Play Recognition | Draw, Option, RPO, Screens, Play-Action, Bootleg, Gadget (reverse read, flea flicker fake), jumped routes, Zone gap discipline, Cover 4 run support |
+| Instincts | Draw, Option, RPO, Screens, Play-Action, Bootleg, Gadget (reverse read, flea flicker fake), jumped routes, Zone gap discipline, Cover 4 run support |
 | Man Coverage | Cover 0/1 (and man-matched Nickel/Dime), vs. rub concepts (Mesh, Drive), RB/TE split-out mismatches |
 | Zone Coverage | Cover 2/3/4, INTs on outs, sim-pressure droppers, S range |
 | Press | Quick, WR Screen, Release battles, Cover 0/1/2 |

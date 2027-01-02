@@ -1,26 +1,27 @@
 'use strict';
 // =====================================================================
-//  DEVELOPMENT — growth is earned, not scheduled (DESIGN §24)
-//  Every young player has growth available each year in four areas: explosive (E), power (P),
-//  technique (T) and mental (M). The body matures in the offseason (strength staff + his passion and ambition).
-//  Technique and mental growth are paid out through the year at checkpoints, scaled by what he
-//  earned: game snaps, practice, his position coach, first-team reps. Half of what he does not earn
-//  is gone for good. Rare surges, collapses and late bloomers sit on top; decline is per player.
+//  DEVELOPMENT — growth is earned, not scheduled (DESIGN §24, §82)
+//  A young player is born with room to grow in four areas: explosive (E), power (P), technique (T) and mental (M). The body matures in
+//  the offseason. Skill builds up quietly all year, as fast as he is getting what HE needs (games, practice, coaching or his own work:
+//  everyone's mix is different and nobody is told it), and shows on the field in jumps when it clicks. Each skill comes to him at its
+//  own pace. About one in four also has upside nobody can see. That only comes out when he is getting plenty of what he needs and the
+//  right kind of moment comes along. Decline is his own too.
 // =====================================================================
 const DEV = {
-  off: 0.40, camp: 0.15, season: 0.45, // share of the year's technique/mental growth on offer in each period
-  leak: 0.42,                          // share of unearned growth that is lost
-  scale: 1.04,                         // a starter with a good coach and good habits earns a little over 100%
-  room: 1.45, roomP: 1.2,               // growth on offer is larger than what a typical player realises (skills / body)
-  expect: 0.69, expectP: 0.83,        // ...so this is what the scouts assume he keeps of what is left
-  swing: 1.8,                          // good year / bad year, in rating points per skill area
-  surge: 0.0030, collapse: 0.020, late: 0.012, tail: 0.12,
-  breakout: 0.015,                     // a player everyone had figured out takes a real step, all at once (24-30)
-  cliff: [0.025, 0.015, 0.12],          // a veteran's sudden fall in one offseason: the chance at 29, more each year after, at most
-  front: [2.2, 1.6, 1.2],               // the first seasons in the league are when most of it comes
+  off: 0.34, camp: 0.16, season: 0.50, // share of the year's technique/mental growth on offer in each period
+  room: 1.45, roomP: 1.2,              // the room he is born with is larger than what a typical player realises (skills / body)
+  expect: 0.69, expectP: 0.83,         // ...so this is what the scouts assume he keeps of what is left
+  feed: 1.2, par: 0.70,                // how much what he is fed moves his growth, and what an ordinary young player in an ordinary place gets
+  pace: 0.8, paceP: 0.4,               // how differently his skills come to him (technique and mental / the body)
+  swing: 1.5,                          // good year / bad year, in rating points per skill area
+  collapse: 0.018, tail: 0.12,
+  cliff: [0.025, 0.015, 0.12],         // a veteran's sudden fall in one offseason: the chance at 29, more each year after, at most
+  front: [2.2, 1.6, 1.2],              // the first seasons in the league are when most of it comes
   gameSnaps: 62,
 };
-const CP_WEEKS = [4, 8, 12, 16, 18]; // regular-season checkpoints (after these weeks)
+// Hidden upside: how many have it, how much (in overall points), until what age, and how strongly the right moment opens it
+const UPSIDE = { share: 0.25, med: 7, sd: 0.65, cap: 18, age: 27, open: 0.5, most: 16 };
+const CP_WEEKS = [4, 8, 12, 17]; // regular-season checkpoints (after these weeks; the last is the end of the season)
 
 // ---------- the rookie year: learning the pro game ----------
 // A rookie plays below what he is until the speed, the playbook and the technique catch up. Game snaps close the gap fastest,
@@ -55,7 +56,7 @@ function genDecline(p) {
   return p.dc;
 }
 function declStart(p, g) { const dc = p.dc || genDecline(p); return dc.a + DECL_OFFSET[g] + (dc.t === 'a' ? 3 : 0); }
-function declRate(p) { return DECL_RATE[(p.dc || genDecline(p)).t] * clamp(1.16 - (((p.h && p.h.pas) || 55) / 350), 0.88, 1.15); } // passion keeps him at it
+function declRate(p) { return DECL_RATE[(p.dc || genDecline(p)).t] * clamp(1.16 - (((p.h && p.h.dur) || 55) / 350), 0.88, 1.15); } // a durable body holds up
 // growth window for an area (a late bloomer's window reopens)
 function growPeak(p, g) { const pk = peakAge(p, g); return (g === 'T' || g === 'M') && p.lateTo ? Math.max(pk, p.lateTo) : pk; }
 // total points an area has lost by a given age (used to age a generated veteran)
@@ -74,33 +75,59 @@ function shiftSoft(p, g, delta) {
     p.a[k] = clamp(p.a[k] + s * (whole + (rand() < frac ? 1 : 0)), 10, 99);
   }
 }
-// pay out some of the year's growth: what he earns goes on his ratings, part of the rest is lost
-function payGrowth(p, g, amount, earn) {
-  if (amount <= 0 || !(p.grow[g] > 0)) return 0;
-  amount = Math.min(amount, p.grow[g]);
-  const got = Math.min(p.grow[g], amount * earn);
-  p.grow[g] = round2(Math.max(0, p.grow[g] - got - DEV.leak * Math.max(0, amount - got)));
-  shiftSoft(p, g, got);
-  return got;
+// ---------- what is his alone ----------
+// Four needs (games, practice, coaching, his own work), uneven and different for everyone. His character leans them a little, so a man
+// can be read, but only a little: the best guess at anybody's main need is wrong more often than it is right.
+const NEEDS = ['g', 'p', 'c', 'o'], NEED_MEAN = [0.27, 0.16, 0.38, 0.19], NEED_SD = 1.15, NEED_LEAN = 0.5;
+function needLean(p) {
+  const h = p.h || {}, z = (k, m, sd) => ((h[k] === undefined ? m : h[k]) - m) / sd, a = p.a || {}, t = SPOTS[p.spot].t;
+  // a great athlete with raw technique is the one a teacher can do the most with
+  let ath = 0, n = 0, tec = 0, m = 0; for (const k in t) { const d = ((a[k] === undefined ? tMean(t[k]) : a[k]) - tMean(t[k])) / 7, g = ATTRS[k] && ATTRS[k][2]; if (g === 'E' || g === 'P') { ath += d; n++; } else if (g === 'T') { tec += d; m++; } }
+  const raw = clamp((n ? ath / n : 0) - (m ? tec / m : 0) - 0.6, -2, 2);
+  return [z('ego', 45, 20) * 0.7 + z('temp', 56, 17) * 0.7, z('disc', 56, 12) * 0.7 + z('cons', 55, 18) * 0.7, raw * 0.6 + z('adapt', 55, 18) * 0.6 - z('ego', 45, 20) * 0.5, z('pas', 56, 17) * 0.7 + z('amb', 56, 17) * 0.7];
 }
+// p.gx: n his needs, h how readily stored growth clicks, b what is stored [technique, mental], u his hidden upside, f how much he has been
+// playing and practicing lately, st whether he was starting at the last check, pc the position coach he knows
+function genGrowth(p) {
+  const L = needLean(p), w = NEED_MEAN.map((m, i) => m * Math.exp(gauss(0, NEED_SD) + NEED_LEAN * L[i])), tot = w.reduce((a, b) => a + b, 0);
+  const late = clamp(1 - (p.age - 22) * 0.16, 0, 1), kick = p.pos === 'K' || p.pos === 'P'; // a man of 25 has had his chances: fewer still have it in them
+  p.gx = { n: w.map(x => round2(x / tot)), h: round2(clamp(Math.exp(gauss(Math.log(0.16), 0.6)), 0.03, 0.6)), b: [0, 0], f: [0.5, 0.7] };
+  if (!kick && p.age <= UPSIDE.age && rand() < UPSIDE.share * late) p.gx.u = round1(Math.min(UPSIDE.cap, Math.exp(gauss(Math.log(UPSIDE.med), UPSIDE.sd))));
+  return p.gx;
+}
+function gxOf(p) { return p.gx || genGrowth(p); }
+// how fast each skill comes to him, against the rest of his game: steady all his life, and it evens out to the same total
+const PACE_SALT = {}; Object.keys(ATTRS).forEach((k, i) => PACE_SALT[k] = 2100 + i * 7);
+function pacesOf(p, g, sd, salt) {
+  const w = SPOTS[p.spot].w, t = SPOTS[p.spot].t, out = {}; let s = 0, n = 0;
+  for (const k in p.a) { if (!ATTRS[k] || ATTRS[k][2] !== g) continue; const v = out[k] = Math.exp(hashGauss(p.id || 0, PACE_SALT[k] + (salt || 0), 9) * sd), x = w[k] || (t[k] !== undefined ? 0.05 : 0.001); s += v * x; n += x; }
+  const mean = n ? s / n : 1; for (const k in out) out[k] = Math.min(3.2, out[k] / mean); return out;
+}
+function bump(p, k, d) { const m = Math.abs(d), w = Math.floor(m); p.a[k] = clamp(p.a[k] + Math.sign(d) * (w + (rand() < m - w ? 1 : 0)), 10, 99); }
 
-// ---------- what a player earns (each input runs about 0.2 to 1.2; an average one is near 0.7) ----------
+// ---------- what he is being fed (each about 0.2 to 1.35; 0.78 is an ordinary amount) ----------
+const feedOf = v => clamp(0.78 + (v - 54) * 0.0245, 0.1, 1.45); // a coach's rating as food: 0.25 from a poor one, 1.3 from a great one
 function devTid(p) { return p.tid >= 0 ? p.tid : p.tid === -3 && p.psTid != null ? p.psTid : -1; }
-function nCoach(p) {
-  const tid = devTid(p);
-  if (tid < 0) return 0.35; // working out on his own
-  const v = ROOM_COACH[p.pos] ? roomDevVal(tid, p.pos) : knob(C(T(tid).stc), 'tech');
-  return clamp(0.15 + (v - 35) / 38, 0.15, 1.3); // a great teacher is worth a lot more than a poor one
-}
-function nWork(p) { const h = p.h || {}; return clamp(0.25 + (((h.pas || 55) + (h.amb || 55)) / 2 - 30) / 55 + (p.offLift !== undefined ? (p.offLift - ROOM_AVG.work) * 0.25 : 0), 0.2, 1.2); } // offseason training: passion and ambition, and a leader who drives his room's program
-function nStrength(p) { const tid = devTid(p); if (tid < 0) return 0.45; const sc = C(T(tid).sc); return clamp(0.25 + (knob(sc, 'ath') - 35) / 50, 0.2, 1.2); }
 function pracAvg(p) {
   if (p.pa && p.pa[1]) return p.pa[0] / p.pa[1];
   const h = (p.pracH || []); if (h.length) return h.reduce((s, x) => s + x, 0) / h.length;
-  const c = p.h || {}; return 46 + ((c.pas || 55) - 55) * 0.42 + ((c.disc || 55) - 55) * 0.28; // what his habits would produce
+  return PRAC.base + (((p.h && p.h.disc) || 56) - 56) * PRAC.disc; // what his habits would produce
 }
-function nPractice(p) { return devTid(p) < 0 ? 0.4 : clamp(0.72 + (pracAvg(p) - 46) / 42, 0.2, 1.2) * clamp(1 + ((p.prac && p.prac.rf !== undefined ? p.prac.rf : 1) - 1) * 0.3, 0.75, 1.2); } // a good week, and enough reps in it to matter
-function nReps(p) { return repShare(p); } // his share of the week's reps: the head coach's practice decides how much reaches the second and third team
+// practice: how good his weeks are, and how much of the week he gets (the same for every club: first team, second, third)
+function nPractice(p) { return devTid(p) < 0 ? 0.3 : clamp(0.78 + (pracAvg(p) - PRAC.base) * 0.022, 0.2, 1.3) * (0.2 + 0.8 * repShare(p)) * (p.injury ? 0.4 : 1); }
+// his own work: passion and ambition
+function nWork(p) { const h = p.h || {}; return clamp(0.78 + (((h.pas || 56) + (h.amb || 56)) / 2 - 56) * 0.0185 + (p.offLift !== undefined ? (p.offLift - ROOM_AVG.work) * 0.12 : 0), 0.15, 1.4); }
+// coaching, for each area: technique is his position coach's and the drills of the specialist whose skills he uses, mental is the
+// coordinator's Knowledge, the body is the strength coach's
+function drillOf(tid, k) { const r = SPEC_SKILL_OF[k]; return r ? specVal(T(tid), r, 'drl') : null; }
+function drillAvg(p, tid) { const w = SPOTS[p.spot].w; let s = 0, n = 0; for (const k in w) { const v = drillOf(tid, k); if (v !== null) { s += feedOf(v) * w[k]; n += w[k]; } } return n ? s / n : feedOf(54); }
+function nCoach(p, g) {
+  const tid = devTid(p); if (tid < 0) return 0.15; // working out on his own
+  const t = T(tid); if (g === 'E' || g === 'P') return feedOf(knob(C(t.sc), 'ath'));
+  if (!ROOM_COACH[p.pos]) return feedOf(knob(C(t.stc), 'tech'));
+  if (g === 'M') return feedOf(knob(C(PRAC_SIDE[p.pos] === 'O' ? t.oc : t.dc), 'know'));
+  const pc = posCoach(tid, p.pos); return 0.58 * feedOf(pc ? pc.dev : 38) + 0.42 * drillAvg(p, tid);
+}
 // share of his unit's snaps since the last checkpoint: 60% is full credit, straight line below that
 function snapShare(p, weeks) { return p.tid < 0 ? 0 : clamp((((p.stats && p.stats.snp) || 0) - (p.cs || 0)) / (Math.max(1, weeks) * DEV.gameSnaps), 0, 1); }
 function nSnaps(p, weeks) {
@@ -117,66 +144,137 @@ function nPreSnaps(p) {
   if (p.pos === 'K' || p.pos === 'P') return 1;
   return clamp(p.preS.snp / (PRESEASON_GAMES * DEV.gameSnaps) / 0.3, 0, 1) * (p.exp <= 2 ? 1 : 0.4);
 }
-function earnRate(p, g, kind, weeks) {
-  let e;
-  if (g === 'E' || g === 'P') e = 0.35 * nWork(p) + 0.65 * nStrength(p);
-  else if (kind === 'off') e = 0.6 * nCoach(p) + 0.4 * nWork(p);
-  else {
-    const sn = kind === 'camp' ? nPreSnaps(p) : nSnaps(p, weeks);
-    e = g === 'M' ? 0.35 * sn + 0.10 * nReps(p) + 0.30 * nCoach(p) + 0.25 * nPractice(p) : 0.30 * sn + 0.40 * nCoach(p) + 0.30 * nPractice(p);
+// how well he is fed in an area: his needs against what he is getting. In the offseason the last season is still sinking in.
+function feedRate(p, g, kind, weeks) {
+  const x = gxOf(p), tid = devTid(p), n = x.n;
+  const G = kind === 'season' ? nSnaps(p, weeks) * 1.1 : kind === 'pre' ? 0.5 * x.f[0] + 0.55 * nPreSnaps(p) : x.f[0], Pr = kind === 'season' || kind === 'pre' ? nPractice(p) : x.f[1];
+  if (kind === 'season') { x.f[0] = round2(0.6 * x.f[0] + 0.4 * G); x.f[1] = round2(0.6 * x.f[1] + 0.4 * Pr); }
+  const run = tid >= 0 && ROOM_COACH[p.pos] ? (feedOf(knob(C(T(tid).hc), 'prac')) - 0.78) * 0.08 : 0; // a head coach who runs a good practice helps everybody a little
+  return n[0] * G + n[1] * Pr + n[2] * nCoach(p, g) + n[3] * nWork(p) + run;
+}
+function growMult(e) { return Math.max(0.12, 1 + DEV.feed * (e - DEV.par)); }
+// things that only change the speed: a playbook he does not know yet, and time lost to an injury
+function growDrag(p) { return clamp(0.7 + 0.3 * pbOf(p) / 85, 0.75, 1) * (p.injury && p.injury.weeks >= 6 ? 0.6 : 1); }
+// some of the year's growth goes into the bank (the room it came out of is spent either way)
+function bankGrowth(p, g, amount, e) {
+  if (amount <= 0 || !(p.grow[g] > 0)) return 0;
+  amount = Math.min(amount, p.grow[g]); p.grow[g] = round2(p.grow[g] - amount);
+  const got = amount * DEV.expect * growMult(e) * growDrag(p), x = gxOf(p), i = g === 'T' ? 0 : 1; x.b[i] = round2(x.b[i] + got); return got;
+}
+// it clicks: what he has stored goes on his ratings, each skill at its own pace, a little more on the ones his specialist drills well
+function cashGrowth(p) {
+  const x = gxOf(p), tid = devTid(p), was = p.ovr; if (x.b[0] + x.b[1] < 0.3) return 0;
+  const dm = tid >= 0 && ROOM_COACH[p.pos] ? drillAvg(p, tid) : 0;
+  ['T', 'M'].forEach((g, i) => { const b = x.b[i]; if (!b) return; const pc = pacesOf(p, g, DEV.pace);
+    for (const k in pc) { const dv = g === 'T' && dm ? drillOf(tid, k) : null; bump(p, k, b * pc[k] * (dv !== null ? clamp(1 + DEV.feed * 0.35 * x.n[2] * (feedOf(dv) - dm), 0.6, 1.4) : 1)); } x.b[i] = 0; });
+  updateRatings(p); return p.ovr - was;
+}
+
+// ---------- hidden upside, and the moments that open it ----------
+const TRIG_WHY = {
+  job: 'winning the starting job', big: 'the game of his life', battle: 'winning a camp battle', weeks: 'a month of great practices', newcoach: 'a fresh start under a new position coach',
+  year2: 'a second year with a coach who has figured him out', walk: 'a contract year', group: 'a summer working out with the veterans in his room', own: 'a summer with a private coach',
+};
+const TRIG_NEED = { job: [0], big: [0], battle: [1], weeks: [1], newcoach: [2], year2: [2], walk: [3], group: [1, 2], own: [3] };
+const TRIG_ODDS = { battle: 2.5, walk: 1.6, own: 1.4, job: 0.85 }; // the rarer moments count for more, so no single one is the only way
+function upsideOpen(e) { return clamp((e - 0.5) / 0.55, 0, 1); }
+function tryUpside(p, why) {
+  const x = gxOf(p); if (!x.u || p.age > UPSIDE.age) return false;
+  const e = p.dv && p.dv.e !== undefined && p.dv.e !== null ? p.dv.e : 0.6, n = TRIG_NEED[why].reduce((s, i) => s + x.n[i], 0);
+  if (rand() >= UPSIDE.open * (TRIG_ODDS[why] || 1) * n * upsideOpen(e)) return false;
+  const was = p.ovr, want = x.u, r00 = spotRating(p, p.spot); cashGrowth(p); const goal = Math.min(r00 + UPSIDE.most, spotRating(p, p.spot) + want); // one leap has a limit, whatever he had stored up
+  // spread over his skills at his own pace until he is that much better
+  for (let pass = 0, left = goal - spotRating(p, p.spot); pass < 8 && left > 0.4; pass++) {
+    const w = SPOTS[p.spot].w, P_ = Object.assign({}, pacesOf(p, 'T', DEV.pace * 0.6), pacesOf(p, 'M', DEV.pace * 0.6)); let tot = 0, hit = 0; for (const k in w) { tot += w[k]; if (P_[k] && p.a[k] < 97) hit += w[k] * P_[k]; }
+    if (hit <= 0) break; const d = Math.min(5, left) * tot / hit; for (const k in P_) bump(p, k, Math.min(8, d * P_[k])); left = goal - spotRating(p, p.spot);
   }
-  return clamp(e * DEV.scale, 0.1, 1.25);
+  delete x.u; x.un = { s: state.season, w: why, d: Math.round(want) }; updateRatings(p);
+  p.dv = Object.assign(p.dv || {}, { sg: (state.cp || 0) + 1, ev: 'breakout', evS: state.season });
+  if (p.tid === state.userTid || p.psTid === state.userTid) addNews(`${p.lbl} ${pname(p)} has taken off since ${TRIG_WHY[why]}. Your staff thinks he is a different player.`, [state.userTid], 'prog');
+  return p.ovr - was;
+}
+// the two summer events, in June, before camp: a respected veteran gathers his room, and now and then a young player hires his own coach
+const SUMMER = { lead: 0.8, group: 0.45, own: [0.11, 0.35], age: 27 };
+function summerEvents() {
+  for (const t of state.teams) for (const pos in PRAC_SIDE) {
+    const rs = roomState(t.id, pos), L = rs.work[0]; if (!L || L.w < SUMMER.lead || rand() >= SUMMER.group) continue;
+    const kids = rs.room.filter(p => p !== L.p && p.age <= SUMMER.age && p.exp <= 5); if (!kids.length) continue;
+    kids.forEach(p => gxOf(p).ev = ['group']);
+    if (t.id === state.userTid) addNews(`${L.p.lbl} ${pname(L.p)} had the young ${ROOM_NAME[pos].toLowerCase()} working out together all June.`, [t.id], 'prog');
+  }
+  for (const p of Object.values(state.players)) {
+    if (!p.a || p.tid < 0 || p.age > SUMMER.age || !PRAC_SIDE[p.pos] || rand() >= clamp(SUMMER.own[0] + (nWork(p) - 0.78) * SUMMER.own[1], 0, 0.4)) continue;
+    const x = gxOf(p); (x.ev = x.ev || []).push('own');
+    if (p.tid === state.userTid) addNews(`${p.lbl} ${pname(p)} spent the summer with a private coach.`, [p.tid], 'prog');
+  }
+}
+// which moments came his way since the last check
+function momentsOf(p, kind, weeks) {
+  const x = gxOf(p), out = x.ev || []; delete x.ev;
+  if (p.tid < 0) return out;
+  if (kind === 'season') {
+    const on = nSnaps(p, weeks) >= 0.8 || snapShare(p, weeks) >= 0.5; if (on && !x.st) out.push('job'); x.st = on ? 1 : 0;
+    const f = (p.form || []).slice(-Math.min(6, weeks)).filter(v => v !== null && v !== undefined); if (on && f.length && Math.max(...f) >= 88) out.push('big');
+    const h = (p.pracH || []).slice(-4); if (h.length >= 4 && h.reduce((a, b) => a + b, 0) / 4 >= 60) out.push('weeks');
+    if (p.exp >= 2 && p.contract && p.contract.yrs === 1 && x.wk !== state.season) { x.wk = state.season; out.push('walk'); }
+  } else if (kind === 'camp' && ROOM_COACH[p.pos]) {
+    const c = posCoach(p.tid, p.pos); if (c) { if (x.pc !== undefined && x.pc !== c.id) out.push('newcoach'); else if (x.pc === c.id && (c.yrs || 0) === 1 && c.dev >= 60) out.push('year2'); x.pc = c.id; }
+  } else if (kind === 'pre' && PRAC_SIDE[p.pos] && !x.st) { const i = repsOrder(p.tid, p.pos).indexOf(p); if (i >= 0 && repsTier(i, p.pos) === 0) out.push('battle'); }
+  return out;
+}
+// One check: what was earned goes in the bank, it may click, and a moment may open what nobody knew was there
+function growCheck(p, kind, weeks) {
+  const x = gxOf(p), frac = kind === 'off' ? DEV.off : kind === 'camp' ? DEV.camp * 0.4 : kind === 'pre' ? DEV.camp * 0.6 : DEV.season * weeks / SEASON_WEEKS;
+  let e = 0, n = 0, d = 0;
+  for (const g of ['T', 'M']) { const s = yearSlice(p, g), r = feedRate(p, g, kind, weeks); e += r; n++; if (s > 0) bankGrowth(p, g, s * frac, r); }
+  e /= n; p.dv = p.dv || {}; p.dv.e = p.dv.e === undefined || p.dv.e === null ? round2(e) : round2(0.55 * p.dv.e + 0.45 * e);
+  const ms = kind === 'off' ? [] : momentsOf(p, kind, weeks); let un = false;
+  if (x.u) { if (p.age > UPSIDE.age) delete x.u; else for (const w of ms) if (tryUpside(p, w) !== false) { un = true; break; } }
+  const done = p.age >= growPeak(p, 'M') - 0.5 && p.age >= growPeak(p, 'T') - 0.5; // the window has closed: whatever is stored comes out
+  if (!un && (x.b[0] || x.b[1]) && (done || rand() < x.h * (kind === 'season' ? weeks / 4 : 1))) { d = cashGrowth(p); if (d >= 4) { p.dv.sg = (state.cp || 0) + 1; p.dv.ev = 'surge'; p.dv.evS = state.season; } }
+  return d || un;
 }
 
 // ---------- the offseason: the body matures, the first share of skill growth, aging, rare events ----------
 function progressPlayer(p) {
-  const old = p.ovr, age = p.age;
+  const old = p.ovr, age = p.age, x = gxOf(p);
   if (!p.dc) genDecline(p);
   ensureCharacter(p);
   if (p.pos === 'RB' && p.dcW !== state.season) { const c = (p.career || [])[p.career.length - 1]; if (c && (c.rushA || 0) >= 280) { p.dc.a = round1(p.dc.a - 0.35); p.dcW = state.season; } } // heavy seasons add up
-  const tid = devTid(p), dev = tid >= 0 ? teamDev(tid, p.pos) : null;
-  // rare events first: they change what is available
+  const tid = devTid(p);
+  // rare events first: a young player goes backwards, or a veteran falls off a cliff in one winter
   let ev = null;
-  const left = (p.grow.T || 0) + (p.grow.M || 0);
-  if (age <= 25 && rand() < DEV.collapse) { shiftSoft(p, 'T', -Math.max(2, gauss(5.5, 1.5))); shiftSoft(p, 'M', -Math.max(1, gauss(3.5, 1.2))); p.grow.T = round2(p.grow.T * 0.5); p.grow.M = round2(p.grow.M * 0.5); ev = 'collapse'; }
-  else if (age >= 26 && age <= 30 && left < 1.5 && age < declStart(p, 'T')) {
-    const pc = tid >= 0 ? posCoach(tid, p.pos) : null;
-    const chance = DEV.late * (pc && (pc.yrs || 0) <= 1 && pc.dev >= 60 ? 1.8 : 1);
-    if (rand() < chance) { p.grow.T = round2((p.grow.T || 0) + randInt(3, 6)); p.grow.M = round2((p.grow.M || 0) + randInt(2, 4)); p.lateTo = age + 3; ev = 'late'; }
-  }
-  // the big swings of a single offseason: a known quantity breaks out, or a veteran falls off a cliff
-  if (!ev && age >= 24 && age <= 30 && left < 2 && age < declStart(p, 'T') && rand() < DEV.breakout) {
-    shiftSoft(p, 'T', Math.max(2, gauss(3.5, 1))); shiftSoft(p, 'M', Math.max(1, gauss(2, 0.8))); ev = 'breakout';
-  } else if (!ev && age >= 29 && rand() < Math.min(DEV.cliff[2], DEV.cliff[0] + DEV.cliff[1] * (age - 29))) {
+  if (age <= 25 && rand() < DEV.collapse) { shiftSoft(p, 'T', -Math.max(2, gauss(5.5, 1.5))); shiftSoft(p, 'M', -Math.max(1, gauss(3.5, 1.2))); p.grow.T = round2(p.grow.T * 0.5); p.grow.M = round2(p.grow.M * 0.5); x.b = [0, 0]; ev = 'collapse'; }
+  else if (age >= 29 && rand() < Math.min(DEV.cliff[2], DEV.cliff[0] + DEV.cliff[1] * (age - 29))) {
     shiftSoft(p, 'E', -Math.max(2, gauss(4, 1.2))); shiftSoft(p, 'P', -Math.max(1, gauss(2.5, 1))); shiftSoft(p, 'T', -Math.max(0.5, gauss(2, 1))); ev = 'cliff';
   }
-  const yr = {};
+  const yr = {}, body = (x.n[2] * nCoach(p, 'P') + x.n[3] * nWork(p) + 0.3 * 0.78) / (x.n[2] + x.n[3] + 0.3); // the strength coach and his own work, by how much he needs each
   for (const g of AGE_GROUPS) {
-    const pk = growPeak(p, g), ds = declStart(p, g);
+    const pk = growPeak(p, g), ds = declStart(p, g), skill = g === 'T' || g === 'M';
     if (age >= ds) {
-      const y = Math.floor(age - ds) + 1, mf = dev ? (g === 'E' || g === 'P' ? clamp(1.25 - (knob(C(T(tid).sc), 'ath') || 50) * 0.005, 0.8, 1.25) : 1) : 1.1;
-      shiftSoft(p, g, -(declineAt(g, y) * declRate(p) + (p.dc.t === 'c' ? CLIFF_EXTRA[g] : 0)) * mf * Math.max(0.3, gauss(1, 0.3)));
+      const y = Math.floor(age - ds) + 1, mf = tid >= 0 ? (skill ? 1 : ageMult(tid)) : 1.1, pc = pacesOf(p, g, 0.45, 5000); // each of them goes at its own rate
+      const d = (declineAt(g, y) * declRate(p) + (p.dc.t === 'c' ? CLIFF_EXTRA[g] : 0)) * mf * Math.max(0.3, gauss(1, 0.3));
+      for (const k in pc) bump(p, k, -d * pc[k]);
       p.grow[g] = 0;
     } else if (age < pk - 0.5 && p.grow[g] > 0.05) {
-      let slice = pk - age <= 1 ? p.grow[g] : p.grow[g] / (pk - age) * Math.max(0.35, gauss(1, 0.3)) * (g === 'T' || g === 'M' ? DEV.front[p.exp + 1] || 1 : 1);
+      let slice = pk - age <= 1 ? p.grow[g] : p.grow[g] / (pk - age) * Math.max(0.35, gauss(1, 0.3)) * (skill ? DEV.front[p.exp + 1] || 1 : 1);
       if (p.h.curve === 'early') slice *= 1.3; else if (p.h.curve === 'late') slice *= 0.8;
-      slice = Math.min(p.grow[g], slice);
-      if (g === 'E' || g === 'P') payGrowth(p, g, slice, earnRate(p, g, 'off'));
-      else { yr[g] = round2(slice); payGrowth(p, g, slice * DEV.off, earnRate(p, g, 'off')); }
+      slice = round2(Math.min(p.grow[g], slice));
+      if (skill) yr[g] = slice;
+      else { p.grow[g] = round2(p.grow[g] - slice); const got = slice * DEV.expectP * clamp(1 + 0.6 * (body - 0.78), 0.5, 1.45), pc = pacesOf(p, g, DEV.paceP); for (const k in pc) bump(p, k, got * pc[k]); }
     } else if (age >= pk - 0.5 && p.grow[g] > 0) p.grow[g] = 0; // the window closed
-    // good year, bad year
-    if (g === 'T' || g === 'M') shiftSoft(p, g, fatTail(DEV.swing * (g === 'M' ? 0.7 : 1), DEV.tail, 2.2));
+    if (skill) shiftSoft(p, g, fatTail(DEV.swing * (g === 'M' ? 0.7 : 1), DEV.tail, 2.2)); // good year, bad year
   }
-  p.yr = yr; // what is still on offer this coming year (camp, then the season)
+  p.yr = yr; // what is on offer over the coming year: this winter, camp, then the season
+  const un = growCheck(p, 'off', 0);
   delete p.pa; p.cs = 0; delete p.rook; // the rookie year is over
   if (p.lateTo && age >= p.lateTo) delete p.lateTo;
   p.age++;
   p.exp++;
   updateRatings(p);
   const d = p.ovr - old;
-  p.dv = Object.assign(p.dv || {}, { d, ev: ev || undefined });
+  p.dv = Object.assign(p.dv || {}, { d, ev: ev || (un ? p.dv.ev : undefined) });
   if (ev) p.dv.evS = state.season + 1;
-  if (ev === 'breakout') p.dv.sg = (state.cp || 0) + 1; // shows as a breakout for the next few checkpoints
   return d;
 }
 
@@ -184,34 +282,16 @@ function progressPlayer(p) {
 // a player who has not been through an offseason here yet (a rookie, or an older save): this year's share from what he has left
 function initYear(p) { const yr = {}; for (const g of ['T', 'M']) { const pk = growPeak(p, g); if (p.age < pk - 0.5 && p.grow[g] > 0.05) yr[g] = round2(pk - p.age <= 1 ? p.grow[g] : Math.min(p.grow[g], p.grow[g] / (pk - p.age) * (DEV.front[p.exp] || 1))); } return yr; }
 function yearSlice(p, g) { return (p.yr && p.yr[g]) || 0; }
+const RUST = { free: 0.22, sat: 0.05 }; // technique slips a little when it is not being used (points a month)
 function devPay(kind, weeks) {
-  const frac = kind === 'camp' ? DEV.camp * 0.4 : kind === 'pre' ? DEV.camp * 0.6 : DEV.season * weeks / SEASON_WEEKS;
-  const ek = kind === 'season' ? 'season' : kind === 'pre' ? 'camp' : 'off'; // camp itself is coaching and habits; the exhibitions add snaps
+  if (kind === 'camp') summerEvents();
   for (const id in state.players) {
     const p = state.players[id];
     if (!p.a || p.tid === -2 || !p.grow) continue;
     if (!p.yr) p.yr = initYear(p);
-    let earned = 0, n = 0, changed = false;
-    for (const g of ['T', 'M']) {
-      const s = yearSlice(p, g);
-      if (s <= 0 || !(p.grow[g] > 0)) continue;
-      const e = earnRate(p, g, ek, weeks);
-      if (payGrowth(p, g, s * frac, e) > 0) changed = true;
-      earned += e; n++;
-    }
-    // a surge: a young player cashes in years of growth at once, usually when the chance finally comes
-    if (p.age <= 25 && (p.grow.T || 0) + (p.grow.M || 0) >= 2 && p.tid >= 0) {
-      const sn = kind === 'season' ? nSnaps(p, weeks) : nPreSnaps(p);
-      if (rand() < DEV.surge * (0.5 + 2 * sn) * (nPractice(p) > 0.9 ? 1.5 : 1)) {
-        for (const g of ['T', 'M']) { const got = Math.min(p.grow[g] || 0, Math.max(3, yearSlice(p, g) * 2.6)); p.grow[g] = round2(p.grow[g] - got); shiftSoft(p, g, got); }
-        p.grow.T = round2(p.grow.T + randInt(0, 2));
-        p.dv = Object.assign(p.dv || {}, { sg: state.cp + 1, ev: 'surge', evS: state.season });
-        changed = true;
-      }
-    }
-    // rust: technique slips when it is not being used
-    if (kind === 'season' && p.exp > 0 && nSnaps(p, weeks) < 0.1 && p.pos !== 'K' && p.pos !== 'P') { shiftSoft(p, 'T', -(p.tid < 0 && p.tid !== -3 ? 0.22 : 0.1 * (1.3 - nPractice(p))) * weeks / 4); changed = true; }
-    if (n) { const e = earned / n; p.dv = p.dv || {}; p.dv.e = p.dv.e === undefined || p.dv.e === null ? e : round2(0.5 * p.dv.e + 0.5 * e); }
+    let changed = false;
+    if (p.age <= UPSIDE.age || p.age < growPeak(p, 'M')) changed = !!growCheck(p, kind, weeks);
+    if (kind === 'season' && p.exp > 0 && p.pos !== 'K' && p.pos !== 'P' && nSnaps(p, weeks) < 0.1) { shiftSoft(p, 'T', -(p.tid < 0 && p.tid !== -3 ? RUST.free : RUST.sat) * weeks / 4); changed = true; }
     if (kind === 'season') { p.cs = (p.stats && p.stats.snp) || 0; delete p.pa; }
     if (changed) updateRatings(p);
   }
@@ -222,18 +302,28 @@ function trackOf(p) {
   if (p.lateTo) return 'late';
   if (dv.ev === 'cliff' && dv.evS >= state.season) return 'fall';
   const growing = isDeveloping(p);
-  // The label is about the player, not the room: a great teacher lifts everyone he coaches (and that growth is real), but
-  // 'ahead of schedule' means ahead of what you would expect of a man in this building, so the coach's share is set aside.
-  if (growing && dv.e !== undefined && dv.e !== null) { const e = dv.e - 0.4 * (nCoach(p) - 0.74) * DEV.scale; return e >= 0.90 ? 'ahead' : e >= 0.64 ? 'on' : e >= 0.50 ? 'behind' : 'stalled'; }
+  // is he getting what he needs here? Two men with the same coach and the same snaps can be on different tracks.
+  if (growing && dv.e !== undefined && dv.e !== null) { const e = dv.e; return e >= 0.92 ? 'ahead' : e >= 0.62 ? 'on' : e >= 0.45 ? 'behind' : 'stalled'; }
   if (growing) return 'on';
   if (p.age >= declStart(p, 'E') - 1 && dv.d !== undefined) return dv.d <= -3 ? 'fall' : dv.d <= -1 ? 'slip' : 'steady';
   return p.age >= 26 ? 'steady' : 'done';
 }
 
+// What your own staff can tell you about a young player of yours: one line, and only when it is plain to see
+function growthClue(p) {
+  if (!isDeveloping(p) || devTid(p) !== state.userTid || (p.seenW || 0) < 6 || !p.gx) return null;
+  const n = p.gx.n, f = p.gx.f, c = nCoach(p, 'T'), m = nCoach(p, 'M'), top = Math.max(...n); if (top < 0.42) return null;
+  const pc = posCoach(devTid(p), p.pos), i = n.indexOf(top);
+  if (i === 0) return f[0] >= 0.8 ? 'The more he plays, the better he gets.' : f[0] < 0.4 ? 'He is not going to get much better on the sideline.' : null;
+  if (i === 1) return f[1] >= 0.8 ? 'He gets better on the practice field.' : f[1] < 0.5 ? 'He needs more out of his practice weeks than he is getting.' : null;
+  if (i === 2) return pc && Math.max(c, m) >= 0.95 ? (c >= m ? `He has really taken to ${cname(pc)}.` : 'His coordinator is getting a lot out of him.') : Math.min(c, m) < 0.55 ? 'He is a man who needs more teaching than he is getting.' : null;
+  return nWork(p) >= 0.9 ? 'He works at it on his own. Nobody has to push him.' : nWork(p) < 0.6 ? 'Nobody can want it for him.' : null;
+}
+
 // ---- what the staff believes after each checkpoint ----
 const CP_LABEL = { camp: 'training camp', pre: 'the preseason', season: 'the last month', final: 'the season', off: 'the offseason' };
 const UP_WHY = {
-  1: { camp: 'a strong camp', pre: 'strong preseason film', season: 'what he has put on film this month', final: 'his season', off: 'outgrowing expectations this offseason', surge: 'a breakout that looks real', late: 'a late jump nobody saw coming', breakout: 'a jump nobody expected from a player they thought they knew' },
+  1: { camp: 'a strong camp', pre: 'strong preseason film', season: 'what he has put on film this month', final: 'his season', off: 'outgrowing expectations this offseason', surge: 'a run where everything clicked', late: 'a late jump nobody saw coming', breakout: 'a jump nobody expected from a player they thought they knew' },
   '-1': { camp: 'a poor camp', pre: 'a rough preseason', season: 'what the film has shown this month', final: 'a season that did not answer the questions', off: 'another year without the progress they wanted', collapse: 'a step backwards', cliff: 'the years catching up with him all at once', inj: 'the injury' },
 };
 function perceptionCheckpoint(kind, weeks) {
@@ -303,7 +393,7 @@ function projectedAttrs(p, best) {
   const a = Object.assign({}, p.a), young = p.age < growPeak(p, 'M') - 0.5;
   if (!young) return a;
   for (const g of AGE_GROUPS) {
-    const left = (p.grow[g] || 0) * (best ? 0.95 : g === 'E' || g === 'P' ? DEV.expectP : DEV.expect);
+    const left = (p.grow[g] || 0) * (best ? 0.95 : g === 'E' || g === 'P' ? DEV.expectP : DEV.expect) + (p.gx && g === 'T' ? p.gx.b[0] : p.gx && g === 'M' ? p.gx.b[1] : 0);
     const d = Math.max(0, left + (left > 0.5 || g === 'T' ? projError(p, g) * (g === 'E' || g === 'P' ? 0.3 : 1) : 0) + (best ? 2 : 0));
     if (!d) continue;
     for (const k in a) if (ATTRS[k] && ATTRS[k][2] === g) a[k] = clamp(Math.round(a[k] + d), 10, 99);
@@ -370,4 +460,5 @@ function archiveRetired(p) {
     dr: p.draft ? [p.draft.year, p.draft.round, p.draft.pick, p.draft.tid] : null,
     pk: pk.o, pkS: pk.s, a: pk.a, tm: teams, tot, aw: (p.awards || []).slice(), best: car.reduce((b, c) => c.adv && c.adv.g && (!b || c.adv.g > b) ? Math.round(c.adv.g) : b, 0) || undefined,
   };
+  ensureFeel(state.retired[p.id]); ensureRush(state.retired[p.id]); ensureSpace(state.retired[p.id]); ensurePrep(state.retired[p.id]); // his best year may have been kept before these were ratings
 }

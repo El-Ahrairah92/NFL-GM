@@ -61,8 +61,9 @@ function newLeague(userTid) {
 const SAVE_VERSION = 3;
 // bring older saves up to date
 function migrateState(st) {
-  for (const id in st.players) { ensureLeap(st.players[id]); ensureHand(st.players[id]); } // saves from before leaping was a rating, and before hands were measured
-  for (const id in st.retired || {}) ensureLeap(st.retired[id]);
+  for (const id in st.players) { ensureLeap(st.players[id]); ensureHand(st.players[id]); ensureFeel(st.players[id]); ensureRush(st.players[id]); ensureSpace(st.players[id]); ensurePrep(st.players[id]); } // saves from before leaping, zone feel and ball tracking were ratings, and before hands were measured
+  for (const id in st.retired || {}) { ensureLeap(st.retired[id]); ensureFeel(st.retired[id]); ensureRush(st.retired[id]); ensureSpace(st.retired[id]); ensurePrep(st.retired[id]); }
+  for (const k of ['players', 'retired']) for (const id in st[k] || {}) { const m = st[k][id].m; if (m && m.bench < DRILLS.bench.lo) m.bench = DRILLS.bench.lo; } // saves that timed a quarterback below zero on the bench
   if (typeof ensureST === 'function') for (const id in st.players) ensureST(st.players[id]); // older leagues: everyone gets a special teams skill
   state = st;
   if (!st.prePlan) st.prePlan = { starters: 'auto', feat: {}, hold: {} }; // saves from before the preseason plan
@@ -73,6 +74,7 @@ function migrateState(st) {
   st._needWeb = st.teams.some(t => t.staffBud === undefined);
   if (st.teams.some(t => !t.asst) && st.coaches && Object.keys(st.coaches).length) { for (const t of st.teams) ensureAssistants(t, true); fillAsstPool(3); for (const c of Object.values(st.coaches)) updateCoachOvr(c); addNews('League updated: every staff now has specialists and position coaches. Player development has moved from the coordinators to the position coaches.'); }
   if (st.coaches) for (const c of Object.values(st.coaches)) migrateCoach(c, st.teams, st.coaches); // coach ratings rebuilt (DESIGN section 52)
+  if (st.coaches && st.version === SAVE_VERSION && !st.staffV) { healStaff(st); st.staffV = 1; }
   for (const id in st.players) { const p = st.players[id]; if (p.h && p.h.work === undefined && p.h.pas === undefined) { ensureCharacter(p); if (p.tid >= 0) { p.pbTid = p.tid; p.pb = p.exp === 0 ? 80 : 96; p.seenW = p.tid === st.userTid ? 16 : 0; } } }
   for (const id in st.players) ensureCharacter(st.players[id]); // the character rework: the new traits, work ethic carried over as passion
   if (st.version === 2) {
@@ -376,6 +378,7 @@ function simPlayoffRound() {
   const po = state.playoffs;
   const r = po.round;
   const matchups = playoffMatchups();
+  for (const m of matchups) for (const tid of m) if (isAI(tid)) coverHoles(tid); // January injuries: nobody lines up short
   pruneWatchFrames();
   const results = [];
   gameDayElevations(matchups.flatMap(x => [x[0], x[1]]), true);

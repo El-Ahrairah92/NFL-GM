@@ -8,18 +8,19 @@
 const ATTRS = {
   spd: ['Speed', 'SPD', 'E', 'ath'], bur: ['Burst', 'BUR', 'E', 'ath'], agi: ['Agility', 'AGI', 'E', 'ath'], str: ['Strength', 'STR', 'P', 'ath'], jmp: ['Leaping', 'JMP', 'E', 'ath'],
   sacc: ['Short Accuracy', 'SAC', 'T', 'pass'], dacc: ['Deep Accuracy', 'DAC', 'T', 'pass'], arm: ['Arm Strength', 'ARM', 'P', 'pass'],
-  proc: ['Processing', 'PRO', 'M', 'pass'], dec: ['Decision-Making', 'DEC', 'M', 'pass'], pkt: ['Pocket Presence', 'PKT', 'M', 'pass'], tor: ['Throw on the Run', 'TOR', 'T', 'pass'],
+  proc: ['Processing', 'PRO', 'M', 'pass'], dec: ['Decision-Making', 'DEC', 'M', 'pass'], pkt: ['Pocket Presence', 'PKT', 'M', 'pass'], tor: ['Throw on the Run', 'TOR', 'T', 'pass'], ant: ['Anticipation Throws', 'ANT', 'M', 'pass'],
   vis: ['Vision', 'VIS', 'M', 'carry'], elu: ['Elusiveness', 'ELU', 'T', 'carry'], bal: ['Contact Balance', 'BAL', 'T', 'carry'], bsec: ['Ball Security', 'BSC', 'T', 'carry'],
-  rte: ['Route Running', 'RTE', 'T', 'recv'], rel: ['Release', 'REL', 'T', 'recv'], hnd: ['Hands', 'HND', 'T', 'recv'], cth: ['Contested Catch', 'CTH', 'T', 'recv'],
-  pbk: ['Pass Block', 'PBK', 'T', 'block'], rbk: ['Run Block', 'RBK', 'T', 'block'], bawr: ['Blocking Awareness', 'BAW', 'M', 'block'],
-  prsh: ['Pass Rush', 'PRU', 'T', 'def'], shed: ['Block Shedding', 'SHD', 'T', 'def'], tkl: ['Tackling', 'TKL', 'T', 'def'], strp: ['Ball Stripping', 'STP', 'T', 'def'],
-  prec: ['Play Recognition', 'PRC', 'M', 'def'], man: ['Man Coverage', 'MAN', 'T', 'def'], zone: ['Zone Coverage', 'ZON', 'T', 'def'], prs: ['Press', 'PRS', 'T', 'def'], bsk: ['Ball Skills', 'BSK', 'T', 'def'],
+  rte: ['Route Running', 'RTE', 'T', 'recv'], rel: ['Release', 'REL', 'T', 'recv'], hnd: ['Hands', 'HND', 'T', 'recv'], cth: ['Contested Catch', 'CTH', 'T', 'recv'], zfl: ['Zone Feel', 'ZFL', 'M', 'recv'], trk: ['Ball Tracking', 'TRK', 'T', 'recv'],
+  pbk: ['Pass Block', 'PBK', 'T', 'block'], ksl: ['Kick Slide', 'KSL', 'T', 'block'], rbk: ['Run Block', 'RBK', 'T', 'block'], spc: ['Block in Space', 'SPC', 'T', 'block'], bawr: ['Blocking Awareness', 'BAW', 'M', 'block'],
+  hfi: ['Hand Fighting', 'HFT', 'T', 'def'], rft: ['Rush Footwork', 'RFT', 'T', 'def'], btm: ['Blitz Timing', 'BTM', 'M', 'def'], shed: ['Block Shedding', 'SHD', 'T', 'def'], tkl: ['Tackling', 'TKL', 'T', 'def'], strp: ['Ball Stripping', 'STP', 'T', 'def'],
+  pur: ['Pursuit', 'PUR', 'M', 'def'], prec: ['Instincts', 'INS', 'M', 'def'], man: ['Man Coverage', 'MAN', 'T', 'def'], zone: ['Zone Coverage', 'ZON', 'M', 'def'], prs: ['Press', 'PRS', 'T', 'def'], bsk: ['Ball Skills', 'BSK', 'T', 'def'],
+  prp: ['Preparation', 'PRP', 'M', 'mind'],
   kcon: ['Kick Consistency', 'KCN', 'T', 'kick'], krng: ['Comfort Range', 'KRG', 'P', 'kick'], kfal: ['Range Falloff', 'KFL', 'T', 'kick'], ktrj: ['Trajectory', 'TRJ', 'T', 'kick'],
   st: ['Special Teams', 'ST', 'T', 'teams'],
   pdis: ['Punt Distance', 'PDS', 'P', 'punt'], pplc: ['Directional Placement', 'PPL', 'T', 'punt'], phng: ['Hang Time', 'HNG', 'P', 'punt'], pspn: ['Spin Control', 'SPN', 'T', 'punt'],
 };
-const POOL_LABELS = { ath: 'Athletic', pass: 'Passing', carry: 'Ball Carrying', recv: 'Receiving', block: 'Blocking', def: 'Defense', kick: 'Kicking', punt: 'Punting', teams: 'Special Teams' };
-const SIDE_POOLS = { off: ['ath', 'pass', 'carry', 'recv', 'block', 'teams'], def: ['ath', 'def', 'teams'], k: ['ath', 'kick'], p: ['ath', 'punt'] };
+const POOL_LABELS = { ath: 'Athletic', pass: 'Passing', carry: 'Ball Carrying', recv: 'Receiving', block: 'Blocking', def: 'Defense', kick: 'Kicking', punt: 'Punting', teams: 'Special Teams', mind: 'Preparation' };
+const SIDE_POOLS = { off: ['ath', 'pass', 'carry', 'recv', 'block', 'mind', 'teams'], def: ['ath', 'def', 'mind', 'teams'], k: ['ath', 'kick'], p: ['ath', 'punt'] };
 const ATH_KEYS = ['spd', 'bur', 'agi', 'str'];
 const AGE_GROUPS = ['E', 'P', 'T', 'M'];
 const AGE_GROUP_LABEL = { E: 'Explosive', P: 'Power', T: 'Technique', M: 'Mental' };
@@ -55,46 +56,46 @@ const SPOTS = {
   LT: { l: 'LT', g: 'OL', side: 'off', body: [78, 1, 314, 8, 34.6], sal: 28, val: 1.0,
     t: { spd: 30, bur: 46, agi: 62, str: 76, pbk: 76, rbk: 70, bawr: 68 },
     w: { pbk: 3.5, rbk: 1.5, bawr: 1.5, agi: 1.5, str: 1.5 } },
-  LG: { l: 'LG', g: 'OL', side: 'off', body: [76.5, 1, 318, 9, 33.6], sal: 20, val: 0.75,
+  LG: { l: 'LG', g: 'OL', side: 'off', body: [76.5, 1, 318, 9, 33.6], sal: 21, val: 0.75,
     t: { spd: 26, bur: 44, agi: 52, str: 82, pbk: 70, rbk: 76, bawr: 66 },
     w: { pbk: 2.2, rbk: 2.8, bawr: 1.3, str: 2.2, agi: 1 } },
-  C: { l: 'C', g: 'OL', side: 'off', body: [75.5, 1, 305, 8, 32.8], sal: 18, val: 0.75,
+  C: { l: 'C', g: 'OL', side: 'off', body: [75.5, 1, 305, 8, 32.8], sal: 20, val: 0.75,
     t: { spd: 27, bur: 46, agi: 56, str: 78, pbk: 70, rbk: 72, bawr: 76 },
     w: { pbk: 2.2, rbk: 2.5, bawr: 2.5, str: 1.8, agi: 1 } },
-  RG: { l: 'RG', g: 'OL', side: 'off', body: [76.5, 1, 318, 9, 33.6], sal: 20, val: 0.75,
+  RG: { l: 'RG', g: 'OL', side: 'off', body: [76.5, 1, 318, 9, 33.6], sal: 21, val: 0.75,
     t: { spd: 26, bur: 44, agi: 52, str: 82, pbk: 70, rbk: 76, bawr: 66 },
     w: { pbk: 2.2, rbk: 2.8, bawr: 1.3, str: 2.2, agi: 1 } },
-  RT: { l: 'RT', g: 'OL', side: 'off', body: [77.5, 1, 320, 9, 34.3], sal: 22, val: 0.85,
+  RT: { l: 'RT', g: 'OL', side: 'off', body: [77.5, 1, 320, 9, 34.3], sal: 24, val: 0.85,
     t: { spd: 28, bur: 44, agi: 56, str: 80, pbk: 72, rbk: 74, bawr: 66 },
     w: { pbk: 3, rbk: 2, bawr: 1.2, agi: 1.2, str: 2 } },
   NT: { l: 'NT', g: 'DL', side: 'def', body: [75, 1.2, 330, 12, 33.5], sal: 16, val: 0.65,
-    t: { spd: 30, bur: 55, agi: 45, str: 86, shed: 76, prsh: 50, tkl: 62, prec: 64, strp: 40 },
-    w: { shed: 3, str: 3, prec: 1, tkl: 1, siz: 1.5, prsh: 0.5, bur: 0.5 } },
-  DT: { l: 'DT', g: 'DL', side: 'def', body: [75.5, 1.2, 300, 10, 33.6], sal: 30, val: 1.0,
-    t: { spd: 40, bur: 72, agi: 62, str: 78, prsh: 70, shed: 68, tkl: 62, prec: 62, strp: 48 },
-    w: { prsh: 3, bur: 2, shed: 2, str: 1.5, agi: 1, tkl: 0.8, prec: 0.8, strp: 0.3 } },
+    t: { spd: 30, bur: 55, agi: 45, str: 86, shed: 76, hfi: 50, tkl: 62, prec: 64, strp: 40 },
+    w: { shed: 3, str: 3, prec: 1, tkl: 1, siz: 1.5, hfi: 0.5, bur: 0.5 } },
+  DT: { l: 'DT', g: 'DL', side: 'def', body: [75.5, 1.2, 300, 10, 33.6], sal: 31, val: 1.0,
+    t: { spd: 40, bur: 72, agi: 62, str: 78, hfi: 70, shed: 68, tkl: 62, prec: 62, strp: 48 },
+    w: { hfi: 3, bur: 2, shed: 2, str: 1.5, agi: 1, tkl: 0.8, prec: 0.8, strp: 0.3 } },
   DE: { l: 'DE', g: 'DL', side: 'def', body: [76.5, 1.2, 288, 10, 34], sal: 20, val: 0.8,
-    t: { spd: 50, bur: 66, agi: 58, str: 80, prsh: 64, shed: 74, tkl: 64, prec: 64, strp: 48 },
-    w: { shed: 2.5, str: 2, prsh: 2, bur: 1, prec: 1, tkl: 1, siz: 0.8 } },
-  EDGE: { l: 'EDGE', g: 'DL', side: 'def', body: [76, 1.2, 256, 10, 34], sal: 34, val: 1.1,
-    t: { spd: 68, bur: 82, agi: 70, str: 70, prsh: 74, shed: 64, tkl: 64, prec: 60, strp: 58, zone: 36, man: 30 },
-    w: { prsh: 3.5, bur: 2.5, agi: 1.5, spd: 1, shed: 1.5, str: 1, tkl: 0.8, prec: 0.8, strp: 0.5 } },
+    t: { spd: 50, bur: 66, agi: 58, str: 80, hfi: 64, shed: 74, tkl: 64, prec: 64, strp: 48 },
+    w: { shed: 2.5, str: 2, hfi: 2, bur: 1, prec: 1, tkl: 1, siz: 0.8 } },
+  EDGE: { l: 'EDGE', g: 'DL', side: 'def', body: [76, 1.2, 256, 10, 34], sal: 40, val: 1.1,
+    t: { spd: 68, bur: 82, agi: 70, str: 70, hfi: 74, shed: 64, tkl: 64, prec: 60, strp: 58, zone: 36, man: 30 },
+    w: { hfi: 3.5, bur: 2.5, agi: 1.5, spd: 1, shed: 1.5, str: 1, tkl: 0.8, prec: 0.8, strp: 0.5 } },
   MLB: { l: 'MLB', g: 'LB', side: 'def', body: [74, 1, 240, 7, 32.5], sal: 20, val: 0.75,
-    t: { spd: 66, bur: 70, agi: 64, str: 66, shed: 66, tkl: 76, prec: 74, zone: 60, man: 52, prsh: [50, 10], bsk: 50, strp: 55, prs: 40 },
-    w: { tkl: 2.5, prec: 2.5, shed: 1.5, zone: 1.5, spd: 1, bur: 0.8, man: 0.5, strp: 0.3, prsh: 0.3, str: 0.5 } },
+    t: { spd: 66, bur: 70, agi: 64, str: 66, shed: 66, tkl: 76, prec: 74, zone: 60, man: 52, hfi: [50, 10], bsk: 50, strp: 55, prs: 40 },
+    w: { tkl: 2.5, prec: 2.5, shed: 1.5, zone: 1.5, spd: 1, bur: 0.8, man: 0.5, strp: 0.3, hfi: 0.3, str: 0.5 } },
   WLB: { l: 'WLB', g: 'LB', side: 'def', body: [73.5, 1, 231, 7, 32.4], sal: 16, val: 0.7,
-    t: { spd: 74, bur: 74, agi: 72, str: 58, shed: 58, tkl: 72, prec: 70, zone: 66, man: 62, prsh: [50, 10], bsk: 54, strp: 52, prs: 42 },
+    t: { spd: 74, bur: 74, agi: 72, str: 58, shed: 58, tkl: 72, prec: 70, zone: 66, man: 62, hfi: [50, 10], bsk: 54, strp: 52, prs: 42 },
     w: { tkl: 2, prec: 2, zone: 2, man: 1.2, spd: 1.5, agi: 1, shed: 0.8, bur: 0.8, bsk: 0.5 } },
-  CB: { l: 'CB', g: 'CB', side: 'def', body: [72, 1.3, 192, 7, 31.5], sal: 28, val: 1.0,
+  CB: { l: 'CB', g: 'CB', side: 'def', body: [72, 1.3, 192, 7, 31.5], sal: 29, val: 1.0,
     t: { spd: 86, bur: 82, agi: 82, str: 45, man: 74, zone: 70, prs: 70, bsk: 66, tkl: 58, prec: 62, shed: 40, strp: 50 },
     w: { man: 3, zone: 2, prs: 1.5, spd: 2, agi: 1.5, bsk: 1.5, bur: 1, tkl: 0.6, prec: 0.6 } },
   NCB: { l: 'Slot CB', g: 'CB', side: 'def', body: [70.5, 1.3, 188, 7, 31], sal: 17, val: 0.75,
     t: { spd: 84, bur: 86, agi: 88, str: 45, man: 72, zone: 72, prs: 60, bsk: 62, tkl: 64, prec: 68, shed: 42, strp: 50 },
     w: { man: 2.5, zone: 2.5, agi: 2, bur: 1.5, spd: 1, tkl: 1.2, prec: 1.2, bsk: 1, prs: 0.8 } },
-  FS: { l: 'FS', g: 'S', side: 'def', body: [72.5, 1.2, 200, 7, 31.8], sal: 18, val: 0.8,
+  FS: { l: 'FS', g: 'S', side: 'def', body: [72.5, 1.2, 200, 7, 31.8], sal: 20, val: 0.8,
     t: { spd: 84, bur: 80, agi: 76, str: 52, zone: 74, man: 62, bsk: 68, prec: 70, tkl: 64, prs: 50, shed: 45, strp: 50 },
     w: { zone: 3, spd: 2, prec: 2, bsk: 2, man: 1, tkl: 1, agi: 0.8 } },
-  SS: { l: 'SS', g: 'S', side: 'def', body: [72.5, 1.2, 208, 7, 32], sal: 16, val: 0.7,
+  SS: { l: 'SS', g: 'S', side: 'def', body: [72.5, 1.2, 208, 7, 32], sal: 18, val: 0.7,
     t: { spd: 78, bur: 78, agi: 72, str: 62, zone: 66, man: 62, bsk: 60, prec: 70, tkl: 72, shed: 56, prs: 52, strp: 54 },
     w: { tkl: 2.2, zone: 2, prec: 2, man: 1.2, shed: 1, spd: 1.2, bsk: 1, str: 0.6 } },
   K: { l: 'K', g: 'K', side: 'k', body: [72.5, 2, 195, 12, 31], sal: 6, val: 0.3,
@@ -137,13 +138,84 @@ function rawSpotValue(a, spot) {
 // how high he gets off the ground: what a starter at each spot brings
 const JMP_T = { QB: 55, RB: 78, FB: 62, WRX: 82, WRZ: 82, SLOT: 78, TEY: 68, TEH: 74, LT: 45, LG: 42, C: 42, RG: 42, RT: 44, NT: 42, DT: 50, DE: 60, EDGE: 68, MLB: 70, WLB: 72, CB: 84, NCB: 82, FS: 82, SS: 78, K: 40, P: 40 };
 for (const s in JMP_T) if (SPOTS[s]) SPOTS[s].t.jmp = JMP_T[s];
+// feel for a zone, and getting under a deep ball: what a starter at each spot that catches passes brings
+const FEEL_T = { RB: [56, 50], FB: [48, 42], WRX: [68, 71], WRZ: [68, 72], SLOT: [73, 66], TEY: [66, 60], TEH: [71, 64] };
+for (const s in FEEL_T) { SPOTS[s].t.zfl = FEEL_T[s][0]; SPOTS[s].t.trk = FEEL_T[s][1]; }
 const tMean = t => Array.isArray(t) ? t[0] : t;
+// The pass rush, at each spot: [hand fighting, rush footwork] for the men who rush, blitz timing for the men who come from depth, and the
+// kick slide of the men who block them. A man's hands and feet are split out of one roll (RUSH_SEED, the level the spot rushes at), so the
+// two average what that spot has always been: an edge is a little more feet, a tackle a little more hands.
+const RUSH_T = { NT: [56, 44], DT: [75, 65], DE: [68, 60], EDGE: [71, 77], MLB: [48, 52], WLB: [48, 52] };
+const BLITZ_T = { MLB: 62, WLB: 64, NCB: 58, SS: 60, FS: 52, CB: 48, EDGE: 50, DE: 38, DT: 34, NT: 32 };
+const KICK_T = { LT: 77, RT: 72, LG: 62, RG: 62, C: 61, TEY: 58, TEH: 47, FB: 54, RB: 44 };
+const RUSH_SEED = {};
+for (const s in RUSH_T) { RUSH_SEED[s] = SPOTS[s].t.hfi; SPOTS[s].t.hfi = RUSH_T[s][0]; SPOTS[s].t.rft = RUSH_T[s][1]; }
+for (const s in BLITZ_T) SPOTS[s].t.btm = BLITZ_T[s];
+for (const s in KICK_T) SPOTS[s].t.ksl = KICK_T[s];
+// Blocking on the move (climbing to a linebacker, pulling, getting out in front of a screen), throwing before a route has broken, and the
+// angle a defender takes to the ball: what a starter at each spot brings.
+const SPACE_T = { LT: 64, LG: 64, C: 68, RG: 64, RT: 62, TEY: 62, TEH: 62, FB: 66, RB: 42 };
+const PURSUE_T = { NT: 44, DT: 50, DE: 54, EDGE: 62, MLB: 68, WLB: 70, CB: 60, NCB: 64, FS: 72, SS: 70 };
+const ANTIC_T = 62;
+const PREP_T = { QB: 66, RB: 57, FB: 60, WRX: 58, WRZ: 58, SLOT: 60, TEY: 61, TEH: 60, LT: 62, LG: 62, C: 66, RG: 62, RT: 62, NT: 57, DT: 57, DE: 59, EDGE: 58, MLB: 66, WLB: 63, CB: 60, NCB: 62, FS: 65, SS: 64 };
+for (const s in PREP_T) SPOTS[s].t.prp = PREP_T[s];
+for (const s in SPACE_T) SPOTS[s].t.spc = SPACE_T[s];
+for (const s in PURSUE_T) SPOTS[s].t.pur = PURSUE_T[s];
+SPOTS.QB.t.ant = ANTIC_T;
+const rushOf = p => p.a && p.a.hfi !== undefined ? (p.a.hfi + (p.a.rft === undefined ? p.a.hfi : p.a.rft)) / 2 : 40; // how good a rusher he is, hands and feet together
 // older players were built before leaping was a rating: read it from the vertical he was measured at, against the rest of his workout
 function ensureLeap(p) {
   if (!p || !p.a || p.a.jmp !== undefined || !SPOTS[p.spot]) return;
   const S = SPOTS[p.spot], tb = S.t.bur !== undefined ? tMean(S.t.bur) : p.a.bur;
   const d = p.m && p.m.vert !== undefined && p.m.ten !== undefined ? clamp(((p.m.vert - 14) / 0.26 - (1.98 - p.m.ten) / 0.0055) * 0.6, -12, 12) : hashGauss(p.id || 0, 93, 1) * 5;
   p.a.jmp = clamp(Math.round(S.t.jmp + ((p.a.bur || tb) - tb) * 0.75 + d), 15, 99);
+}
+// Zone Feel and Ball Tracking are a man's own: they follow his routes and hands only a little, so a plain receiver can have either and a
+// star can lack both. New players and players from older saves get them the same way (the same man always gets the same answer).
+function ensureFeel(p) {
+  if (!p || !p.a || !SPOTS[p.spot] || SPOTS[p.spot].side !== 'off' || (p.a.zfl !== undefined && p.a.trk !== undefined)) return;
+  const a = p.a, t = SPOTS[p.spot].t, F = FEEL_T[p.spot], dev = k => t[k] === undefined || a[k] === undefined ? 0 : a[k] - tMean(t[k]);
+  const roomOf = g => p.grow && p.grow[g] > 0 ? p.grow[g] * DEV.expect * 0.65 : 0; // a young man has these still to learn too: what his routes and hands do not already say about it
+  const salt = (a.spd || 0) * 131 + (a.str || 0) * 17 + (a.hnd || 0) * 7 + (a.rte || 0), roll = n => hashGauss(p.id || 0, salt + n, 5);
+  if (a.zfl === undefined) a.zfl = clamp(Math.round(F ? F[0] + clamp(dev('rte') * 0.35, -7, 7) + roll(1) * 9 - roomOf('M') : 28 + roll(1) * 7), 15, 99);
+  if (a.trk === undefined) a.trk = clamp(Math.round(F ? F[1] + clamp(dev('hnd') * 0.35, -7, 7) + roll(2) * 9 - roomOf('T') : 28 + roll(2) * 7), 15, 99);
+}
+// Hand Fighting, Rush Footwork, Blitz Timing and Kick Slide. New players carry the old single pass-rush roll in hfi until they get here;
+// players from older saves still have it as prsh. The quick and light lean to feet, the strong to hands, and the rest is his own.
+function ensureRush(p) {
+  if (!p || !p.a || !SPOTS[p.spot]) return;
+  const a = p.a, side = SPOTS[p.spot].side, t = SPOTS[p.spot].t, dev = k => t[k] === undefined || a[k] === undefined ? 0 : a[k] - tMean(t[k]);
+  const room = p.grow && p.grow.T > 0 ? p.grow.T * DEV.expect : 0;
+  const salt = (a.spd || 0) * 131 + (a.str || 0) * 17 + (a.agi || 0) * 7, roll = n => hashGauss(p.id || 0, salt + n, 6), put = v => clamp(Math.round(v), 15, 99);
+  if (side === 'def') {
+    if (a.rft === undefined) {
+      const seed = a.prsh !== undefined ? a.prsh : a.hfi === undefined ? 30 : a.hfi, T = RUSH_T[p.spot], d = T ? seed - tMean(RUSH_SEED[p.spot]) : 0;
+      const lean = T ? clamp(((dev('bur') + dev('agi')) / 2 - dev('str')) * 0.15, -4, 4) + roll(1) * 5.5 : roll(1) * 3;
+      a.hfi = put((T ? T[0] + d : seed) - lean + roll(2) * 2); a.rft = put((T ? T[1] + d : seed) + lean + roll(3) * 2);
+    }
+    delete a.prsh;
+    if (a.btm === undefined) a.btm = put(BLITZ_T[p.spot] + roll(4) * 10 - (p.grow && p.grow.M > 0 ? p.grow.M * DEV.expect : 0));
+  } else if (side === 'off' && a.ksl === undefined) {
+    const K = KICK_T[p.spot]; a.ksl = put(K ? K + clamp(dev('pbk') * 0.55 + dev('agi') * 0.25, -14, 14) + roll(5) * 6 - room * 0.45 : 28 + roll(5) * 6);
+  }
+}
+// Block in Space, Pursuit and Anticipation Throws: each leans a little on the skills around it and is mostly his own, so a mauler may be lost
+// in the open field and a plain quarterback may throw a man open. New players and players from older saves get them the same way.
+function ensureSpace(p) {
+  if (!p || !p.a || !SPOTS[p.spot]) return;
+  const a = p.a, S = SPOTS[p.spot], t = S.t, dev = k => t[k] === undefined || a[k] === undefined ? 0 : a[k] - tMean(t[k]);
+  const room = g => p.grow && p.grow[g] > 0 ? p.grow[g] * DEV.expect * 0.65 : 0;
+  const salt = (a.spd || 0) * 131 + (a.str || 0) * 17 + (a.agi || 0) * 7, roll = n => hashGauss(p.id || 0, salt + n, 7), put = v => clamp(Math.round(v), 15, 99);
+  if (S.side === 'off') {
+    if (a.spc === undefined) a.spc = put(SPACE_T[p.spot] ? SPACE_T[p.spot] + clamp(dev('rbk') * 0.3 + dev('agi') * 0.3, -8, 8) + roll(1) * 8 - room('T') : 30 + roll(1) * 7);
+    if (a.ant === undefined) a.ant = put(p.spot === 'QB' ? ANTIC_T + clamp(dev('proc') * 0.25 + dev('sacc') * 0.2, -7, 7) + roll(2) * 9 - room('M') : 28 + roll(2) * 6);
+  } else if (S.side === 'def' && a.pur === undefined) a.pur = put(PURSUE_T[p.spot] + clamp(dev('prec') * 0.25 + dev('tkl') * 0.2, -7, 7) + roll(3) * 8 - room('M'));
+}
+// Preparation: how much of the next opponent a man gets to know in a week. Everybody has it. Bright and ambitious men have a little more.
+function ensurePrep(p) {
+  if (!p || !p.a || !SPOTS[p.spot] || p.a.prp !== undefined || PREP_T[p.spot] === undefined) return;
+  const h = p.h || {}, lean = ((h.int === undefined ? 55 : h.int) - 55) * 0.15 + ((h.amb === undefined ? 56 : h.amb) - 56) * 0.1;
+  p.a.prp = clamp(Math.round(PREP_T[p.spot] + lean + hashGauss(p.id || 0, (p.a.spd || 0) * 131 + (p.a.str || 0) * 17 + 41, 8) * 9 - (p.grow && p.grow.M > 0 ? p.grow.M * DEV.expect * 0.65 : 0)), 15, 99);
 }
 // template (average starter) attribute sets, used to center ratings at 74
 const TEMPLATE_A = {}, TEMPLATE_RAW = {};
@@ -253,8 +325,8 @@ function genComfort(p) {
 // book: the playbook instead, which is Intelligence alone
 function learnRate(p, book) {
   const iq = Math.max(p.a.proc || 0, p.a.prec || 0, p.a.bawr || 0, 50), h = p.h || {}, int = h.int === undefined ? 55 : h.int;
-  const dev = p.tid >= 0 && typeof teamDev === 'function' ? teamDev(p.tid, p.pos) : null;
-  return clamp((0.55 + (book ? int : ((h.adapt === undefined ? 55 : h.adapt) + int) / 2) / 100) * (1 + (iq - 60) * 0.006) * (p.age <= 24 ? 1.1 : p.age >= 31 ? 0.75 : 1) * (dev ? dev.grow('prec') : 1), 0.35, 1.9);
+  const camp = p.tid >= 0 && PRAC_SIDE[p.pos] ? clamp(1 + (installPlan(p.tid, PRAC_SIDE[p.pos]).camp - 53) * 0.006, 0.75, 1.27) : 1; // new jobs are taught the way the book is: the coordinator's Running Camp
+  return clamp((0.55 + (book ? int : ((h.adapt === undefined ? 55 : h.adapt) + int) / 2) / 100) * (1 + (iq - 60) * 0.006) * (p.age <= 24 ? 1.1 : p.age >= 31 ? 0.75 : 1) * (book ? 1 : camp), 0.35, 1.9);
 }
 // add comfort points (slower as he nears Natural); returns true if his level changed
 function learnSpot(p, s, pts) {
@@ -267,6 +339,7 @@ function learnSpot(p, s, pts) {
 // Expected best rating over the rest of his career (no random shocks): the hidden Ceiling
 function projectCeiling(p) {
   const q = { a: Object.assign({}, p.a), grow: Object.assign({}, p.grow), age: p.age, spot: p.spot, ag: p.ag, h: p.h, m: p.m, dc: p.dc, lateTo: p.lateTo };
+  if (p.gx) ['T', 'M'].forEach((g, i) => { const b = p.gx.b[i]; if (b) for (const k in q.a) if (ATTRS[k] && ATTRS[k][2] === g) q.a[k] = clamp(q.a[k] + b, 10, 99); }); // learned already, just not showing yet
   let best = spotRating(q, p.spot);
   for (let i = 0; i < 12 && q.age < 36; i++) {
     for (const g of AGE_GROUPS) {
@@ -333,14 +406,14 @@ function fatTail(sd, p, mult) { return gauss(0, sd) * (rand() < p ? mult : 1); }
 
 // ---------- generation ----------
 // character (DESIGN section 5): the traits overlap on purpose, so no one number is the whole man
-//   pas  Passion        practice, offseason training, the combine, how long he holds off decline
-//   amb  Ambition       offseason training, the playbook, the combine
-//   disc Discipline     penalties, blown assignments, a little of practice
+//   pas  Passion        his own work (develop.js), the combine, how he leads
+//   amb  Ambition       his own work, the playbook, the combine
+//   disc Discipline     penalties, blown assignments, how he practices
 //   int  Intelligence   the playbook, new spots, blown assignments
 //   lead Leadership     the tone of his room: he spreads his own habits
 //   temp Temperament    after-the-whistle fouls (high is even-keeled)
 //   cond Conduct        the dirty fouls (high is clean)
-//   ego  Ego            (high is a big one; nothing uses it yet)
+//   ego  Ego            (high is a big one) who listens to him, and what he needs to get better
 function genCharacter() {
   // (a trait that leans on another keeps its own full spread: rho is how far it leans)
   const r = (m, sd) => clamp(gauss(m, sd), 5, 99), lean = (x, m, sd, xm, xsd, rho) => clamp(m + sd * (rho * (x - xm) / xsd + Math.sqrt(1 - rho * rho) * gauss(0, 1)), 5, 99);
@@ -412,7 +485,7 @@ const DRILL_GROUP = { LT: 'OT', RT: 'OT', LG: 'OG', RG: 'OG', WRX: 'WR', WRZ: 'W
 function drillGroup(spot) { return DRILL_GROUP[spot] || spot; }
 const DRILL_PEERS = { QB: 'quarterbacks', RB: 'running backs', FB: 'fullbacks', WR: 'receivers', TE: 'tight ends', OT: 'tackles', OG: 'guards', C: 'centers', NT: 'nose tackles', DT: 'defensive tackles', DE: 'defensive ends', EDGE: 'edge rushers', LB: 'linebackers', CB: 'corners', S: 'safeties', K: 'kickers', P: 'punters' };
 const REAL_LIMITS = { forty: [4.21, 6], ten: [1.4, 2.1], vert: [18, 46], broad: [78, 147], cone: [6.42, 9], shut: [3.81, 5.6], bench: [2, 49] };
-function drillReal(group, k, v) { const r = (REAL_DRILLS[group] || {})[k]; return r ? clamp(r[0] + (v - r[2]) / r[3] * r[1], ...REAL_LIMITS[k]) : v; }
+function drillReal(group, k, v) { const r = (REAL_DRILLS[group] || {})[k]; return r ? clamp(r[0] + (v - r[2]) / r[3] * r[1], ...REAL_LIMITS[k]) : clamp(v, DRILLS[k].lo, DRILLS[k].hi); }
 function drillOurs(p, k) { const r = p.m.rv && (REAL_DRILLS[p.m.rv] || {})[k]; return r ? r[2] + (p.m[k] - r[0]) / r[1] * r[3] : p.m[k]; } // back again, for whatever reads the stopwatch
 for (const k of DRILL_KEYS) DRILLS[k].k = 1 / Math.sqrt(Object.values(DRILLS[k].mix).reduce((s, w) => s + w * w, 0)); // a blend of several ratings spreads men as widely as one would
 // the raw mark, as a rating: a starter at his spot, moved by how he differs from one in what the drill tests, and by his build
@@ -487,6 +560,7 @@ const GEN_LOOSE = { RB: { hnd: [2.5, 6, 'rec'], rte: [2.5, 6, 'rec'], pbk: [2.5,
 // Talent by position group, on the q scale (about 5 rating points to 1). The game engine is tuned to each group's level of play;
 // this keeps every group there under the league's aging curve (a group that peaks before it declines would otherwise run hot).
 const GEN_POS_Q = { QB: -0.08, RB: -0.6, WR: -0.12, TE: -0.08, OL: -0.16, DL: 0, LB: 0, CB: -0.1, S: -0.07 };
+const LEG_GAP = 0.5; // a rookie kicker or punter is most of the way to what he will be: half the climb of anyone else his age
 function genPlayer(spot, q, age, gf, raw) {
   const S = SPOTS[spot];
   if (typeof q === 'number') q += GEN_POS_Q[S.g] || 0;
@@ -497,8 +571,8 @@ function genPlayer(spot, q, age, gf, raw) {
   const dw = (wt - S.body[2]) / S.body[3];
   const a = {}, bent = {};
   for (const pool of SIDE_POOLS[S.side]) for (const k in ATTRS) {
-    if (ATTRS[k][3] !== pool) continue;
-    const t = S.t[k], ath = pool === 'ath';
+    if (ATTRS[k][3] !== pool || k === 'zfl' || k === 'trk' || k === 'rft' || k === 'btm' || k === 'ksl' || k === 'spc' || k === 'ant' || k === 'pur' || k === 'prp') continue; // those are read off the finished man (ensureFeel, ensureRush, ensureSpace, ensurePrep)
+    const t = k === 'hfi' ? RUSH_SEED[spot] : S.t[k], ath = pool === 'ath';
     let v;
     if (k === 'st') v = genST(spot, q); // its own skill: tied to the position, barely to how good he is from scrimmage
     else if (t === undefined) v = gauss(30, 8);
@@ -528,7 +602,7 @@ function genPlayer(spot, q, age, gf, raw) {
   for (const g of AGE_GROUPS) {
     const pk = peakAge(p, g);
     if (age < pk) {
-      const gap = Math.max(0, (pk - age) * GROW_RATE[g] * Math.max(0.45, gauss(1, 0.3))) + (raw && (g === 'T' || g === 'M') ? raw : 0);
+      const gap = Math.max(0, (pk - age) * GROW_RATE[g] * (raw !== undefined && (spot === 'K' || spot === 'P') ? LEG_GAP : 1) * Math.max(0.45, gauss(1, 0.3))) + (raw && (g === 'T' || g === 'M') ? raw : 0);
       p.grow[g] = round1(gap * (g === 'E' || g === 'P' ? DEV.roomP : DEV.room * (gf || 1))); // more is on offer than a typical player keeps
       shiftGroup(p, g, -gap, 1);
     } else {
@@ -536,6 +610,7 @@ function genPlayer(spot, q, age, gf, raw) {
       if (d) shiftGroup(p, g, -d, 1);
     }
   }
+  ensureFeel(p); ensureRush(p); ensureSpace(p); ensurePrep(p); genGrowth(p);
   state.players[p.id] = p; if (typeof rostersDirty === 'function') rostersDirty();
   updateRatings(p);
   return p;

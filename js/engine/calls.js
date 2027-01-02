@@ -5,10 +5,45 @@
 //  docs/PLAYBOOK_SPEC.md §2-§5, §7 · docs/DESIGN.md §6d-§6e
 // =====================================================================
 const RUN_TYPES = new Set(['RUN', 'DRAW', 'OPTION', 'SNEAK', 'JET']);
-// A gadget is one call with two kinds: a reverse (a run off jet motion, handed back the other way) or a flea flicker (a pass off the
-// biggest run fake there is). Which kind decides whether it is a run or a pass.
-function jetAction(oc) { return oc.type === 'JET' || (oc.type === 'GADGET' && oc.gadget === 'reverse'); }
-function isRunCall(oc) { return RUN_TYPES.has(oc.type) || (oc.type === 'GADGET' && oc.gadget === 'reverse'); }
+// A gadget is a trick play (DESIGN section 77): a way the ball changes hands, dressed as a run or a screen. The run tricks are runs, the
+// rest are passes thrown off them. Each needs certain men on the field. A play caller carries a few of them; when he calls a gadget
+// he picks one of his that this grouping can run. (oc.trick, when a playbook supplies it, names who throws, who catches and the route.)
+const TRICK = {
+  HBP: { n: 'halfback pass', run: 0 }, RVP: { n: 'reverse pass', run: 0 }, DBL: { n: 'double pass', run: 0 }, FLEA: { n: 'flea flicker', run: 0 },
+  SFL: { n: 'screen flicker', run: 0 }, QTB: { n: 'QB throwback', run: 0 }, HKL: { n: 'hook and lateral', run: 0 },
+  REV: { n: 'reverse', run: 1 }, DRV: { n: 'double reverse', run: 1 }, STAT: { n: 'Statue of Liberty', run: 1 },
+};
+const trickKey = oc => ({ reverse: 'REV', flea: 'FLEA' })[oc.gadget] || oc.gadget; // (saves and old calls name the first two this way)
+function jetAction(oc) { return oc.type === 'JET' || (oc.type === 'GADGET' && (trickKey(oc) === 'REV' || trickKey(oc) === 'DRV')); }
+function isRunCall(oc) { return RUN_TYPES.has(oc.type) || (oc.type === 'GADGET' && !!(TRICK[trickKey(oc)] || {}).run); }
+// can this grouping run it: a back to toss to, receivers to reverse it, a quarterback off the ball to throw back to
+function trickFits(k, pers, form) {
+  const P0 = PERSONNEL[pers] || [], wr = P0.filter(s => ['X', 'Z', 'SLOT', 'SLOT2'].includes(s)).length, back = P0.includes('RB') || P0.includes('FB');
+  switch (k) {
+    case 'HBP': case 'FLEA': case 'SFL': case 'STAT': return back && form !== 'EMP';
+    case 'QTB': return back && form !== 'UC' && form !== 'EMP'; // under center he takes the snap himself and is not an eligible receiver
+    case 'RVP': return wr >= 2 && back && form !== 'EMP';
+    case 'REV': return wr >= 1;
+    case 'DBL': return wr >= 2;
+    case 'HKL': return wr >= 1 && P0.length >= 4;
+    case 'DRV': return P0.includes('X') && (P0.includes('Z') || P0.includes('SLOT'));
+  }
+  return false;
+}
+// the trick plays a play caller carries: a few of them, his own (until the live playbook gives every coach his own collection)
+const TRICK_BOOKS = new Map();
+function trickBook(c) {
+  const id = c ? c.id : 0; if (TRICK_BOOKS.has(id)) return TRICK_BOOKS.get(id);
+  const h = (a, b) => { let x = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); x ^= x >>> 13; x = Math.imul(x, 0x27d4eb2f); x ^= x >>> 15; return (x >>> 0) / 4294967296; };
+  const b = {}; for (const k in TRICK) { const code = k.charCodeAt(0) * 131 + k.charCodeAt(1) * 7 + k.length; if (h(id, code) < (k === 'REV' || k === 'FLEA' ? 0.6 : 0.3)) b[k] = 0.5 + h(id, code + 977) * 1.5; }
+  TRICK_BOOKS.set(id, b); return b;
+}
+function pickTrick(g, o, call, run) {
+  const book = trickBook(offCaller(T(g.tids[o]))), w = {};
+  for (const k in book) if (!!TRICK[k].run === run && trickFits(k, call.pers, call.form)) w[k] = book[k];
+  const k = wpick(w); if (k) return k;
+  const legacy = run ? 'REV' : 'FLEA'; return trickFits(legacy, call.pers, call.form) ? legacy : null; // everyone has the old two
+}
 // tags allowed per play type (spec §7a). Rubs live in the concepts (mesh, drive, bunch releases), not in a tag; getting out of
 // bounds is how the two-minute drill plays (call.twoMin), not something a play caller puts on the sheet.
 const TAG_OK = {
@@ -38,9 +73,16 @@ function filmRunRate(tid, b, pers, g, s) {
   const f = (T(tid).film || {})[filmKey(b, pers)] || [0, 0];
   const live = g.liveFilm[s][filmKey(b, pers)] || [0, 0];
   // the defensive caller's plan for this offense: how much of its film he walks in knowing
-  const dS = 1 - s, pf = g.cx ? clamp((g.cx[dS].dpc - 30) / 60, 0, 1) * clamp(1.3 - g.cx[s].cre / 100, 0.4, 1.1) : 0, af = 1;
+  const dS = 1 - s, pf = g.cx ? clamp((g.cx[dS].dpc - 30) / 60, 0, 1) * 0.76 : 0, af = 1;
   const runs = f[0] * pf * TUNE.filmRun + live[0] * 2 * af, passes = f[1] * pf * TUNE.filmRun + live[1] * 2 * af;
   return (runs + 2) / (runs + passes + 4);
+}
+// What this offense is beating people with, from its season so far and more with every snap today: +1 the pass is killing them,
+// -1 nobody is afraid of it. A good running game pulls it the other way: a defense cannot take both away.
+function passThreat(g, o) {
+  const f0 = T(g.tids[o]).film, f = f0 && f0.s === state.season ? f0 : {}, ts = g.ts[o], W = TUNE.respPrior;
+  const pass = (ts.passY + (f.pY || 0) + W * 7) / (ts.passA + (f.pA || 0) + W) - 7, run = (g.runY[o][0] + (f.rY || 0) + W * 4.4) / (g.runY[o][1] + (f.rA || 0) + W) - 4.4;
+  return clamp(pass / 1.5 - run / 2.4, -1, 1);
 }
 function recordFilm(g, s, b, pers, isRun) {
   const k = filmKey(b, pers);
@@ -86,18 +128,18 @@ function wpick(obj) {
 function offenseCall(g) {
   const o = g.poss, d = 1 - o, cx = g.cx[o], ot = cx.ot, T_ = g.side[o], sit = situation(g);
   const pcF = cx.pc / 99, adpF = cx.adp / 99;
-  // rg: how sharply he acts on what this defense is showing. His own Play Calling, lifted when his pass-game staff has caught on to their coverage and pressure.
-  const rg = pcF * clamp(1 + offCaught(g, o, d, false) * TUNE.catchGain, 0.6, 1.5);
+  // rg: how sharply he acts on what this defense is showing: his own Play Calling.
+  const rg = pcF;
   const call = { b: sit.b, tags: new Set(), passDown: sit.passDown };
   // --- run or pass intent
   let pr = g.basePass[o];
   if (g.down === 1) pr -= 0.07;
   else if (g.down === 2) pr += g.togo >= 8 ? 0.1 : g.togo <= 3 ? -0.12 : 0;
   else pr = g.togo >= 7 ? 0.9 : g.togo >= 4 ? 0.74 : g.togo <= 1 ? 0.3 : 0.52;
+  if (g.ydl <= 10 && !sit.hurry) pr -= (sit.backed ? TUNE.backRun : TUNE.backRun * 0.4) * (0.6 + 0.8 * pcF); // his own goal line behind him: he runs it out of there, a good play caller most of all
   if (sit.gl) pr -= TUNE.glRun; else if (sit.red) pr -= TUNE.rzRun; // the league passes 60% between the 20s, about half the time in the red zone, 42% inside the 5
   if (sit.milk) pr -= 0.1 + 0.25 * cx.clock;
-  else if (g.q >= 3 && sit.diff <= -14) pr += 0.12;
-  else if (g.q >= 3 && sit.diff >= (g.q >= 4 ? 9 : 17)) pr -= 0.12; // sitting on a lead: shorten the game
+  else if (g.q >= 2 && g.q <= 4) pr -= clamp(sit.diff / 7, -3, 3) * TUNE.script[g.q - 2]; // the club in front runs, the club behind throws, more so the later it gets
   if (sit.hurry) pr = Math.max(pr, 0.84);
   if (sit.needClock && g.to[o] === 0 && g.clock <= 45 && (g.q === 2 || sit.diff <= 0)) pr = Math.max(pr, 0.98); // no timeouts and no time: a run (a draw least of all) lets the clock run out
   // play caller's plan + in-game adjustment toward what works
@@ -127,7 +169,7 @@ function offenseCall(g) {
   if (sit.hurry) uc = 0;
   uc = clamp(uc, 0, 0.92);
   call.form = rand() < uc ? 'UC' : rand() < (ot.pistol || 0) ? 'PI' : 'SG'; // the pistol is the coach's own habit
-  if (!isRun && call.form === 'SG' && ['10', '11', '12'].includes(call.pers) && ((sit.b === 'D3L' || sit.b === 'D3M') && rand() < 0.15 || rand() < (ot.empty || 0))) call.form = 'EMP';
+  if (!isRun && !sit.backed && call.form === 'SG' && ['10', '11', '12'].includes(call.pers) && ((sit.b === 'D3L' || sit.b === 'D3M') && rand() < 0.15 || rand() < (ot.empty || 0))) call.form = 'EMP';
   // --- play type
   const qb = starterQB(g, g.poss);
   const qbMob = qb && qb.a ? (qb.a.spd + qb.a.agi + qb.a.elu) / 3 : 40;
@@ -146,7 +188,7 @@ function offenseCall(g) {
     if (!sit.gl) w.GADGET = (ot.trick || 0) * 0.25; // a reverse: as often as the old trick-tagged jets and tosses together
     let t = wpick(w) || 'RUN';
     call.type = t === 'RUN_QB' || t === 'RUN_FB' ? 'RUN' : t;
-    if (call.type === 'GADGET') call.gadget = 'reverse';
+    if (call.type === 'GADGET') { call.gadget = pickTrick(g, o, call, true); if (!call.gadget) { call.type = 'RUN'; delete call.gadget; t = 'RUN'; } }
     call.carrier = t === 'RUN_QB' ? 'QB' : t === 'RUN_FB' ? 'FB' : 'RB';
     call.scheme = rand() < ot.zone ? 'ZONE' : 'GAP';
     // which zone, which gap play: wide zone stretches the edge; counter and duo are the gap team's changeups
@@ -155,7 +197,7 @@ function offenseCall(g) {
     if (plain && call.scheme === 'GAP') { if (rand() < (ot.counter || 0)) call.counter = true; else if (rand() < (ot.duo || 0)) call.duo = true; }
     else if (plain && rand() < (ot.duo || 0)) { call.scheme = 'GAP'; call.duo = true; } // zone teams run duo too: downhill, double teams, no puller
     if (plain && call.scheme === 'ZONE') call.wide = wide;
-    call.dir = jetAction(call) ? 'OUT' : call.carrier === 'FB' || call.type === 'SNEAK' || call.duo ? 'IN' : rand() < (call.scheme === 'ZONE' ? (wide ? 0.72 : 0.32) : call.counter ? 0.5 : 0.36) ? 'OUT' : 'IN';
+    call.dir = jetAction(call) || call.type === 'GADGET' ? 'OUT' : call.carrier === 'FB' || call.type === 'SNEAK' || call.duo ? 'IN' : rand() < (call.scheme === 'ZONE' ? (wide ? 0.72 : 0.32) : call.counter ? 0.5 : 0.36) ? 'OUT' : 'IN';
     call.side = rand() < 0.6 ? 1 : -1;
   } else {
     const blitzy = seenShare(g, d, 'blitz', 0.25);
@@ -167,13 +209,13 @@ function offenseCall(g) {
     if (sit.b === 'D3S' || sit.b === 'D2S') { w.QUICK *= 1.8; w.DEEP *= 0.7; }
     if (sit.red) { w.DEEP *= 0.45; w.QUICK *= 1.35; w.GADGET *= 0.5; }
     if (sit.hurry) { w.QUICK *= 1.3; w.DROP *= 1.25; w.RBSCR *= 0.3; w.WRSCR *= 0.5; w.GADGET = 0; }
-    if (sit.backed) { w.DEEP *= 0.3; w.RBSCR *= 0.4; }
+    if (sit.backed) { w.DEEP *= 0.3; w.RBSCR *= 0.4; w.QUICK *= TUNE.backQuick; } // the ball comes out before anyone can get to him
     if (call.form === 'EMP') { w.RBSCR = 0; w.DEEP *= 0.8; }
     if (g.togo >= 15) w.RBSCR *= 1.6;
     // a defense that has been coming all day gets the ball out quick and the screen; one that never comes gets tested deep
     { const b = clamp(blitzy - 0.25, -0.2, 0.6) * rg; w.QUICK *= 1 + b * 1.6; w.RBSCR *= 1 + b * 2.4; w.WRSCR *= 1 + b * 1.2; w.DEEP *= Math.max(0.3, 1 - b * 0.9); }
     call.type = wpick(w) || 'DROP';
-    if (call.type === 'GADGET') call.gadget = 'flea';
+    if (call.type === 'GADGET') { call.gadget = pickTrick(g, o, call, false); if (!call.gadget) { call.type = 'DEEP'; delete call.gadget; } }
     { const book = cx.cb && cx.cb[call.type]; if (book) call.cpt = pickConcept(g, o, d, book, sit, rg); }
   }
   // --- tags (spec §7a compatibility; Motion + one other, PA+Boot)
@@ -182,7 +224,7 @@ function offenseCall(g) {
   const vO = variety(g, o, 'O'); // how much of the book the unit can run
   if (ok.has('MOTION') && rand() < Math.min(0.85, ot.motion * (sit.hurry ? 0.25 : 1.25)) * vO) call.tags.add('MOTION');
   if (jetAction(call)) call.tags.add('MOTION');
-  if (ok.has('PA') && !sit.hurry && (g.down <= 2 || g.togo <= 3) && call.form !== 'EMP' && rand() < ot.pa * (call.form === 'SG' ? 3.8 : 6.0) * Math.exp(clamp(adv.PA || 0, -1, 1) * 0.3 * pcF)) call.tags.add('PA');
+  if (ok.has('PA') && !sit.hurry && (g.down <= 2 || g.togo <= 3) && call.form !== 'EMP' && rand() < ot.pa * (sit.backed ? 0.5 : 1) * (call.form === 'SG' ? 3.8 : 6.0) * Math.exp(clamp(adv.PA || 0, -1, 1) * 0.3 * pcF)) call.tags.add('PA');
   if (ok.has('BOOT') && !sit.hurry && call.form !== 'EMP' && rand() < ot.boot * (call.tags.has('PA') ? 1.8 : 0.4)) call.tags.add('BOOT');
   if (ok.has('RPO') && call.form !== 'UC' && rand() < ot.rpo * 1.3) call.tags.add('RPO');
   // enforce allowed stacks
@@ -206,15 +248,19 @@ function offenseCall(g) {
     else if (call.pers === '12') fm = 'Doubles'; // empty out of two tight ends: one of them splits out
     // from a hash the strength goes to the wide side or into the boundary, as the coach likes it
     call.fm = fm || FORM_HOME[call.pers]; call.str = g.hash ? (rand() < (ft.toField || 0.6) ? -g.hash : g.hash) : rand() < (ft.strR || 0.5) ? 1 : -1; if (call.side) call.side *= call.str; } // runs go to the strength a little more often than away from it
+  // a bootleg rolls to the strength, where its routes flood
+  if (!isRun && call.tags.has('BOOT')) call.side = call.str;
   if (!isRun) {
     if ((call.type === 'DROP' || call.type === 'QUICK') && rand() < (ot.optrt || 0)) call.optrt = true;
     if ((call.type === 'DEEP' || (call.type === 'DROP' && call.tags.has('PA'))) && call.form !== 'EMP' && rand() < (ot.maxp || 0)) call.maxp = true;
   }
   if (!sit.milk && !(g.q >= 3 && sit.diff >= 9) && rand() < (ot.nohud || 0)) call.nohud = true;
   // a quarterback who is still learning the playbook gets a simpler menu
-  { const qbP = starterQB(g, o); if (qbP && qbP.a) { const k = pbOf(qbP), need = offNeed(call); if (k < need && rand() < clamp((need - k) / 35, 0, 1)) { call.tags = new Set(); if (call.type === 'GADGET') { call.type = call.gadget === 'reverse' ? 'RUN' : 'DROP'; delete call.gadget; } else if (call.type === 'DEEP') call.type = 'DROP'; else if (call.type === 'OPTION' || call.type === 'JET') call.type = 'RUN'; call.simple = true; call.fm = FORM_HOME[call.pers]; for (const f of ['trips', 'bunch', 'tight', 'optrt', 'maxp', 'nohud', 'counter', 'duo']) delete call[f]; } } }
+  { const qbP = starterQB(g, o); if (qbP && qbP.a) { const k = pbOf(qbP), need = offNeed(call); if (k < need && rand() < clamp((need - k) / 35, 0, 1)) { call.tags = new Set(); if (call.type === 'GADGET') { call.type = isRunCall(call) ? 'RUN' : 'DROP'; delete call.gadget; delete call.trick; } else if (call.type === 'DEEP') call.type = 'DROP'; else if (call.type === 'OPTION' || call.type === 'JET') call.type = 'RUN'; call.simple = true; call.fm = FORM_HOME[call.pers]; for (const f of ['trips', 'bunch', 'tight', 'optrt', 'maxp', 'nohud', 'counter', 'duo']) delete call[f]; } } }
   call.isRun = isRunCall(call);
   trimOffCall(g, call, sit);
+  // a pass that was simplified or trimmed into another kind (a shot into a dropback, a flea flicker into a shot) is drawn from that kind's book
+  if (!call.isRun && ['QUICK', 'DROP', 'DEEP'].includes(call.type) && (!call.cpt || !CONCEPTS[call.cpt] || CONCEPTS[call.cpt].f !== call.type)) { const book = cx.cb && cx.cb[call.type]; call.cpt = book ? pickConcept(g, o, d, book, sit, rg) : null; }
   // play-action and bootlegs have concepts of their own: off a fake he throws one of those, not the dropback he started from
   if (!call.isRun && call.type !== 'GADGET') { const fam = call.tags.has('BOOT') ? 'BOOT' : call.tags.has('PA') ? 'PA' : null, book = fam && cx.cb && cx.cb[fam]; if (book) call.cpt = pickConcept(g, o, d, book, sit, rg); }
   // the two-minute drill: the clock is the opponent, so a man who catches the ball near the sideline gets out of bounds
@@ -263,7 +309,7 @@ function defenseCall(g, oc) {
   // protecting a big lead in the second half: soft shells, rush four, trade yards for clock (sit.diff is the offense's margin)
   if (g.q >= 3 && sit.diff <= (g.q >= 4 ? -11 : -21)) { call.soft = true; high += 0.3; man -= 0.15; blitz -= 0.12; }
   // play caller: expecting run -> load the box (single-high) and run-blitz; expecting pass -> rush/cover
-  high += (0.5 - runEst) * 0.25 * pcF;
+  high += (0.5 - runEst) * 0.25 * pcF + passThreat(g, o) * TUNE.respShell; // and what is hurting them decides how many stay back
   blitz += (runEst - 0.5) * 0.12 * pcF;
   let twoHigh;
   if (dt.pk) {
@@ -287,6 +333,7 @@ function defenseCall(g, oc) {
   else if (sit.b === 'D3L' && twoHigh && rand() < Math.max(0, high - 0.35) * 0.35) call.pres = 'THREE';
   else call.pres = 'FOUR';
   if (call.cov === 'C1' && call.pres === 'BLITZ' && (sit.red || g.down >= 3) && rand() < 0.3) call.cov = 'C0';
+  if (call.pkg === 'GL') call.cov = { C2: 'C3', T2: 'C3', C6: 'C3', C4: 'C3', C2M: 'C1' }[call.cov] || call.cov; // the goal-line package has one safety: no two-deep shell
   if (call.cov === 'C0') call.pres = 'BLITZ';
   // a fire zone is five rushers with three under and three deep behind them, whatever the sheet said
   if (call.pres === 'FZ') call.cov = 'C3';
@@ -392,9 +439,9 @@ function gamePlanAdvantage(g, s) {
   const o = g.side[s], dside = g.side[1 - s];
   const best = (side, spot, k) => { const x = side.depth[spot][0]; return x && x.p.a ? (x.p.a[k] || 30) : 40; };
   const avgTop = (side, spot, n, k) => { const xs = side.depth[spot].slice(0, n); return xs.length ? avg(xs.map(x => x.p.a ? (x.p.a[k] || 30) : 40)) : 40; };
-  const runBlk = avg(OL_SLOTS.map(sp => best(o, sp, 'rbk'))), passBlk = avg(OL_SLOTS.map(sp => best(o, sp, 'pbk')));
+  const runBlk = avg(OL_SLOTS.map(sp => best(o, sp, 'rbk'))), passBlk = avg(OL_SLOTS.map(sp => best(o, sp, 'pbk') * 0.7 + best(o, sp, 'ksl') * 0.3)) + 1.4;
   const front = (avgTop(dside, 'DT', 2, 'shed') + best(dside, 'NT', 'shed') + avgTop(dside, 'MLB', 1, 'tkl')) / 3;
-  const rush = (avgTop(dside, 'EDGE', 2, 'prsh') + best(dside, 'DT', 'prsh')) / 2;
+  const rush = (avgTop(dside, 'EDGE', 2, 'hfi') + avgTop(dside, 'EDGE', 2, 'rft') + best(dside, 'DT', 'hfi') + best(dside, 'DT', 'rft')) / 4;
   const wr = (best(o, 'WRX', 'rte') + best(o, 'WRZ', 'spd') + best(o, 'SLOT', 'rte')) / 3;
   const cb = (avgTop(dside, 'CB', 2, 'man') + best(dside, 'NCB', 'man') + best(dside, 'FS', 'zone')) / 3;
   const qbP = best(o, 'QB', 'proc'), lbCov = (best(dside, 'WLB', 'zone') + best(dside, 'MLB', 'zone')) / 2;

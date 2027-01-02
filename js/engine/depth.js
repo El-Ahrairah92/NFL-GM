@@ -6,22 +6,30 @@
 
 // Engine calibration constants (Phase 4 tunes these against the target sheet)
 const TUNE = {
-  spread: 0.5,         // how much talent gaps matter: attributes are compressed toward the league mean on every snap
-  spreadQBlow: 0.65,   // ...but the worst starters are still professionals: the bottom is not stretched
-  spreadQB: 1.03,      // quarterbacking is not compressed: it is the most leveraged job on the field
-  rust: 1.2,           // attribute points a man gives up in his first game if he did not play in August (half of it in his second)
+  spread: 0.65,         // how much talent gaps matter: attributes are compressed toward the league mean on every snap
+  spreadQBlow: 0.5,   // ...and the worst starters are still professionals
+  spreadQB: 0.48,     // the quarterback touches every throw, so the same gap in talent would be worth far more at his job: 5,000 yards is for the very best years
+  rust: 2,           // attribute points a man gives up in his first game if he did not play in August (half of it in his second)
   hfa: 0.3,            // home-field bonus, attribute points on every snap
   teamForm: 0.4,       // sd of team game-day form
   fatFree: 3.0,        // fatigue tolerated before it costs anything
   // trenches
-  passProMedian: 4.36,  // seconds for an average rusher to beat an average blocker 1v1
-  rushScale: 0.029,
+  passProMedian: 4.98,  // seconds for an average rusher to beat an average blocker 1v1
+  rushScale: 0.031, edgeRush: 2.35, inRush: 1.35, edgeSet: 1.7, // how strongly the gap between a rusher and his blocker moves the clock, and how much more so out wide, where a tackle is alone with him
+  rushBase: 1.2,          // rating points every rush starts with: sets the league's sack rate
+  rushMix: 4,           // how evenly a rusher mixes his three ways to win (rating points; small = always his best one)
+  rushLean: 6,          // what a blocker who knows what is coming takes off a one-trick rusher
+  insideEdge: 4,      // how much less room there is to run around a man over the center than the old single speed rush had
+  blitzTime: 0.045,      // what a point of Blitz Timing adds to a blitzer coming free (logit)
+  stuntFoot: 0.025, slantFoot: 0.02, // and what the looper's footwork adds to a twist, a slanting rusher's to crossing his man's face
+  blitzGap: 0.006,      // Blitz Timing on a run: how much more often he hits the gap as it opens
   insideRush: 1.1,     // interior rushers take longer to get home than edges (crowded path, more double teams)    // how strongly the rush/block gap moves win time
   preKnow: 0,          // 1: the pre-snap read knows which receiver will come open, luck included; 0: it knows the matchup only
   preNoise: 0.3,       // how fuzzy that matchup read is
   quickScale: 0.6,       // the same for the quick game
   deepPick: 0.8,       // how much likelier a ball 20+ yards downfield is to be picked than the same window shorter (the league picks about 6% of them)
-  passDesign: 0.004, protDesign: 2.0, pickDesign: 0.008, // coordinators' design, coach against coach: pass concepts against coverage (the receiver's window), protection against pressure (the rush), pickups against blitzes and games
+  respShell: 0.22, respOpen: 0.31, respRun: 0.7, respPrior: 70, // a defense plays the man who is beating it: against a passing game that is hurting people it sits in two-deep shells with its eyes on the receivers and gives up some of the run; against one nobody fears it crowds the box
+  accCap: 13,
   gm4th: 0.012,        // game management: how much likelier per point the head coach makes the sound fourth-down call (10% at 30, 40% at 55, 70% at 80)
   rpoSeen: 10,         // how fast a defense goes RPO-sound as it sees them: the chance a snap is played straight, per unit of the offense's RPO share this game
   tbScale: 0.72,          // how long routes take to break and the quarterback takes to set up (1 = as designed)
@@ -35,7 +43,8 @@ const TUNE = {
   spill: 0.6,         // how often a run stopped by a lineman past the line is really finished by the second level
   dimeLong: 0.65, dimeMid: 0.35, // six defensive backs on third and long and on third and medium, times the staff's dime lean
   base11: 0.08, base12: 0.45,  // base personnel against three receivers and against two tight ends for a coach of average base share (0.33); each moves with his own share
-  sackBase: 0.37,     // chance a pressured quarterback goes down, before the matchup
+  cleanup: 0.74, hotSack: 0.9, hotHelp: 16,       // how often the man who beats his block only flushes the quarterback, and somebody else on the rush gets him down
+  sackBase: 0.3,     // chance a pressured quarterback goes down, before the matchup
   raceCap: 5,         // a speed edge in the open field, in rating points, before it runs into diminishing returns
   runCap: 11,         // a run defender's edge over his blocker, before diminishing returns (keeps one line from making every back look elite)
   sepCap: 11,         // a receiver's route edge over an ordinary man, before diminishing returns (coverage keeps its 14)
@@ -44,7 +53,7 @@ const TUNE = {
   rushCap: 12,        // a pass rusher's edge over his blocker, in rating points, before diminishing returns (keeps one mismatch from a 30-sack year)
   blockCap: 18,       // a run blocker's edge over the man in front of him, before diminishing returns: looser than the defender's, so an elite line keeps moving good fronts
   pbCap: 26,          // a pass blocker's edge over his rusher: looser still, so an elite tackle keeps beating good rushers
-  edgeK: 0.25, edgeSlope: 0.2, // downfield: a passer and receiver's combined edge (logit) past which it counts for less
+  edgeK: 0.1, edgeSlope: 0.2, // downfield: a passer and receiver's combined edge (logit) past which it counts for less
   sackShare: 0.4,      // how often two rushers who arrive together split the sack
   slideAt: 12,         // how badly a tackle has to be overmatched before the protection slides a guard out to help him
   doubleBonus: 17,     // pass-block points added by a second blocker
@@ -53,7 +62,11 @@ const TUNE = {
   stuntMiss: 0.22,
   runWin: -0.35,        // logit: front defender beats his run block (average vs average)
   runScale: 0.12,
-  comboBonus: 16,
+  comboBonus: 16, comboSkill: 0.2, // a double team, and what a point of the second man's own blocking adds to it
+  antTime: 0.009, antOpen: 0.0085, // Anticipation Throws, per point over an ordinary starter: seconds sooner the ball is out, and how much more open the man is when it gets there
+  purRace: 1, purDeep: 0.12, purWide: 0.12, purBack: 0.17, backside: -2.1, // Pursuit (with speed): the race behind a breakaway, yards sooner a safety and a flowing linebacker arrive, and the end left unblocked behind the play running it down
+  scrInc: 0.06, scrSkill: 0.035, // screens: how many hit the ground, and what the throw and the hands do about it
+  decRead: 0.01, decInt: 0.016, // Decision-Making: how truly he judges a window, and how much it moves interceptions
   checkRate: 1,         // how freely quarterbacks change the play at the line (0 switches it off)
   answerRate: 1,        // how freely the defense answers a check
   answerKey: 0.2,       // how far a defense that answered leans toward what it guessed
@@ -74,6 +87,10 @@ const TUNE = {
   scrBuy: 0.45,         // how much an average quarterback creates once he has slipped the rush (his speed and agility move it)
   scrShort: 0.3,        // how much less open the short outlets are once defenders come up at a scrambling quarterback
   scrOpen: 0.5,         // how much that opens receivers who break off their routes
+  scrChem: 1.4, scrSee: 0.9, // the scramble drill runs on the pair's chemistry: whether he goes where the quarterback expects, and whether the quarterback sees him
+  zoneFeel: 1, zoneCap: 9,  // Zone Feel against zone coverage, next to a point of route running, and its own limit in rating points (it does not share route running's)
+  trackReach: 0.4, trackSkill: 0.0825, trackSpeed: 0.02, trackStride: 0.12, // a deep ball: how many are neither perfect nor hopeless, what a point of Ball Tracking and of speed does with those, and what adjusting to the ball costs after the catch
+  deepTouch: 0.018,     // what a point of deep accuracy, over an ordinary starter's, adds to how catchable a deep ball is (logit)
   mugHold: 0.7,         // how often a lineman with a linebacker standing in front of him is too late to double someone else
   slantWash: 6,         // run-block points against a man who slanted away from the play
   noContain: 0.55,      // how much less often the corner turns an outside run back when the beaten edge man was lined up inside the play
@@ -101,9 +118,8 @@ const TUNE = {
   containRead: 0.02, chaseSpeed: 0.02, // the ends: play recognition keeps contain (fewer escapes outside), speed runs an escaped quarterback down sooner
   chemRef: 81,          // the chemistry of an ordinary settled unit: above it helps, below it hurts
   chemOL: 2.6, chemDL: 3.2, chemLB: 2.2, chemContain: 2.5, chemDB: 0.3, chemQB: 0.4, chemD: 0.0025, chemKB: 0.3, // how much each unit's chemistry is worth where it acts
-  callKey: 0.003,       // the read of the play: what a point of Play Calling between the two callers is worth
-  catchKey: 0.15, catchGain: 1.1, catchFresh: 0.85, catchRun: 2.6, catchBlock: 3.5, // catching on: what it is worth to the read, to the caller's choices against this defense, and to seeing its line games coming
-  paVolume: 1.2, paSeen: 0.9, // play-action: how much the run's share of the offense adds to the fake, and how much a defense that adjusts stops biting
+  callKey: 0.0025,       // the read of the play: what a point of Play Calling between the two callers is worth
+  paVolume: 1.2, // play-action: how much the run's share of the offense adds to the fake
   lateLegs: 0.4,        // rating points in the fourth quarter between a well and an ordinarily conditioned team (40 points of the rating)
   dotWeight: 0.5,       // how much of the gap between the signal-caller's eyes and his whole make-up (system, leadership) counts
   filmRun: 0.6,        // how much a season of the opponent's run and pass habits counts against what the defense sees today
@@ -112,6 +128,7 @@ const TUNE = {
   contestLabel: -0.15,  // how tight the window has to be before a target is charted as contested
   mugLate: 0.15,        // how much more open a route is when the man covering it started walked up in a gap
   levRun: 5,            // run-block points for a blocker who starts a full step between his man and the play (and against one who has to cross his face)
+  wrapTime: 0,          // how often the tackle pulling on counter gets to the linebacker in time (logit, ordinary feet)
   kickOut: 4,           // what a puller or lead back gives up kicking out a man set in the hole
   twoGapPen: 0.7,       // a man head-up on his blocker holds two gaps: he gets into the backfield this much as often
   slantPen: 1.35,       // a man slanting toward the play, or shooting a gap from depth, gets into the backfield this much more often
@@ -124,30 +141,41 @@ const TUNE = {
   slantHit: 0.3,        // chance a slant crosses an average blocker's face cleanly
   slantWin: 9, slantLose: 4, // pass-rush points when it does, and when he runs himself into the block
   // coverage / passing
-  xN: 3, radius: 1.5, cthW: 0.62, leapPick: 0.0015, catchPt: -9.4, reachShort: 0.6, leapW: 1.8, trafficStr: 0.25, trafficHnd: 0.15, trafficD: 0.25, catchPtD: 0, radCatch: 0.012, radRef: 2, batLeap: 0.02, openBase: -0.66,
+  xN: 3, radius: 1.5, cthW: 0.62, leapPick: 0.0015, catchPt: -9.4, reachShort: 0.6, leapW: 1.8, trafficStr: 0.25, trafficHnd: 0.15, trafficD: 0.25, catchPtD: 0, radCatch: 0.012, radRef: 2, batLeap: 0.02, openBase: -0.635,
   accScale: 0.042,      // how much ball placement decides whether a throw is catchable
   wrBlock: 12,         // receivers give up this many points to the corner they are blocking (they are not linemen)
   size: 1,             // master dial for every height and weight effect (0 switches them off)
   sizeFat: 0.02,       // extra fatigue per standard deviation of weight
   batBase: 0.017,      // chance a throw is batted at the line
   helpShort: 0.8, helpDeep: 0.12, // how often a second defender is close enough to clean up a missed tackle after the catch
-  carrierW: 0.68,      // how much the runner's own skill moves a tackle attempt
-  recWeight: 0.66,     // how much the receiver's own skill moves the window
+  afterBal: 0.01, afterStr: 0.005, // yards after contact, per point of balance over tackling and of strength over strength
+  lbRead: 0.016,       // Instincts: how much a point of it moves a linebacker's read of a run
+  carrierW: 0.15,      // how much the runner's own skill moves a tackle attempt
+  teSkill: 0.52,        // tight ends live on throws the defense gives up: their own skill moves the window less than a receiver's
+  recWeight: 0.64,     // how much the receiver's own skill moves the window
+  lbOwn: 0.32, sfCover: 0.52,          // ...but how he compares with an ordinary linebacker counts for nearly all it would for a defensive back
+  range: 0.015, rangeInt: 0.02, // a safety's range: the help he gives over the top, and what he does to a deep ball that is up for grabs
   lbCover: 0.45,       // linebackers own zones that are open by design: their coverage skill moves the window less than a defensive back's
   openScale: 0.034,
-  covWeight: 1.5,      // a defender's coverage skill counts this much more than the receiver's route skill
+  covWeight: 1.14,      // a defender's coverage skill counts this much more than the receiver's route skill
   holeBonus: 0.9,
   readTime: 0.34,
-  catchBase: 1.9,
+  catchBase: 1.87,
   shade: 0.4, // how hard defenses roll coverage toward the best receiver
   dropBase: 0.041,
-  intBase: 0.011,
+  intBase: 0.0098,
   // tackling
   tackleBase: 2.3,
-  tackleScale: 0.03,
-  eluMiss: 0.012, eluMid: 70, burMiss: 0.016, visMiss: 0.014, visLane: 0.14, visLaneBase: 0.3, cutFlow: 3, jamFill: 2.5, visZone: 0.012, visGap: 0.002,
+  tackleScale: 0.018,
+  eluMiss: 0.007, eluMid: 70, burMiss: 0.009, visMiss: 0.012, visLane: 0.14, visLaneBase: 0.3, cutFlow: 3, jamFill: 2.5, visZone: 0.018, visGap: 0.006,
   burHole: 0.004, burGet: 0.035, burScreen: 0.1, // burst: the hole stays open for a quick back, he is on the linebackers sooner, and a screen is upfield before the defense turns // how much a carrier's elusiveness (and burst at the line) makes a tackler miss
-  runAfter: 0.3,        // yards a back typically adds after first contact
+  runAfter: 0.6,        // yards a back typically adds after first contact
+  tflDeep: 0.45,        // how often a man who gets into the backfield clean meets the back deeper, up to five yards
+  tflMax: -5,           // the most a run can lose
+  tflShallow: 1,        // how deep (0 to this) a man who got into the backfield usually meets the back
+  revRead: [1, 4],      // where a reverse the defense read is met behind the line
+  bootHome: 2.3,        // when the end on the rollout side who stayed home gets to the quarterback
+  bootChase: 0.6,       // how much later the end across the formation is, chasing the bootleg from behind
   carryLoad: 3.8,      // how much more a carry tires a back than an ordinary snap
   pocketOpen: 1.2,
   shortOpen: 0.3,     // defenses give up the underneath
@@ -159,6 +187,9 @@ const TUNE = {
   starLook: 0.3,      // how much the quarterback favours his best receiver, covered or not
   redZone: 0.7,         // how much tighter the windows get inside the 20
   screenW: 0.8,         // screens per unit of a scheme's screen rate (each of back and receiver screens)
+  backRun: 0.17, backQuick: 1.7, // backed up inside his own 5 (40% of it inside the 10): how much more he runs, and how much more of the passing is quick
+  ezOut: 0.68, ezPkt: 0.012,     // a quarterback about to be sacked in his own end zone gets rid of it instead: how often, and per point of Pocket Presence
+  ezRun: 0.25,                   // a runner hit in his own end zone who does not get back out of it
   rzRun: 0.1, glRun: 0.16, // how much more a play caller runs in the red zone, and inside the 5
   goalStand: 1.0,      // how much harder a run is to finish with no field behind the defense
   glSqueeze: 0.85,     // inside the ten, how deep the linebackers and safeties meet a run, as a share of the yards to the goal line
@@ -176,6 +207,7 @@ const TUNE = {
   paBite: -0.8,        // logit: how readily second-level defenders bite on play-action
   paOpen: 0.22,        // separation gained downfield when they do
   screenLead: 4,       // yards the screen's convoy buys before the first tackler arrives
+  script: [0.02, 0.05, 0.08], // run or pass by the score, per touchdown of lead: second, third and fourth quarter
   passLean: 0.55,         // how far play-callers stray from the league-average run/pass mix (1 = full scheme identity)
 };
 
@@ -208,12 +240,12 @@ function isInline(e) { return INLINE.has(e.slot) && !e.flex; }
 const FORMS = {
   '10': { Doubles: {}, Trips: { SLOT2: 3.2 }, Bunch: { Z: 3.6, SLOT2: 3.1, SLOT: 2.6 }, Tight: { X: -3.1, Z: 3.5 } },
   // Nub: three receivers to one side, the tight end alone on the other
-  '11': { Trey: {}, Doubles: { SLOT: -2.4 }, Trips: { Y: 2.3, SLOT: 3.2, _flex: ['Y'] }, Bunch: { Z: 3.5, SLOT: 2.5 }, Tight: { X: -3.1, Z: 3.5 }, Nub: { X: 4.6, Z: 3.6, SLOT: 2.5, Y: -2.9 } },
+  '11': { Trey: {}, Doubles: { SLOT: -2.4 }, Trips: { Y: 2.3, SLOT: 3.2, _flex: ['Y'] }, Bunch: { SLOT: 3.3, Z: 3.8 }, Tight: { X: -3.1, Z: 3.5 }, Nub: { X: 4.6, Z: 3.6, SLOT: 2.5, Y: -2.9 } },
   // with two tight ends one can split out: Doubles puts the move tight end in the weak slot (2x2), Trey in the strong slot outside the Y (3x1)
-  '12': { Ace: {}, Wing: { H: 3.6 }, Tight: { X: -3.1, Z: 3.4 }, Doubles: { H: -2.4, _flex: ['H'] }, Trey: { H: 3.6, Z: 4.6, _flex: ['H'] } },
-  '13': { Heavy: {}, Tight: { X: -3.1 } }, JUMBO: { Jumbo: { OL6: 3, Y: 3.9 } }, // the sixth lineman next to the tackle, the tight end outside him
+  '12': { Ace: {}, Wing: { H: 3.6, Z: 4.6 }, Tight: { X: -3.6, Z: 3.4 }, Doubles: { H: -2.4, _flex: ['H'] }, Trey: { H: 3.6, Z: 4.6, _flex: ['H'] } },
+  '13': { Heavy: {}, Tight: { X: -3.6 } }, JUMBO: { Jumbo: { OL6: 3, Y: 3.9 } }, // the sixth lineman next to the tackle, the tight end outside him
   // two backs: I (fullback straight ahead of the tailback), Offset (fullback a step to the strength), Split (one back each side of the quarterback)
-  '21': { I: {}, Offset: {}, Split: {}, Tight: { X: -3.1, Z: 3.4 } }, '22': { Heavy: {}, Offset: {}, Split: {}, Tight: { X: -3.1 } },
+  '21': { I: {}, Offset: {}, Split: {}, Tight: { X: -3.1, Z: 3.4 } }, '22': { Heavy: {}, Offset: {}, Split: {}, Tight: { X: -3.6 } },
 };
 // The backfield. Where the quarterback and the backs stand comes from how the snap is taken (under center, pistol, shotgun) and the
 // formation: [x, yards behind the ball], before the strong side is applied. Under center the tailback is seven yards deep with the
@@ -245,8 +277,18 @@ function alignDefense(off, def, oc) {
   if (oc.str === -1) for (const e of def) if (e.slot !== 'CB') e.x = -e.x;
   const slot = off.find(e => (e.slot === 'SLOT' || e.slot === 'SLOT2') && !isInline(e)) , n = def.find(e => e.slot === 'NCB' && e.depth > 0), dm = def.find(e => e.slot === 'DIME' && e.depth > 0);
   if (slot && n && Math.sign(n.x) !== Math.sign(slot.x)) { n.x = -n.x; if (dm && Math.sign(dm.x) === Math.sign(n.x)) dm.x = -dm.x; }
+  if (slot && n) n.x = slot.x; // over the slot, wherever the formation put him
+  { const slot2 = off.find(e => e !== slot && (e.slot === 'SLOT' || e.slot === 'SLOT2') && !isInline(e)); if (slot2 && dm) dm.x = slot2.x; } // the dime takes a second slot
   // a tight end split off the line takes his defender with him: the nearest linebacker or safety widens out over him, still close enough to play the run to that side
   for (const te of off.filter(e => e.flex)) { const who = def.filter(e => e.depth >= ON_LINE && e.depth <= 5.5 && ['SAM', 'WLB', 'MLB', 'SS'].includes(e.slot) && !e.out).sort((a, b) => Math.abs(a.x - te.x) - Math.abs(b.x - te.x))[0]; if (who) { who.x = te.x; who.out = true; if (rand() < 0.4) who.depth = 6; } } // sometimes all the way out of the box
+  spaceOut(def);
+}
+// Two men never stand on the same spot. The one who was not sent there for a reason (over a split tight end, after a man in motion)
+// slides a step inside.
+function spaceOut(def) {
+  for (let pass = 0; pass < 2; pass++) { const back = def.filter(e => e.depth >= ON_LINE);
+    for (let i = 0; i < back.length; i++) for (let j = i + 1; j < back.length; j++) { const a = back[i], b = back[j];
+      if (Math.abs(a.x - b.x) < 0.35 && Math.abs(a.depth - b.depth) < 0.6) { const m = (b.out || b.trail) && !(a.out || a.trail) ? a : b; m.x -= Math.sign(m.x || 1) * 0.6; } } }
 }
 // Motion. One man who is off the line of scrimmage goes to a real place before the snap, and the defense has to answer it. In man
 // coverage his defender runs with him, which tells the quarterback it is man; in zone nobody does and the zones bump over.
@@ -257,7 +299,7 @@ function alignDefense(off, def, oc) {
 function sendMotion(off, def, oc, dc, g) {
   oc.mv = null; if (!oc.tags.has('MOTION')) return;
   const sg = e => Math.sign(e.x || 1), skill = off.filter(e => !OL_SLOTS.includes(e.slot) && !['QB', 'RB', 'FB', 'OL6'].includes(e.slot));
-  const taken = (x, me) => skill.some(o => o !== me && Math.abs(o.x - x) < 0.7), spot = (s, me, list) => list.map(v => v * s).find(x => !taken(x, me));
+  const taken = (x, me) => skill.some(o => o !== me && Math.abs(o.x - x) < 0.7) || off.some(o => o.slot === 'OL6' && Math.abs(o.x - x) < 0.7), spot = (s, me, list) => list.map(v => v * s).find(x => !taken(x, me));
   let who = null, kind = null, to = null;
   if (jetAction(oc)) { who = ['SLOT', 'Z', 'SLOT2'].map(s => off.find(e => e.slot === s)).find(Boolean); kind = 'jet'; }
   else if (oc.isRun) {
@@ -284,7 +326,7 @@ function sendMotion(off, def, oc, dc, g) {
   } else if (kind === 'across') { // zone: the nickel bumps over to the side that now has the inside receivers, when the call gets made in time
     const inside = s => { const d = skill.filter(e => !isInline(e) && sg(e) === s); return Math.max(0, d.length - 1); }, n = def.find(e => e.slot === 'NCB' && e.depth > 0);
     if (n && inside(-Math.sign(n.x)) > inside(Math.sign(n.x)) && rand() < TUNE.motionBump * (g && g.chem ? clamp(1 + g.chem[1 - g.poss].D * TUNE.chemD * 4, 0.6, 1.35) : 1)) n.x = -n.x; } // a defense that has played together gets the bump made
-  formRead(off, oc);
+  spaceOut(def); formRead(off, oc);
 }
 
 // The emergency quarterback: when every quarterback is hurt, somebody who is not one has to take the snaps. A club names him;
@@ -461,7 +503,8 @@ function fillSlots(g, s, slots, table, opts = {}) {
   if (chart) for (const [name, slot, x0, d0] of slots) { const l = listFor(opts.keyOf(name, slot, x0, d0)); if (l) { const id = l.find(i => !firsts.has(i) && T_.roster.some(p => p.id === i)); if (id !== undefined) firsts.add(id); } }
   // exhibitions off your chart: each spot's man for the string on the field is spoken for first, so a player listed second at one spot
   // and third at another plays the first of those in the first half and the other after it
-  const preOn = !!(g.pre && chart && !g.preview), prePos = (slot, grp) => grp === 'DB' ? (['FS', 'SS', 'BIGN'].includes(slot) ? 'S' : 'CB') : slot === 'FB' ? 'RB' : grp, preFeat = preOn ? prePlanFor(g.tids[s]).feat : {}, resv = new Map();
+  const preOn = !!(g.pre && chart && !g.preview); if (preOn) opts.ov = null; // (exhibitions go by the strings: a formation sub is for games that count)
+  const prePos = (slot, grp) => grp === 'DB' ? (['FS', 'SS', 'BIGN'].includes(slot) ? 'S' : 'CB') : slot === 'FB' ? 'RB' : grp, preFeat = preOn ? prePlanFor(g.tids[s]).feat : {}, resv = new Map();
   const jn = preOn ? (g.preJn || (g.preJn = {}))[s] || (g.preJn[s] = (() => { try { return defJobs(T(g.tids[s])).n; } catch (e) { return {}; } })()) : null, kc = {}, ki = {};
   if (preOn) for (const [name, slot, x0, d0] of slots) { const k = opts.keyOf(name, slot, x0, d0); kc[k] = (kc[k] || 0) + 1; }
   // a unit you run plays its relay: each job's men in the order and for the time you set
@@ -494,7 +537,8 @@ function fillSlots(g, s, slots, table, opts = {}) {
       if (!lc[k]) { const seen = new Set(), all = [], from = grp === 'DB' ? ['CB', 'NCB', 'FS', 'SS'] : ax !== null && grp === 'DL' && name !== 'ROLB' && name !== 'RE' && name !== 'LE' && name !== 'LOLB' ? [...LINE_SPOTS] : [...LINE_SPOTS, 'MLB', 'WLB'];
         for (const s of from) for (const c of T_.depth[s] || []) if (!seen.has(c.p.id)) { seen.add(c.p.id); all.push({ p: c.p, r: opts.fit(c.p, slot, x, depth, name) + ((T_.yb && T_.yb[c.p.id]) || 0) }); } lc[k] = all.sort((a, b) => b.r - a.r); }
       if (lc[k].length) cands = lc[k]; }
-    if (slot === 'QB' && !g.pre && !cands.some(c => c.p.pos === 'QB' && !used.has(c.p.id))) { let em = rosterOf(g.tids[s]).filter(p => p.pos === 'QB' && !p.injury && !onIR(p) && !T_.roster.includes(p)).sort((a, b) => b.ovr - a.ovr)[0];
+    const seatedQB = slot === 'QB' && plan && plan[name] && plan[name].p.pos === 'QB'; // your chart has already put a healthy quarterback here
+    if (slot === 'QB' && !g.pre && !seatedQB && !cands.some(c => c.p.pos === 'QB' && !used.has(c.p.id))) { let em = rosterOf(g.tids[s]).filter(p => p.pos === 'QB' && !p.injury && !onIR(p) && !T_.roster.includes(p)).sort((a, b) => b.ovr - a.ovr)[0];
       if (!em) { const sq = emergencySquadQB(g.tids[s]); if (sq) { sq.elev = { tid: g.tids[s], wk: state.week, emerg: true }; setTid(sq, g.tids[s]); em = sq; } } // no quarterback left on the 53: the squad's man comes up
       if (em) { T_.active.add(em.id); T_.roster.push(em); if (!g.ps[em.id]) g.ps[em.id] = { fat: 0, snp: 0, last: null }; const c = { p: em, r: slotRating(em, 'QB') }; T_.depth.QB = [c, ...T_.depth.QB]; cands = T_.depth.QB; if (g.pbp) g.pbp.push({ q: g.q || 1, c: Math.max(0, g.clock || 0), t: g.tids[s], dd: '', x: `${pshort(em)} comes in as the emergency quarterback`, s: g.score ? g.score.slice() : [0, 0] }); }
       else { const eq = emergencyPasser(g.tids[s], T_.roster.filter(p => !used.has(p.id) && !(g.out && g.out[p.id]))); // no quarterback left at all: the man the club named takes the snaps
@@ -595,8 +639,9 @@ function offUnit(g, s, pers, call) {
   if (!chart) return done(fillSlots(g, s, slots, OFF_SLOT, { score: rbScore }));
   const shortYd = g.togo <= 2 && (g.down >= 3 || g.ydl >= 98);
   const rbKey = call && call.passDown && hasList(chart, 'RB3D') ? 'RB3D' : shortYd && hasList(chart, 'RBSY') ? 'RBSY' : 'RB';
+  const downJob = name => name === 'RB' ? (call && call.passDown ? 'RB3D' : shortYd ? 'RBSY' : null) : name === 'Y' && oneTE && call && call.passDown ? 'Y3D' : null;
   return done(fillSlots(g, s, slots, OFF_SLOT, {
-    score: rbScore, chart, pkgKeys: [], ov: name => chart && chart.ov ? chart.ov[pers + ':' + name] : undefined, keyOf: name => name === 'RB' ? rbKey : name === 'Y' && oneTE && call && call.passDown && hasList(chart, 'Y3D') ? 'Y3D' : name,
+    score: rbScore, chart, pkgKeys: [], ov: name => { const k = offSubKey(chart, pers, fm, name, downJob(name)); return k ? chart.ov[k] : undefined; }, keyOf: name => name === 'RB' ? rbKey : name === 'Y' && oneTE && call && call.passDown && hasList(chart, 'Y3D') ? 'Y3D' : name,
     rot: key => key === 'RB' ? !!T_.rb2Turn : rand() < rotOf(chart, key),
   }));
 }
@@ -669,6 +714,22 @@ function starterQB(g, s) {
   const e = offUnit(g, s, '11', null).find(x => x.slot === 'QB'); // nobody can play QB: whoever is taking the snaps
   return e ? e.p : null;
 }
+// ---- formation subs: who plays a spot in one look only (chart.ov) ----
+// The key is the look and the spot: '11|Bunch:X' for a formation, 'NICKEL|Wide|R:CB1' for a defensive look ('|P' for a passing-down
+// job). Older saves also have '11:X', every formation of a grouping. A sub is for the job he was given: the one-down men (the
+// third-down back, the pass rushers) still come in on their down, unless they are subbed in that look too. These find the key in force.
+function offSubKey(chart, pers, fm, name, down) { // down: the one-down job that takes this spot on this snap, if any
+  const o = chart && chart.ov, a = pers + '|' + fm + ':'; if (!o) return null;
+  if (down && o[a + down] !== undefined) return a + down;
+  if (!(down && hasList(chart, down)) && o[a + name] !== undefined) return a + name;
+  return o[pers + ':' + name] !== undefined ? pers + ':' + name : null;
+}
+function defSubKey(chart, front, pkg, look, pass, name, slot) {
+  const o = chart && chart.ov, k = defLookKey(front, pkg, look, pass) + ':' + name; if (!o) return null;
+  if (o[k] !== undefined || !pass) return o[k] !== undefined ? k : null;
+  const job = defPassKey(name, slot), r = defLookKey(front, pkg, look, false) + ':' + name;
+  return !(job && hasList(chart, job)) && o[r] !== undefined ? r : null;
+}
 function hasList(chart, k) { return chart.lists[k] && chart.lists[k].length; }
 function userChart(g, s, unit) { if (g.scrim && g.scrim.chart) return g.scrim.chart[unit === 'st' ? 'none' : 'lists'] ? g.scrim.chart : null; const t = T(g.tids[s]);
   if (!(state.settings.autoUser && t.id === state.userTid) && t.dch && !t.dch.auto[unit]) return t.dch; // your own units
@@ -694,7 +755,7 @@ function defUnit(g, s, front, pkg, subRush, bign, look) {
   const fix = u => { for (const e of u) if (e.slot === 'BIGN') e.slot = 'NCB'; return u; }; // he plays the nickel's job
   // coaches keep players in their own rooms: a safety is not a linebacker just because he grades out close
   const DB_POS = { CB: 1, S: 1 };
-  const score = (p, slot) => { const grp = DEF_SLOT[slot][1]; return pkgRoleBias(p, slot, pkg) + (subRush && grp === 'DL' && p.a ? (ea0(p, 'prsh') - 60) * 0.35 : 0) - (grp === 'LB' && p.pos !== 'LB' ? 7 : grp === 'DB' && !DB_POS[p.pos] ? 7 : 0); };
+  const score = (p, slot) => { const grp = DEF_SLOT[slot][1]; return pkgRoleBias(p, slot, pkg) + (subRush && grp === 'DL' && p.a ? (rushOf(p) - 60) * 0.35 : 0) - (grp === 'LB' && p.pos !== 'LB' ? 7 : grp === 'DB' && !DB_POS[p.pos] ? 7 : 0); };
   // how each man fits where this look puts him (see rowFit)
   let high = 0.45; try { high = g.cx && g.cx[s] && g.cx[s].dt ? g.cx[s].dt.high : defTend(T(g.tids[s])).high; } catch (e) { high = 0.45; }
   const fit = (p, slot, x, depth, name) => rowFit(p, slot, x, depth, seatKey(name, front, pkg), high), reps = (slot, x, depth, name) => rowReps(slot, x, depth, seatKey(name, front, pkg));
@@ -703,10 +764,9 @@ function defUnit(g, s, front, pkg, subRush, bign, look) {
   // your chart: every spot is a role you filled once. On passing downs in sub packages the pass-down version of a role takes over if you
   // named one. An override puts one man at one spot in one look.
   if (bign) { layout = packageLayout(front, pkg, look); } // on your chart a big nickel is whoever you put in the nickel role
-  const lk = defLookKey(front, pkg, look, subRush);
   // a pass-down job with fewer men named than it has spots falls back on the regular job's order for the rest
   const lists = Object.create(chart.lists), ch = { lists, rot: chart.rot, ov: chart.ov, auto: chart.auto, staff: chart.staff };
-  return fix(fillSlots(g, s, layout, DEF_SLOT, { score, fit, reps, chart: ch, pkgKeys: [], rotKeyOf: () => '-', ov: name => chart.ov ? chart.ov[lk + ':' + name] : undefined,
+  return fix(fillSlots(g, s, layout, DEF_SLOT, { score, fit, reps, chart: ch, pkgKeys: [], rotKeyOf: () => '-', ov: name => { const l = layout.find(r => r[0] === name), k = defSubKey(chart, front, pkg, look, subRush, name, l && l[1]); return k ? chart.ov[k] : undefined; },
     keyOf: (name, slot, x, depth) => { const role = defRoleKey(name, slot, x, depth, front, pkg);
       if (subRush) { const k = defPassKey(name, slot); if (k && hasList(chart, k)) { const kk = '~' + k + ':' + role; if (!lists[kk]) lists[kk] = [...chart.lists[k], ...(chart.lists[role] || []).filter(id => !chart.lists[k].includes(id))]; return kk; } }
       return role; } }));
@@ -773,6 +833,17 @@ function avgMan(g, spot) {
   return c[key] = { id: -9, a, m, spot: key, pos: pool[0].pos, pb: 96 };
 }
 function avgEnt(g, e) { const p = e && e.p ? avgMan(g, e.p.spot) : null; return p ? Object.assign({}, e, { p, pen: 0, bust: false }) : null; }
+// how far he is above or below an ordinary man at the job in a skill that only bends another one (Zone Feel, Ball Tracking): zero on average, by design
+function rangeMod(e) { return modOf(e, 'zone') * 0.5 + modOf(e, 'spd') * 0.3 + modOf(e, 'pur') * 0.2; } // how much field a deep safety covers: his eyes, his legs, his angle
+function chaseMod(e) { return modOf(e, 'pur') * 0.75 + modOf(e, 'spd') * 0.25; } // getting to the ball: the angle he takes and the legs to finish it
+function spaceOf(g, e) { return SPOTS[e.spot] && SPOTS[e.spot].t.spc !== undefined ? ea(g, e, 'spc') : ea(g, e, 'rbk'); } // blocking on the move, for a man whose job has it
+function modOf(e, k) { const p = e && e.p, S = e && SPOTS[e.spot]; return p && p.a && p.a[k] !== undefined && S && S.t[k] !== undefined ? (p.a[k] - tMean(S.t[k])) * TUNE.spread : 0; }
+// how good a rusher he is, hands and feet together: what counts once he is on the quarterback
+function rushQ(g, e) { return ea(g, e, 'hfi') * 0.5 + ea(g, e, 'rft') * 0.5; }
+// a feel for zones: worth most underneath, where there are windows to sit down in, and less deep, where it is a race
+function zoneFeel(e, band) { return soft(modOf(e, 'zfl'), TUNE.zoneCap) * TUNE.zoneFeel * (band === 'D' ? 0.3 : band === 'I' ? 0.5 : 0.55); }
+// the chance he gets under a deep ball that is within reach (an ordinary man: half of them)
+function trackOdds(e) { return 1 / (1 + Math.exp(-(modOf(e, 'trk') * TUNE.trackSkill + modOf(e, 'spd') * TUNE.trackSpeed))); }
 // catch radius, in inches over a six-foot man with 32-inch arms and an ordinary leap: height, arms, and how high he gets
 // up: how much of a jump ball this throw is (0 a slant in traffic, 1 a fade or a deep ball). Reach counts everywhere, less underneath.
 function radius(g, e, up) {

@@ -207,8 +207,8 @@ Shared pools per side of the ball (every defender has every defensive attribute,
 - **Passing:** Short Accuracy · Deep Accuracy · Arm Strength · Processing (speed of read) · Decision-Making (risk) · Pocket Presence · Throw on the Run
 - **Ball carrying:** Vision · Elusiveness · Contact Balance · Ball Security
 - **Receiving:** Route Running · Release · Hands · Contested Catch
-- **Blocking:** Pass Block · Run Block (zone vs. gap fit comes from Agility vs. Strength) · Blocking Awareness (blitz/stunt pickup, combo climb timing)
-- **Defense:** Pass Rush · Block Shedding · Tackling · Ball Stripping · Play Recognition (universal counter to PA/draw/screen/RPO/trickery/boot) · Man Coverage · Zone Coverage · Press · Ball Skills
+- **Blocking:** Pass Block · Kick Slide (§80) · Run Block (zone vs. gap fit comes from Agility vs. Strength) · Blocking Awareness (blitz/stunt pickup, combo climb timing)
+- **Defense:** Hand Fighting · Rush Footwork · Blitz Timing (§80; once one Pass Rush rating) · Block Shedding · Tackling · Ball Stripping · Play Recognition (universal counter to PA/draw/screen/RPO/trickery/boot) · Man Coverage · Zone Coverage · Press · Ball Skills
 - **Kicker:** Kick Consistency · Comfort Range · Range Falloff · Trajectory
 - **Punter:** Punt Distance · Directional Placement · Hang Time · Spin Control
 - **Trenches:** assignment-based (count → assign 1v1/double/combo-climb/unblocked → resolve); see PLAYBOOK_SPEC 0a
@@ -245,8 +245,8 @@ Three distinct layers: a **rulebook** every coach obeys, visible **tendencies** 
 | Quarterbacking | Short/Deep Accuracy, Processing, Decision-Making, Pocket Presence, Throw on the Run | OC |
 | Ball Carrying | Vision, Elusiveness, Contact Balance, Ball Security | OC |
 | Receiving | Route Running, Release, Hands, Contested Catch | OC |
-| O-Line | Pass Block, Run Block, Blocking Awareness | OC |
-| Pass Rush | Pass Rush, Ball Stripping | DC |
+| O-Line | Pass Block, Kick Slide, Run Block, Blocking Awareness | OC |
+| Pass Rush | Hand Fighting, Rush Footwork, Blitz Timing, Ball Stripping | DC |
 | Run Defense | Block Shedding, Tackling, Play Recognition | DC |
 | Coverage | Man, Zone, Press, Ball Skills | DC |
 | Specialists | All K/P attributes | STC |
@@ -1554,6 +1554,67 @@ Not decided: whether a coordinator should call a look less when his men grade po
 
 **Checked, the same 8 leagues on the committed code and on this** (league generation draws the same numbers, so the pairs hold): 22.65 to 22.47 points a team-game (-0.18, standard error 0.21); 4.48 a carry both; passes 6.28 to 6.24 yards; sacks 6.5% to 6.7%. A save from the committed code loads and plays two seasons; three seasons with offseasons run clean.
 
+## 76. Engine audit fixes: losses on runs, bootlegs, safety blitzes, spacing
+
+An audit forced every option and combination through the engine (about 1.85 million snaps; the harness checks every snap: eleven a side, routes for every receiver, no blocker or defender on two men, box scores that add up). Nothing crashed. These were wrong and are fixed:
+
+- **Runs lose yards.** A man who got into the backfield was meant to meet the back behind the line, but the run started at the line and only ever moved forward, so every backfield tackle was moved up to it: no run ever lost a yard and run TFLs were never credited. Now the back is met where the man got to: usually at the line or a yard deep, sometimes deeper (`TUNE.tflShallow`, `tflDeep`), and a run loses at most five yards (`tflMax`). A reverse the defense reads is met one to four yards deep (`revRead`). The back carries a little more after first contact (`runAfter` 0.3 to 0.6) so a carry is worth what it was. The play-by-play reads "for a loss of 3 yds".
+- **Bootlegs roll somewhere.** A pass never had a side, so on a boot the quarterback did not read the side he rolled to first and the end on that side never mattered. A boot now rolls to the strength, where its routes flood. The end on the rollout side is the backside of the run fake: if he stays home he is waiting for the quarterback (`bootHome`); the end across the formation chases and is late (`bootChase`).
+- **A safety blitz rotates the coverage.** A safety coming out of a two-deep shell left his half of the field empty. Now the other safety spins to the middle: Cover 2, Tampa 2 and Cover 6 become Cover 3, 2-man becomes Cover 1. When the last safety comes (the goal-line package has one) it is Cover 0. The goal-line package no longer calls a two-deep shell, and its one safety is the deep middle in Cover 3.
+- **Nobody stands on top of anybody.** In Tight from 12, 13 and 22 personnel the split end lined up on the H tight end; he is now outside him (-3.6). In Wing the flanker moves out past the wing, and the 11 Bunch puts the slot outside the tight end. The nickel lines up over the slot (and a dime over a second slot), a man in motion is not sent onto the sixth lineman, and two defenders off the ball never share a spot (`spaceOut`).
+- **A simplified call keeps a concept.** When a young quarterback's shot is turned into a dropback (or a flea flicker trimmed into a shot), the play is drawn from that kind's book instead of falling back on generic routes.
+
+| | Before | Now |
+|---|---|---|
+| Runs that lose yards | 0% | about 10% (average 2.3, worst 5) |
+| Runs for no gain | 18% | about 9% |
+| Yards a carry | 4.51 | 4.50 |
+| TFLs a team-game (with sacks) | 2.7 | 5.3 |
+| Bootleg sacks | 6-8% | about 8% |
+| Points a team-game | 22.4 | 22.7 |
+
+(Five seeded 200-game samples each.) Still open, for the playbook work: a check at the line (a hot throw, a run turned into a pass) throws generic routes rather than a play from the book; a concept's edge against a coverage comes from its hand-set numbers, not its routes; who pulls on a gap run barely changes the result; the named-pressure path (`dc.plan.rush`, `dc.plan.gap`) works but nothing calls it yet.
+
+## 77. Trick plays
+
+A gadget used to be one of two plays: a reverse or a flea flicker. A trick play is now a way the ball changes hands, dressed as a run or a screen, and there are ten of them:
+
+| Trick | What happens | Run or pass |
+|---|---|---|
+| Halfback pass | the back takes a toss or a handoff toward the edge, pulls up behind the line and throws | pass |
+| Reverse pass | a run one way, a reverse coming back, and the receiver on the reverse throws | pass |
+| Double pass | the quarterback tosses it backward to a receiver behind the line, who throws downfield | pass |
+| Flea flicker | the back takes the handoff and pitches it back; the quarterback throws deep | pass |
+| Screen flicker | a lateral to the back, thrown back across to the quarterback, who throws deep | pass |
+| QB throwback | the ball goes to someone else and the quarterback slips out the other way for the throw back | pass |
+| Hook and lateral | a hook route caught and pitched at once to a man running past | pass |
+| Reverse | the flow one way, a receiver bringing it back | run |
+| Double reverse | a reverse, and a second one back again | run |
+| Statue of Liberty | the quarterback holds it up to throw; the back takes it out of his hand and runs the other way | run |
+
+**Calling.** A gadget is called as often as before (`ot.trick`). A play caller carries a few tricks of his own (`trickBook`, until the live playbook gives every coach a collection); the call picks one he carries that the grouping on the field can run (`trickFits`: a back to toss to, receivers for a reverse, a quarterback off the ball to throw back to). Everyone still has the reverse and the flea flicker. A call can name who throws, who catches, the route and the protection (`oc.trick`); without it the staff picks from who is on the field: the receiver who can throw for a reverse pass or a double pass, the best deep man to throw to, the fastest man to trail a hook.
+
+**Runs** go through the run engine as the reverse always has: the end the play comes back to has to chase the flow. A double reverse has to fool both ends (the second read, when missed, is a bigger loss), and the Statue sells a pass. Every exchange can go on the ground.
+
+**Passes** (`trickPass`): every exchange can be dropped (a handoff least, a toss more, a lateral thrown across the field most); rushers who chase the look give the thrower time, and the trick takes time to develop (2 to 3.6 seconds), so a rush that does not chase can run it down; the man on the target and the safety over him either believe the look or stay home, and that is most of how open the target is; then the throw is the ordinary throw (`throwBall`). A back or receiver throwing has a hidden arm (`trickArm`): most throw like what they are, a few threw in school and still can. Passing stats go to whoever threw it.
+
+Forced in real games (400 snaps each, first and second down from a team's own 15 to the opponent's 20, against the league):
+
+| | Yards a play | Complete | Big plays | Lose yards | Turnovers |
+|---|---|---|---|---|---|
+| Flea flicker | 15.3 | 56% | 47% | 2% (13% sacked) | 5% |
+| Halfback pass | 11.8 | 44% | 37% | 14% | 8% |
+| Screen flicker | 11.4 | 50% | 38% | 3% (19% sacked) | 8% |
+| Double pass | 11.1 | 40% | 35% | 10% | 7% |
+| Hook and lateral | 10.6 | 69% | 22% | 0% (12% sacked) | 5% |
+| Reverse pass | 9.3 | 45% | 33% | 25% | 5% |
+| QB throwback | 5.1 | 40% | 17% | 18% | 6% |
+| Reverse | 4.7 | | 23% | 33% | 3% |
+| Statue of Liberty | 4.5 | | 16% | 30% | 2% |
+| Double reverse | 3.5 | | 23% | 46% | 3% |
+
+Every snap passed the audit's checks and every box score added up. **Checked, the same league with the callers carrying only the reverse and the flea flicker against all ten** (500 games each): 22.39 to 22.66 points a team-game, 4.20 to 4.26 a carry, 67.3% complete both; tricks are 0.3% of snaps either way.
+
 ## 78. The depth chart, one position at a time
 
 The page showed every job, every man, a drawing of the field and a card at once, and buried the one decision being made. It is now a menu and two lists (`js/depthpage.js`).
@@ -1561,6 +1622,247 @@ The page showed every job, every man, a drawing of the field and a card at once,
 - **The band is the menu.** The position's name opens every position your system uses, by side and group; the arrows step through them. A position short of a man says so.
 - **Your order on the left, every man on the team on the right, best fit first.** The ranking is the staff's own (`staffRead`; `jobValue` for the kicking units), then the other side of the ball, then whoever cannot play there. Each row is a large name, his position, his level at this job, and a note only when it matters: hurt, sitting, new to the job, starting somewhere else.
 - **Drag to order.** Right to left puts him in, within the left reorders, off the left (or ×) takes him out. A mouse drags from anywhere on the row; a finger from the grip or the number, or after holding the row, so a swipe still scrolls. A click on a name opens his card.
+- **A field under the chart** (`fieldHTML`): mowed grass (a fine blade texture that also shows through the paint, soft stripes, five-yard lines, hashes, sideline marks, numbers, the ball on the 25) with the eleven the game would line up (`dcLineup`) in any look your coach uses that has this position, picked with the arrows or the menu. Every man is a disc like the staff page's: the club's leather, stitched, in a steel rim; the position on screen has the bright rim and a soft glow. No bright broadcast lines, outlined lettering or icons: the user found the first version (jerseys, a blue line) cartoony. A one-down job is drawn on that down. Click a disc to go to that position, a name for his card. It redraws after every drag and takes whatever height the list leaves. Hide folds it away. On a phone only the men at the position on screen are named. No field for special teams or the practice order.
+- **Formation sub** (the switch over the chart; `subView`, `setFormSub`): with it on, the list is who plays this position in the look on the field, and a man dragged onto a spot takes it in that look only. The man he lands on is the one who comes off (a second man at the job is held where he is). Everyone else's order is untouched; × puts it back; the look menu, the disc and the row carry a gold mark. Subs live in `dch.ov`: `11|Bunch:X` for a formation, `NICKEL|Wide|R:CB1` for a defensive look (`|P` for a passing-down job); `11:X` from older saves still means every formation of the grouping. `offSubKey` / `defSubKey` find the one in force for the engine and the page alike. A sub is for the job he was given: the third-down back and the pass rushers still come in on their down unless they are subbed too, and a defensive sub now holds on passing downs where no such job has the spot. He plays every snap of the look, with no rotation; hurt, your order takes over. Exhibitions ignore subs. The first sub takes the side over from the staff, as any drag does.
+  Checked: six games with four subs set, each man in on every snap of his look (87 of 87 at X in 11 Trey) and not in the others beyond his usual turn; with no subs, 27 seeded games identical to the old engine, and the same with an old-style placement.
+- **A tile is two lines** (three on a tablet or a phone): name, position and level; then age, height, weight, morale, condition, playbook and chemistry; stars and his top three skills beside them.
 - **Everything else is behind More:** the practice order, how much the next man plays, the green dot, the emergency quarterback, handing the side back to the staff.
 
-Gone from the page: the field drawing and placing a man for one look only (placements in an older save still play; More clears them), sitting a man (one already sat can be put back from his row), "if he goes down", the copy buttons between the game and practice orders, and exhibition minutes job by job (each man's card still has Normal, Feature and Hold out).
+Gone from the page: sitting a man (one already sat can be put back from his row), "if he goes down", the copy buttons between the game and practice orders, and exhibition minutes job by job (each man's card still has Normal, Feature and Hold out).
+
+## 79. Zone Feel, Ball Tracking and scramble chemistry
+
+A receiver's score for getting open was nearly the same mix against man and zone, so nobody could be a zone beater; nothing covered finding a deep ball; and a scramble drill was almost all luck. Two ratings and one use of a number the game already had, for backs, receivers and tight ends.
+
+- **Zone Feel** (`zfl`, technique) bends route running against zone (`zoneFeel`): most underneath, about a third of route running's weight deep. It has its own limit (`TUNE.zoneCap`), so it neither eats route running nor is eaten by it. Option routes read it too.
+- **Ball Tracking** (`trk`, technique) is its own step in `throwBall`. From 15 yards, fully from 20, a ball is on the money, within reach or gone. The throw decides which; the receiver gets to the ones within reach (an ordinary man half of them, with a little help from speed). A ball he had to go and get costs him a step after the catch.
+- **Deep accuracy** had been swallowed by the limit on a pair's combined edge downfield: a better deep passer threw more shots and completed no more of them. It now also counts on its own there (`TUNE.deepTouch`), against the average starter.
+- **Scramble chemistry** replaces route running in the scramble drill (`scrChem`), and decides how truly the quarterback sees who came open (`scrSee`). Backs and short outlets feel half of it. A pair is never worse than 35 points under a settled one.
+
+Both ratings are measured against an ordinary man at the same job (`modOf`), so the average player changes nothing. They follow routes and hands only a little (`ensureFeel`); a young man starts short of what he is still expected to learn, or the league would creep up year by year; older saves get them on load, the same answer every time.
+
+**Checked.** Old engine and new on the same leagues, 675 games each: 22.21 to 22.47 points a team-game, 7.54 to 7.64 a throw, 62.6% to 63.1% complete, 2.32% to 2.40% intercepted, 4.68 to 4.59 a carry.
+
+| For a 30-point gap | Effect |
+|---|---|
+| Zone Feel, a whole receiving group | about 2 points a game (route running about 3; noise about 0.9 on each) |
+| Ball Tracking, on identical deep throws | 31.3% to 37.9% complete, 2.4 yards a throw; nothing on shorter ones |
+| Deep accuracy, on identical deep throws | gap was 3.2 points of completion, now 8.0 |
+| Contested catch, on identical deep throws | 2.8 before, 2.6 now |
+| Throws after an escape: chemistry 95, 81, 50 | 52%, 52%, 50% before; 59%, 53%, 40% now |
+
+## 80. The pass rush: hands, feet, blitz timing and the kick slide
+
+One Pass Rush rating was 55% of both the speed rush and the power rush, so every good rusher was good at both, an edge won with speed on 85% of his snaps, and a blitzer had no say in whether he came free. Pass Rush is now Hand Fighting (`hfi`) and Rush Footwork (`rft`); men who come from depth have Blitz Timing (`btm`); blockers have a Kick Slide (`ksl`) beside Pass Block.
+
+| Rush | Rusher | Blocker |
+|---|---|---|
+| Around him | 45% footwork, 25% burst, 20% agility, 10% hands, length | 60% kick slide, 25% agility, 15% blocking awareness, length |
+| Through him | 55% strength, 30% hands, 15% burst, mass | 50% strength, 50% pass block, mass |
+| Off his hands | 60% hands, 20% agility, 20% footwork, length | 70% pass block, 15% strength, 15% agility, length |
+
+- **He mixes them** (`rushMix`), the best one most, and **the blocker leans toward the one he sees most** (`TUNE.rushLean`), so a second good rush is worth something. Over the center, and for a blitzer up the middle, there is little corner to run around.
+- **Blitz Timing** decides whether he comes free, against the blocker's awareness and the quarterback's processing; good timers are sent more often; on a run it hits the gap as it opens. Play Recognition was deliberately left out of it. Once he is picked up he rushes with his hands and feet like anyone else.
+- **Stunts and slants:** the looper's footwork counts against the two blockers' awareness, beside the line's chemistry. Footwork also keeps a rusher in his lane against a quarterback trying to get out.
+- **Counter pulls the tackle as well as the guard.** He wraps to the linebacker if his feet get him there in time (`TUNE.wrapTime`).
+- **Where the numbers come from** (`ensureRush`): hands and feet are split out of the old single roll and still average it, the quick leaning to feet and the strong to hands. Blitz Timing is a man's own. Kick Slide follows Pass Block and agility part of the way. Older saves convert on load, the same answer every time; starters' overalls move 0.3 or less on average, 2 at most.
+
+**Checked,** old engine and new on the same leagues, 1,000 games each: sacks 2.68 and 2.68 a team-game, points 21.6 and 22.0, completions 61.6% and 62.0%, yards a carry 4.52 and 4.56.
+
+| For a 30-point gap, better side / worse side | Effect |
+|---|---|
+| Old Pass Rush, whole line | pressure 42% / 30% |
+| Hand Fighting and Rush Footwork together | pressure 47% / 32% |
+| Hand Fighting alone; Rush Footwork alone | 41% / 36%; 41% / 35% |
+| Rush Footwork on stunts | won 24% / 17% |
+| Blitz Timing | blitzers free 20% / 11% |
+| Pass Block alone; Kick Slide alone | pressure allowed 36% / 42%; 35% / 43% (old Pass Block 31% / 46%) |
+| Counter, called often | 4.64 yards before, 4.65 now |
+
+## 81. Anticipation, Block in Space, Pursuit, and what each position is worth
+
+An audit of every rating at every position, on real simulated games: which ratings the engine reads in which situation, what each one moves, and what each position is worth to a team.
+
+**Three new ratings.** Each leads one moment and is always joined by the physical tools that moment needs. Each took its job away from a rating that had been doing it by default, and is rolled mostly apart from a man's overall quality.
+
+| Rating | Who | Where it plays | Joined by |
+|---|---|---|---|
+| Anticipation Throws (`ant`) | QB | The ball leaves before the break and the window plays bigger, on routes that break. Capped by the receiver's routes and their chemistry. If he misread the coverage there is no head start, and more interceptions | Processing gets him to the man, accuracy puts it there |
+| Block in Space (`spc`) | OL, TE, FB, RB | Climbing to linebackers, pulling, wrapping on counter, kicking out, leading screens | Agility, speed, strength, Run Block |
+| Pursuit (`pur`) | Everyone on defense, most for LB and S | When linebackers and safeties arrive, running down breakaways, backside chase, second man in after the catch, scrambles and screens, tackle totals | Speed, burst, then Tackling to finish |
+
+**Gaps the audit found, and what changed**
+- **Pursuit was dice.** Safeties showed up at a random depth and only the fastest man's speed mattered once a runner was loose. Both now depend on who they are.
+- **Double teams** gave the same bonus whoever the second man was. His Run Block and Strength count now.
+- **Decision-Making** only punished quarterbacks below average. It now cuts interceptions both ways, judges windows, and decides more of the throwaways.
+- **Vision** barely mattered. Finding the lane, the cutback and the gap now moves a carry by about 0.3 yards, up from 0.2.
+- **Linebackers in coverage** were softened so much that a good one and a bad one were the same. The job is still open by design; the man now counts.
+- **A safety's range** (Zone, Speed, Pursuit) decides how much help he gives over the top and whether he gets to a deep ball that is up for grabs.
+- **Screens** ignored the quarterback. A bad ball can now fall incomplete.
+- **Sacks** belonged to whoever beat his man. `TUNE.cleanup` of the time he flushes the quarterback into somebody else.
+- **The end man against the run.** An edge setter is alone out there with his blocker, so that matchup counts for more (`TUNE.edgeSet`), and the same is true of the rush (`TUNE.edgeRush` wide, `TUNE.inRush` inside).
+
+**Defenses play whoever is beating them** (`passThreat`). They used to call the same shells against the best passing game in the league as against the worst, so a hot offense had no ceiling. Now the offense's yards a throw and yards a run, this season (older games fade) and more with every snap today, decide how scared a defense is of the pass. Scared, it sits in two-deep shells with its eyes on the receivers and its linebackers are late to the run; unafraid, it crowds the box. It cannot take both away, so a balanced offense is hard to play. It works from results, never from ratings, so a breakout takes a few weeks to be believed. Settings: `respShell`, `respOpen`, `respRun`, `respPrior`.
+
+**Offenses protect against a man on a record pace** (`hotRush`). Without it one man in a good spot could run away with 30 sacks. Past `TUNE.hotSack` a game, the line slides his way, the back chips him and his own blocker is ready for him, which leaves his teammates one on one. It works from this season's sacks, never from ratings (`TUNE.hotHelp`). A sack now always counts as a pressure for the man who gets it.
+
+**Flat coaching bonuses cut.** Pass Design against Coverage Design made every receiver more open on every play and was a fifth of the gap between clubs' yards a throw. It is worth half what it was, protection against pressure a bit over half.
+
+**Big years are rare on purpose.** A 20-sack man or a 5,000-yard passer should be the story of a season, not its usual leader. Checked by how often it happens over sixteen full seasons, not by the average leader alone.
+
+**Clubs draft for position too** (`draftPremium`, `DRAFT_PREM`). A board used to compare every man only with starters at his own job, so a guard went as high as an edge rusher and fullbacks went in the first round. Between men with the same grade, the job worth more now goes first. Over about 30 drafts in full test leagues, edge rushers and ends went from 8% of first-rounders to 15% and guards from 8% to 3%; tackles stayed at 8%, short of the 14% in real drafts. Fullbacks no longer go in round one.
+
+**Talent holds over time.** Eight leagues, four seasons each, old engine against new: starters at each position moved by less than chance would (half a point or so), players at 80+ stayed around 205 to 220 and at 85+ around 71 to 80. Quarterbacks dipped half a point in the new runs, but growth, aging and draft classes all measure the same as before.
+
+**What a position is worth.** Important positions in the real game should matter more in the games themselves, not only in the prices. The quarterback stays far ahead; edge rushers, receivers, corners and tackles come next; the interior line, safeties and linebackers after that; backs, tight ends, the kicker and the fullback last. That was the aim; the table shows how close it came. Ratings also keep a little more of their gap on the field (`TUNE.spread` .50 to .62), so a better roster pulls away more. Linebackers and backs had been worth far too much a man, edge rushers and tackles too little. Trade values (`DERIVED.val`) and pay (`SPOTS.sal`) were moved to match.
+
+Points a game for the whole group being two steps better on everything, and per man, on the final engine (1,800 games, about ±0.7 a group). ATTRIBUTES.md has every rating.
+
+| Position | Group | Per man |
+|---|---|---|
+| Quarterback | 12.9 | 12.9 |
+| Running back | 4.1 | 4.1 |
+| Receivers (3) | 11.0 | 3.7 |
+| Edge rushers (2) | 7.2 | 3.6 |
+| Linebackers (2) | 6.6 | 3.3 |
+| Cornerbacks (3) | 9.6 | 3.2 |
+| Interior defensive line (2) | 5.8 | 2.9 |
+| Tackles (2) | 5.0 | 2.5 |
+| Safeties (2) | 5.1 | 2.5 |
+| Guards and center (3) | 5.8 | 1.9 |
+| Tight ends (2) | 3.8 | 1.9 |
+| Kicker | 1.6 | 1.6 |
+| Fullback | about 0 | |
+
+Still off: a running back is worth more a man than he should be, because one back carries the whole job. His price (`DERIVED.val`, `SPOTS.sal`) stays low.
+
+**Small on purpose:** Blitz Timing. A linebacker with 24 points more of it comes free on 18.8% of blitzes against 14.2%, but nobody blitzes often enough for that to move a score much. Decision-Making moves interceptions (2.0% against 2.6%) more than points.
+
+**Realistic totals,** league leader on average, eight seasons before and sixteen after:
+
+| | Before | Now | Real 2025 |
+|---|---|---|---|
+| Passing yards | 5,306 | 4,832 | 4,707 |
+| Seasons with a 5,000-yard passer | 6 of 8 | 5 of 16 | |
+| Rushing yards | 1,675 | 1,594 | 1,621 |
+| Receiving yards | 1,699 | 1,621 | 1,793 |
+| Sacks | 18.1 | 17.2 | 23.0 (next 16.5) |
+| Seasons with a 20-sack man | 3 of 8 | 1 of 16 | |
+| Interceptions | 6.4 | 6.8 | 7 |
+| Tackles | 163 | 164 | 183 |
+| Clubs with 12+ wins a year | 7.3 | 5.9 | about 7 |
+
+League averages now: 21.8 points a team, 64.9% completions, 7.0 yards a throw, 4.4 a carry, 2.5 sacks a team a game. The gap between good and bad clubs is still a little narrow.
+
+**Old saves** convert on load (`ensureSpace`), the same way every time: the new ratings come from the tools they lean on plus a man's own spread. Overall ratings move under a point for most starters, three at most (weights version 11).
+
+## 82. The coaching staff, weekly preparation, practice and how players grow
+
+Four systems rebuilt together, because each one feeds the next. The old coach ratings (the six Design ratings, Creativity, Evaluation, Motivation) are gone. **No rating makes plays:** a playbook is the collection each coach brings.
+
+### What each coach is rated on
+
+| Coach | Rating | Its one job |
+|---|---|---|
+| Head coach | Game Management | Clock, timeouts, fourth downs, and the share of the halftime notes that reaches the players |
+| | Team Building | How fast new players fit in with the men around them |
+| | Running Practice | How good a week of practice is for everyone |
+| | Discipline | Roughness, taunting and the other fouls of temper |
+| Coordinators | Knowledge | Mental growth on his side, notes at halftime, and cover for a head coach who is weak on game day (35% of the gap) |
+| | Running Camp | The playbook by the opener, new positions, early rust, late arrivals |
+| | Gameplanning | How many of the opponent's core plays everyone is ready for |
+| Specialists | Film Study | How many of the opponent's looks his part of the game is ready for |
+| | Adjustments | Problems he spots in the first half |
+| | Running Drills | Technical growth in the skills his part of the game uses, whatever string a man is on |
+| Position coaches | Technique Coaching | Technical growth in his room |
+| | Unit Cohesion | How far his room's chemistry can go |
+| | Accountability | Blown assignments and flags before the snap |
+| Whoever calls plays | Play Calling | The right call |
+
+Special teams and strength coaches keep the ratings they had. A promoted coach's new ratings are about half tied to his old ones, and his style bends them. A man who goes back down gets his old ratings back.
+
+### Being ready for a play (js/prep.js)
+
+- Every snap, each man is **ready or not** for what the other side is running. He is ready when he knows both the play and the look it came from.
+- What he knows comes from four places: the coordinator's core plays (everyone on that side), the specialists' looks (their part of the game), his own film (Preparation, drawn at random each week, weighted toward what the opponent runs most), and what he has now seen four times today.
+- Being ready is a **head start**, never a penalty for the man who is not: he reads the run sooner, fills sooner, has less distance to make up in coverage, picks up the stunt, bites less on a fake. It is measured from what an ordinary week gives, so the league's scoring does not move.
+- **Halftime:** the specialists and the coordinator bring notes on what hurt, the head coach gets a share of them across (30%, 60% or 90% for a poor, average or great one), and those plays go on everyone's list for the second half.
+- What a club shows is remembered by opponents and fades with time, so a new look is worth something until it is on film.
+
+Share of snaps a man is ready for, first half then second:
+
+| Staff and players | Defense | Offense |
+|---|---|---|
+| All poor (35, Preparation 40) | 25%, 32% | 30%, 40% |
+| Average | 51%, 57% | 59%, 68% |
+| All great (80, Preparation 80) | 69%, 80% | 82%, 88% |
+
+A defense that is always ready is worth about 8 points a game over one that never is, an offense about 4. By position, always against never: linebackers 2.9, corners 2.5, the offensive line 1.9, quarterback 1.5, edge 1.5, receivers 1.4, safeties 1.4, running back 0.7, tight ends 0.5, interior line 0.3.
+
+**Extremes flatten out.** A coach's game-day rating goes through `onSunday`: the first steps above ordinary are worth the most, so a staff of 92s is not twice a staff of 73s.
+
+### Practice
+
+First team, second team and third team get set amounts of work (1, 0.5, 0.15), the same for every club. Each week is scored against the man's own standard: his Discipline, the head coach's Running Practice, a respected veteran in his room, and whether he knows the playbook. Talent and Passion are not in it. A score still moves him by up to three points on game day.
+
+### How players grow (js/develop.js)
+
+- **Room to grow** is still decided at birth, and the league gains about as much as it loses each year. Coaches, games and practice decide who gets it.
+- **Four needs,** uneven and hidden: games, practice, coaching, his own work. Each is fed by what is really happening to him. His character leans them a little, never enough to read him from it.
+- **Growth is stored and then clicks,** technical and mental together, each skill at its own pace.
+- **Hidden upside:** about a quarter of young players have more in them than anyone knows. Only a moment that suits his main need opens it, and only when he is well fed: winning a job, a great game, a camp battle, a month of great practices, a new position coach, a second year with a good one, a contract year, a summer with the veterans in his room, a summer with a private coach. It is gone after 27.
+- **Who teaches what:** technical skills are the position coach (58%) and the specialist's drills (42%), mental skills the coordinator, the body the strength coach, kicking the special teams coach.
+- **The offseason** is one flavor for everyone: his body, his own work, and what sank in last season. The two summer events only open hidden upside.
+- **Aging** runs on Durability, not Passion. Each skill fades at its own rate.
+
+Overall gained in the first four years (the same rookies under each staff):
+
+| | Poor staff | Average | Great |
+|---|---|---|---|
+| Everyone | +3.2 | +4.6 | +6.2 |
+| Coaching barely matters to him | +3.4 | +3.9 | +4.3 |
+| Needs coaching most, with hidden upside (about 1 in 17) | +1.8 | +5.9 | +10.3 |
+| Hidden upside opened within five years | 24% | 46% | 66% |
+
+For 56% of players the gap between a poor and a great staff is under 3 points; for 18% it is 6 or more. No single leap is more than about 16 points (`UPSIDE.most`).
+
+**Coaches** improve when young and slip when old, but not on average: clubs keep the good ones, so any drift upward would creep through the whole league.
+
+### How it holds up
+
+Six leagues of about twelve seasons each, two leagues with extreme staffs, and twenty separate full seasons:
+
+| | New system | Real football |
+|---|---|---|
+| Players 80+ in the league, first year to last | 192 to 191 (high of 208) | |
+| Players 85+ / 90+ | 62 to 70 / 15 to 19 | |
+| Average coach rating | 54.5 to 57.5, then level | |
+| Record one year against the next | .34 | .35 |
+| Playoff teams that make it back | 57% | 57% |
+| Spread of wins (standard deviation) | 3.0 | 3.1 |
+| Clubs with 12+ wins / 4 or fewer | 5.6 / 3.2 | 7.2 / 4.7 |
+| Points a team | 21.5 | about 22 |
+| Passing leader, 5,000-yard seasons | 4,714, 2 in 20 seasons | |
+| Sack leader, 20-sack seasons | 16.9, 2 in 20 seasons | |
+
+What a rating is worth on Sunday, for a 30-point edge at every job that has it (points a game, ±0.1): Accountability 1.4, Gameplanning 1.3, Play Calling 1.2, Film Study 1.0, Conditioning 0.7, Game Management 0.5, Discipline 0.4, Knowledge 0.4, Adjustments 0.2, special teams 0.2. A team's own Preparation is worth 2.0. The rest (Running Practice, Running Camp, Running Drills, Technique Coaching, Unit Cohesion, Team Building) pays off over weeks and years.
+
+Extremes: clubs given a staff of 92s at every job won about 13 games a year with ordinary players, clubs given 20s about 3. No real staff gets near either: the best club's staff averages about 61 (never above 65) and the worst about 52. Perfect and terrible personalities, one-sided needs and the largest hidden upside gave no runaway careers.
+
+Run or pass now leans on the score from the second quarter on (`TUNE.script`): the club in front runs, the club behind throws.
+
+**Old saves** convert on load, the same way every time: coaches keep their overall and get the new ratings from the old ones they lean on, players get Preparation from what they were (`ensurePrep`), and needs are drawn once (`genGrowth`). Zone Feel, Zone Coverage and Blitz Timing now count as mental skills. Play Recognition is called Instincts. Weights version 12.
+
+## 83. What the 25-season audit changed
+
+Eight leagues of 25 seasons turned up most of these; the last two came out of the rechecks. The first five were checked again with eight new leagues of 25 seasons, nine fast leagues of 25 for the legs, and eight leagues of ten seasons on the final files (four new, four carried on from year 25).
+
+- **One coach, two jobs.** A new head coach's own men are checked again before each is placed (`bringNetwork`), leaving a job always clears the old chair (`vacateCoach`), and old saves are put right once on load (`healStaff`).
+- **Kickers and punters.** They are drafted nearer to what they will become (`LEG_GAP`, `DRAFT_Q_ADJ`) and boards hold them down to the late rounds (`DRAFT_SPEC`, and an average leg rather than a starter's as the bar). The best 32 of each now average about 80 for decades; a leg goes in the first round about once in 25 drafts.
+- **A club with nobody at a job.** `coverHoles` runs at the end of final cuts, every week, and before each playoff game. It opens a roster spot, makes its own cap room (`makeCapRoom`) and signs the best man it can pay, or anyone at the minimum. It runs while every contract counts, so nobody opens the season over the cap.
+- **Safeties: 37 a year down to 16** (real 10 to 20). 97% were sacks, mostly because teams threw 58% of the time with their goal line behind them. Inside their own ten they now run more, throw quicker, use half the play action and never go empty (`backRun`, `backQuick`), good play callers most of all. A quarterback about to go down in his own end zone usually gets rid of it (`ezOut`, `ezPkt`), and a back buried there is a safety more often than before (`ezRun`).
+- **Display.** Catch% with no catches reads 0, and no quarterback, kicker or punter can have a bench press below zero.
+- **Old leagues slipping.** Clubs weighed a player's worth against his pay at a price per million dollars that never moved, while the cap grows about eightfold in 35 years. Good veterans were let go and went unsigned. `moneyCost` now divides by `capFactor()`. By year 35 the average starter is 74.6 (was 72.7), and money owed to released players is 5% of the cap (was 15%).
+- **The emergency quarterback rule** counts a quarterback the depth chart has already put in the spot. Before, a healthy starter with a hurt backup looked like nobody at all, so a practice squad man came up as a 54th.
+
+Eight new leagues of ten seasons on the final files: 21.4 points a team, 12 or more wins 5.1 clubs a year, playoff teams back 57%, 15 safeties, a 5,000-yard passer in 8 seasons of 80 and a 20-sack man in 5 of 80.

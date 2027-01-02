@@ -405,7 +405,11 @@ function draftPlayer(pid) {
 function teamNeedsQB(tid) { const o = qbOutlook(tid); return o.v === 'none' || o.v === 'bridge' || (o.v === 'window' && !o.succ); }
 // A specialist arrives close to what he will ever be, so on a board built for raw rookies he reads like an instant starter.
 // Clubs know better: kickers and punters are late-round picks, and only for a club that needs one.
-const DRAFT_SPEC = { K: -22, P: -24 };
+const DRAFT_SPEC = { K: -18, P: -22 };
+// Between two men with the same grade, the one at the job that wins more games goes first: a lean, from what each position is worth (DERIVED.val).
+// Quarterbacks go by need and specialists by DRAFT_SPEC.
+const DRAFT_PREM = { k: 12, mid: 0.95, lo: -16, hi: 4 };
+function draftPremium(p) { return p.pos === 'QB' || DRAFT_SPEC[p.pos] ? 0 : clamp(Math.log((SPOTS[p.spot].val || 1) / DRAFT_PREM.mid) * DRAFT_PREM.k, DRAFT_PREM.lo, DRAFT_PREM.hi); }
 // one club's board: every prospect scored once, with the club's needs counted once
 function draftBoard(tid, noise) {
   const need = {}, def = {}, qbNeed = teamNeedsQB(tid) ? 8 : -4, out = [];
@@ -413,8 +417,9 @@ function draftBoard(tid, noise) {
   for (const p of prospects()) {
     const n = N(p.pos), v = viewOvr(p, tid);
     // judged against the starters at his own position (a quarterback is not graded on a guard's scale)
-    let s = v - th(p).starter + 74 + 0.55 * viewGrowth(p, tid) + schemeFit(p, tid) * 0.5 + (p.pos === 'RB' ? -2 : 0);
-    if (DRAFT_SPEC[p.pos]) s += DRAFT_SPEC[p.pos] - (n.arr[0] && viewOvr(n.arr[0], tid) >= th(p).starter - 3 ? 12 : 0);
+    // (a leg is measured against an ordinary one: with one to a club, the worst in the league sets a line anybody clears)
+    let s = v - (DRAFT_SPEC[p.pos] ? th(p).mid : th(p).starter) + 74 + 0.55 * viewGrowth(p, tid) + schemeFit(p, tid) * 0.5 + draftPremium(p);
+    if (DRAFT_SPEC[p.pos]) s += DRAFT_SPEC[p.pos] - (n.arr[0] && viewOvr(n.arr[0], tid) >= th(p).mid - 4 ? 12 : 0);
     if (p.pos === 'QB') s += qbNeed + (qbHunt(tid) ? 3 : 0);
     s += clamp(planNeedFor(tid, p, v) * 3, -2, 4); // the room plan: a lean, not a takeover
     if (n.count < ROSTER_MIN[p.pos]) s += 4;
@@ -719,6 +724,7 @@ function resolveWaivers() {
   CAP_ALL = true; // from here every contract counts
   for (const t of state.teams) if (isAI(t.id)) fixCap(t.id);
   if (typeof aiAdvance === 'function') for (const t of state.teams) if (isAI(t.id)) aiAdvance(t.id); // well under what it means to spend: pay ahead
+  for (const t of state.teams) if (isAI(t.id)) coverHoles(t.id); // the last cuts for the cap can take the only man at a job
   CAP_ALL = false;
   refreshChart(u);
   state.wv = null;
@@ -814,23 +820,41 @@ function inSeasonMoves() {
     if (psOf(t.id).length < PS_MAX) fillPS(t.id); // a spot that opens is filled by the next week
     if (typeof foInjuryMoves === 'function' && FO.on !== false && (!FO.extra || FO.extra(t.id))) foInjuryMoves(t.id); // the man who fixes the hole an injury left, from the street or the practice squad
     psPromotions(t.id); // then the old head counts, as a backstop: nobody lines up short
+    coverHoles(t.id);
+  }
+  if (state.week <= TRADE_DEADLINE && rand() < 0.35) aiTrade();
+}
+// a job with nobody healthy to do it gets a man off the street, with room made where the club is deepest
+function coverHoles(tid) {
+    const t = T(tid);
     for (const pos of POSITIONS) {
       const healthy = rosterOf(t.id).filter(p => p.pos === pos && !p.injury).length;
       const need = LINEUP_NEED[pos] + (pos === 'QB' ? 1 : 0);
       if (healthy >= need || elevationCovers(t.id, pos)) continue;
-      if (activeCount(t.id) >= ROSTER_MAX) {
+      while (activeCount(t.id) >= ROSTER_MAX) {
         const counts = {};
         rosterOf(t.id).forEach(p => { if (!p.injury) counts[p.pos] = (counts[p.pos] || 0) + 1; });
-        const cut = rosterOf(t.id).filter(p => !onIR(p) && p.pos !== pos && (counts[p.pos] || 0) > LINEUP_NEED[p.pos] + 1).sort((a, b) => cutValue(a) - cutValue(b))[0];
-        if (!cut) continue;
+        const spare = n => rosterOf(t.id).filter(p => !onIR(p) && p.pos !== pos && (counts[p.pos] || 0) > LINEUP_NEED[p.pos] + n).sort((a, b) => cutValue(a) - cutValue(b))[0], cut = spare(1) || spare(0);
+        if (!cut) break;
         releasePlayer(cut.id);
       }
+      if (activeCount(t.id) >= ROSTER_MAX) continue;
       const fa = Object.values(state.players).filter(p => p.tid === -1 && p.pos === pos && !p.injury).sort((a, b) => viewOvr(b, t.id) - viewOvr(a, t.id));
       const p = fa.find(x => x.ask <= capRoom(t.id));
-      if (p) signFA(p.id, t.id, 1);
+      if (p && !signFA(p.id, t.id, 1)) continue;
+      makeCapRoom(t.id, MIN_SALARY);
+      if (capRoom(t.id) < MIN_SALARY && pos !== 'K' && pos !== 'P' && healthy) continue;
+      const q = fa.find(x => x.ask <= MIN_SALARY * 1.5) || fa.slice().sort((a, b) => a.ask - b.ask)[0] || (() => { const np = genVeteran(pos, 'fringe'); setTid(np, -1); return np; })(); // no cap room for anyone's price: somebody always takes the minimum to play
+      setTid(q, t.id); q.contract = makeContract(q, MIN_SALARY, 1); delete q.ask;
     }
+    if (capRoom(t.id) < 0) makeCapRoom(t.id, 0); // a man let go to open the spot can cost more than he saves
+}
+// pushes part of the biggest deals into next year until the club has this much room
+function makeCapRoom(tid, want) {
+  for (const p of rosterOf(tid).filter(p => p.contract.yrs >= 2 && p.contract.amt > MIN_SALARY * 3).sort((a, b) => b.contract.amt - a.contract.amt)) {
+    const lack = want - capRoom(tid); if (lack <= 0) return;
+    restructure(p, Math.min(lack + 0.01, p.contract.amt * 0.4));
   }
-  if (state.week <= TRADE_DEADLINE && rand() < 0.35) aiTrade();
 }
 
 // ---------- positional comfort through the year ----------

@@ -8,19 +8,16 @@
 function coachCtx(tid, oppTid) {
   const t = T(tid), opp = T(oppTid);
   const oc = C(t.oc), dc = C(t.dc), hc = C(t.hc), stc = C(t.stc);
-  const ooc = C(opp.oc), odc = C(opp.dc), ostc = C(opp.stc);
-  const net = (a, b) => clamp(a - b, -35, 35) * 0.025;
+  const ostc = C(opp.stc);
+  // a coordinator who knows the game covers for a head coach who is weak at running one, or at calling plays (never the other way round)
+  const know = (knob(oc, 'know') + knob(dc, 'know')) / 2, lift = v => v + Math.max(0, know - v) * 0.35;
+  const call = c => onSunday(c === hc && c ? lift(knob(c, 'pc')) : knob(c, 'pc'));
   return {
-    pb: net(designKnob(t, 'protD'), designKnob(opp, 'presD')) * TUNE.protDesign,
-    rb: net(designKnob(t, 'runD'), designKnob(opp, 'frontD')) * 2.2,
     ot: offTend(t), dt: defTend(t), ft: formTraits(t), cb: conceptBook(t),
-    pc: knob(offCaller(t), 'pc'), adp: knob(offCaller(t), 'pc'), dpc: knob(defCaller(t), 'pc'),
-    gm: knob(hc, 'gm'), aggr: hc ? hc.t.aggr : 0.5, clock: hc ? hc.t.clock : 0.5,
+    pc: call(offCaller(t)), adp: call(offCaller(t)), dpc: call(defCaller(t)),
+    gm: onSunday(lift(knob(hc, 'gm'))), aggr: hc ? hc.t.aggr : 0.5, clock: hc ? hc.t.clock : 0.5,
     st: clamp(knob(stc, 'ret') - knob(ostc, 'cov'), -40, 40), // when this club returns a kick: its return units against their coverage units
-    kop: knob(stc, 'kop'), cond: knob(C(t.sc), 'cond'),
-    cre: offCreativity(t), dcre: defCreativity(t),
-    pCre: specVal(t, 'PGC', 'cre'), pAdj: specVal(t, 'PGC', 'adj'), rCre: specVal(t, 'RGC', 'cre'), rAdj: specVal(t, 'RGC', 'adj'),
-    dpCre: specVal(t, 'DPC', 'cre'), dpAdj: specVal(t, 'DPC', 'adj'), drCre: specVal(t, 'DRC', 'cre'), drAdj: specVal(t, 'DRC', 'adj'),
+    kop: knob(stc, 'kop'), cond: onSunday(knob(C(t.sc), 'cond')),
     famO: familiarityPenalty(t, 'O'), famD: familiarityPenalty(t, 'D'),
   };
 }
@@ -45,12 +42,12 @@ function simGame(hTid, aTid, opts = {}) {
   g.cx = [coachCtx(hTid, aTid), coachCtx(aTid, hTid)];
   g.famPen = [0, 0]; // system familiarity now lives in each player's playbook knowledge
   const bonus = [g.neutral ? 0 : TUNE.hfa, 0].map((h, s) => h + gauss(0, TUNE.teamForm));
-  // game-day form: Consistency (steadied by Culture), minus accumulated wear, plus home field & team form
+  // game-day form: Consistency, minus accumulated wear, plus home field & team form
   g.dressed = [...rosterOf(hTid), ...rosterOf(aTid)];
   for (const p of g.dressed) {
-    const s = p.tid === hTid ? 0 : 1, cul = knob(C(T(p.tid).hc), 'acc');
+    const s = p.tid === hTid ? 0 : 1;
     // form: the week of practice (known beforehand) plus what nobody could see coming
-    p._gs = (p.h ? gauss(0, (0.5 + (100 - p.h.cons) / 25) * (1.15 - cul / 330) * 0.78) + pracBump(p) - repPenalty(p) - wearPenalty(p) - (p.rook || 0) : 0) + bonus[s];
+    p._gs = (p.h ? gauss(0, (0.5 + (100 - p.h.cons) / 25) * 0.77) + pracBump(p) - repPenalty(p) - wearPenalty(p) - (p.rook || 0) : 0) + bonus[s];
   }
   for (let s = 0; s < 2; s++) initSide(g, s);
   ensureChem(); gameChem(g);
@@ -67,7 +64,7 @@ function simGame(hTid, aTid, opts = {}) {
     snap(g);
   }
   endDrive(g, 'End of Game');
-  if (!g.scrim) foldFilm(g); // what each side showed goes on its film
+  if (!g.scrim) { foldFilm(g); foldShown(g); } // what each side showed goes on its film
   for (const id in g.ps) if (+id >= 0 && g.ps[id].snp && g.stats[id]) { g.stats[id].snp = g.ps[id].snp; if (g.ps[id].sp) g.stats[id].sp = g.ps[id].sp; if (g.ps[id].sq) g.stats[id].sq = g.ps[id].sq; }
   for (const p of g.dressed) delete p._gs;
   const box = {
@@ -76,6 +73,7 @@ function simGame(hTid, aTid, opts = {}) {
     scoring: g.scoring, drives: g.drives, injuries: g.injuries,
   };
   if (g.pbp) box.pbp = g.pbp;
+  if (g.half) box.half = g.half; // what each staff found at halftime, and how much of it reached the players
   box.adv = g.adv; box.tadv = g.tadv; box.tplay = g.tplay; // (the plays by name are added to the season and dropped from the box)
   return box;
 }
@@ -83,10 +81,10 @@ function simGame(hTid, aTid, opts = {}) {
 function basePassRate(g, s) {
   const cx = g.cx[s], ot = cx.ot, d = g.side[s].depth;
   const r = sp => d[sp][0] ? d[sp][0].r : 50;
-  const olPB = avg(OL_SLOTS.map(sp => d[sp][0] && d[sp][0].p.a ? d[sp][0].p.a.pbk : 50)), olRB = avg(OL_SLOTS.map(sp => d[sp][0] && d[sp][0].p.a ? d[sp][0].p.a.rbk : 50));
+  const olPB = avg(OL_SLOTS.map(sp => d[sp][0] && d[sp][0].p.a ? d[sp][0].p.a.pbk * 0.7 + d[sp][0].p.a.ksl * 0.3 + 1.4 : 50)), olRB = avg(OL_SLOTS.map(sp => d[sp][0] && d[sp][0].p.a ? d[sp][0].p.a.rbk : 50));
   const pref = 0.55 + (r('QB') - 75) * 0.004 - (r('RB') - 75) * 0.002 + (olPB - olRB) * 0.003;
   const lean = ot.pass - 0.01 + cx.adp / 99 * 0.8 * (pref - ot.pass);
-  return clamp(0.532 + (lean - 0.565) * TUNE.passLean, 0.47, 0.64);
+  return clamp(0.532 + (lean - 0.565) * TUNE.passLean, 0.47, 0.61);
 }
 function ln(g, p) {
   if (!p) return {};
@@ -196,7 +194,8 @@ function shareTackle(res, def) {
   if (!res.tackler || (res.kind !== 'run' && res.kind !== 'comp' && res.kind !== 'scramble')) return;
   res.noTkl = rand() < (res.kind === 'scramble' ? 0.45 : res.kind === 'comp' ? 0.11 : 0.06); // out of bounds, a slide, or he just goes down: nobody is credited
   const others = () => def.filter(e => e !== res.tackler && e !== res.assist && e.p && !e.blitz);
-  const pickW = l => l.length ? weightedPick(l, l.map(e => TKL_W[e.slot] || 1)) : null;
+  const eager = e => Math.exp(clamp(modOf(e, 'pur') * 0.05 + modOf(e, 'tkl') * 0.02, -0.7, 0.7)); // the men with an angle and a nose for it are in on more of them
+  const pickW = l => l.length ? weightedPick(l, l.map(e => (TKL_W[e.slot] || 1) * eager(e))) : null;
   if (res.tackler.depth === 0 && res.kind === 'run' && res.yds >= 1 && rand() < TUNE.spill) {
     const t = pickW(others().filter(e => e.depth > 0));
     if (t) { if (!res.assist && rand() < 0.5) res.assist = res.tackler; res.tackler = t; }
@@ -215,7 +214,7 @@ function shareTackle(res, def) {
     const t = pickW(others().filter(e => e.depth > 0 && TKL_W[e.slot] === TKL_W.MLB));
     if (t) res.tackler = t;
   }
-  if (!res.assist && rand() < TUNE.assistRate) { const o = others(); res.assist = o.length ? weightedPick(o, o.map(e => TKL_A[e.slot] || 1)) : null; } // the second man in is whoever was nearest: spread more evenly than the first
+  if (!res.assist && rand() < TUNE.assistRate) { const o = others(); res.assist = o.length ? weightedPick(o, o.map(e => (TKL_A[e.slot] || 1) * eager(e))) : null; } // the second man in is whoever was nearest: spread more evenly than the first
   if (res.assist === res.tackler) res.assist = null;
   if (res.missed && res.missed.length && res.tackler) res.missed = res.missed.filter(m => m !== res.tackler && m !== res.assist); // the man who made the tackle did not also miss it
 }
@@ -241,11 +240,11 @@ function runPlay(g, oc, dc) {
       front: dc.front, pkg: dc.pkg, bign: !!dc.bign, off: off.map(e => [e.p.id, e.name, r2(e.x), r2(e.depth)]), def: def.map(e => [e.p.id, e.name, r2(e.x), r2(e.depth)]) }; }
   sendMotion(off, def, oc, dc, g);
   preSnap(g, oc, dc, off, def); // each side's one move at the line
+  readySnap(g, oc, dc, off, def); // who knew this one was coming
   // predictability: did the defense's film read match the call?
   const keyed = oc.isRun ? (dc.runEst - 0.5) * 2 : (0.5 - dc.runEst) * 2;
-  const dcp = offCreativity(T(g.tids[o])); // how hard this offense is to read: its pass and run game coordinators' creativity
   // the play-calling chess match: a sharper caller hides his tendencies and reads the other side's
-  g.key = clamp(keyed * (0.35 + callGain(g, d, true) * 0.45) * (1.25 - dcp / 200) * 0.6 + chessEdge(g, o, d, !!oc.isRun) + (dc.answer ? (dc.answerRight ? TUNE.answerKey : -TUNE.answerKey) : 0), -0.55, 0.55); // a defense that answered a check is leaning the way it guessed
+  g.key = clamp(keyed * (0.35 + callGain(g, d, true) * 0.45) * 0.59 + chessEdge(g, o, d, !!oc.isRun) + (dc.answer ? (dc.answerRight ? TUNE.answerKey : -TUNE.answerKey) : 0), -0.55, 0.55); // a defense that answered a check is leaning the way it guessed
   if (preSnapPenalty(g, off, def, oc)) return; // the flag comes out before the snap: no play
   recordFilm(g, o, oc.b, oc.pers, oc.isRun);
   const downB = g.down, togoB = g.togo, ydlB = g.ydl, before = { down: g.down, togo: g.togo, ydl: g.ydl, poss: o, score: [g.score[0], g.score[1]], q: g.q, clock: g.clock };
@@ -254,7 +253,6 @@ function runPlay(g, oc, dc) {
   g.ts[o].plays++;
   const res = oc.isRun ? resolveRun(g, off, def, oc, dc) : resolvePass(g, off, def, oc, dc);
   recordSeen(g, d, dc);
-  { const tn = g.typeN || (g.typeN = [[0, 0], [0, 0]]); tn[o][oc.isRun ? 0 : 1]++; if (oc.tags.has('PA')) (g.paN || (g.paN = [0, 0]))[o]++; } // what each staff has now seen of the other
   // no play gains more than the field that is left: everything downstream (box score, charting, grades) sees the same number
   if (typeof res.yds === 'number' && res.yds > 100 - g.ydl) { res.yds = 100 - g.ydl; if (res.ybc !== undefined && res.ybc > res.yds) res.ybc = res.yds; }
   if (globalThis.__calib) globalThis.__calib(g, oc, dc, res, off, def);
@@ -278,7 +276,8 @@ function runPlay(g, oc, dc) {
 }
 
 // ---------- penalties ----------
-// Flags follow discipline: the players on the field, the position coach who runs their room, and the head coach's culture.
+// Flags follow the players' own discipline. The ones before the snap and the ones for grabbing are the position coach's to clean up
+// (Accountability); the ones after the whistle, and the dirty ones, are on the head coach (Discipline).
 // Per-play chances for a team of average discipline.
 const PEN = { offPre: 0.026, defPre: 0.015, holdRun: 0.018, holdPass: 0.025, defHold: 0.02, dpi: 0.066, rough: 0.011, lateDef: 0.0095, lateOff: 0.0022 };
 // which trait a foul comes from: Discipline (before the snap, holding, grabbing in coverage), Temperament (after the
@@ -298,8 +297,9 @@ function discFactor(g, side, entries, k) {
   if (!ps.length) return 1;
   ps.forEach(ensureCharacter);
   const tid = g.tids[side], own = ps.reduce((s, p) => s + penTrait(p, k) + calmLift(g, p, k), 0) / ps.length - (ROOM_AVG[k] || 0);
+  if (k) return clamp(1 + (56 - (0.65 * own + 18.9)) / 28, 0.45, 2.2) * clamp(1.9 - onSunday(knob(C(T(tid).hc), 'dis')) / 60, 0.4, 1.7);
   const room = ps.reduce((s, p) => s + (ROOM_COACH[p.pos] ? roomDisc(tid, p.pos) : 52), 0) / ps.length;
-  return clamp(1 + (56 - (0.65 * own + 0.35 * room)) / 28, 0.45, 2.2) * clamp(1.2 - knob(C(T(tid).hc), 'acc') / 250, 0.8, 1.2);
+  return clamp(1 + (56 - (0.65 * own + 0.35 * room)) / 28, 0.45, 2.2);
 }
 // who the flag is on: the likeliest is the man lowest in the trait the foul comes from
 function flagOn(entries, k) { const es = entries.filter(e => e.p && e.p.h); es.forEach(e => ensureCharacter(e.p)); return es.length ? weightedPick(es, es.map(e => Math.max(30, 125 - penTrait(e.p, k)))) : null; }
@@ -378,7 +378,7 @@ function playText(oc, dc, res) {
   const tags = [...oc.tags].map(t => ({ MOTION: oc.mv ? ({ across: oc.mv.slot + ' in motion across', short: oc.mv.slot + ' motions into a stack', jet: 'jet motion', insert: oc.mv.slot + ' motions across to block' }[oc.mv.kind]) : 'shift', PA: 'play-action', BOOT: 'boot', RPO: 'RPO' }[t])).filter(Boolean).join(', ');
   const cov = { C0: 'Cover 0', C1: 'Cover 1', C2: 'Cover 2', C2M: '2-Man', C3: 'Cover 3', C4: 'Quarters', T2: 'Tampa 2', C6: 'Cover 6' }[dc.cov] + (dc.disg ? ' (disguised)' : '');
   const pres = { FOUR: '4-man rush', THREE: '3-man rush', BLITZ: 'blitz', SIM: 'sim pressure', FZ: 'fire zone' }[dc.pres] + (dc.stunt ? ' + stunt' : '');
-  const looks = [oc.fm && oc.fm !== FORM_HOME[oc.pers] && !['Trips', 'Bunch', 'Tight'].includes(oc.fm) && oc.fm.toLowerCase(), oc.trips && 'trips', oc.bunch && 'bunch', oc.tight && 'tight splits', oc.counter && 'counter', oc.duo && 'duo', oc.wide && 'wide zone', oc.optrt && 'option routes', oc.maxp && 'max protect', oc.nohud && 'no-huddle', oc.gadget === 'flea' && 'flea flicker', oc.checked && { pass: 'checks to a pass', run: 'checks to a run', flip: 'flips the run', hot: 'checks to a quick throw', concept: 'checks the routes' }[oc.checked]].filter(Boolean).join(', ');
+  const looks = [oc.fm && oc.fm !== FORM_HOME[oc.pers] && !['Trips', 'Bunch', 'Tight'].includes(oc.fm) && oc.fm.toLowerCase(), oc.trips && 'trips', oc.bunch && 'bunch', oc.tight && 'tight splits', oc.counter && 'counter', oc.duo && 'duo', oc.wide && 'wide zone', oc.optrt && 'option routes', oc.maxp && 'max protect', oc.nohud && 'no-huddle', oc.type === 'GADGET' && (TRICK[trickKey(oc)] || {}).n, oc.checked && { pass: 'checks to a pass', run: 'checks to a run', flip: 'flips the run', hot: 'checks to a quick throw', concept: 'checks the routes' }[oc.checked]].filter(Boolean).join(', ');
   const fr = dc.look ? (dc.look === 'Bear' ? 'Bear ' : dc.look.toLowerCase() + ' ') : '';
   const games = dc.plan ? (dc.plan.slant ? ', line slant' : '') : '';
   return { pre: `(${form}, ${oc.pers}${tags ? ', ' + tags : ''}${looks ? ', ' + looks : ''})`, post: `[${fr}${dc.bign ? 'big nickel' : dc.pkg.toLowerCase()}, ${cov}, ${pres}${games}${dc.mug ? ', linebackers walked up' : ''}${dc.answer ? ', adjusts to the check' : ''}]` };
@@ -395,14 +395,14 @@ function applyResult(g, res, oc, dc, off, def, b) {
   if (res.kind === 'run' || res.kind === 'scramble') {
     const c = res.carrier;
     yds = Math.min(res.yds, 100 - g.ydl);
-    if (g.ydl + yds <= 0) yds = -g.ydl + (rand() < 0.15 ? 0 : 1);
+    if (g.ydl + yds <= 0) yds = -g.ydl + (rand() < TUNE.ezRun ? 0 : 1);
     inc(g, c.p, 'rushA'); inc(g, c.p, 'rushY', yds); mx(g, c.p, 'rushLng', yds);
     ts.rushA++; ts.rushY += yds;
     if (res.kind === 'run' && c.slot !== 'QB') { g.runY[o][0] += yds; g.runY[o][1]++; g.runCred[o] = (g.runY[o][0] + 4.2 * 8) / (g.runY[o][1] + 8); }
     if (res.tackler && !res.noTkl && g.ydl + yds < 100) { credit(res.tackler, 'tkl'); if (yds < 0) credit(res.tackler, 'tfl'); }
     if (res.assist && !res.noTkl && g.ydl + yds < 100) credit(res.assist, 'tkl');
     stop = res.slide ? false : (res.kind === 'scramble' && rand() < 0.3) || (oc.dir === 'OUT' && rand() < 0.2);
-    desc += ` for ${yds === 0 ? 'no gain' : yds + ' yd' + (Math.abs(yds) === 1 ? '' : 's')}` + tackledBy(g, res, yds);
+    desc += ` for ${yds === 0 ? 'no gain' : yds < 0 ? 'a loss of ' + -yds + ' yd' + (yds === -1 ? '' : 's') : yds + ' yd' + (yds === 1 ? '' : 's')}` + tackledBy(g, res, yds);
     if (res.fumble && g.ydl + yds < 100) return fumbleLost(g, res, c, yds, txt, desc, b);
   } else if (res.kind === 'comp') {
     yds = Math.min(res.yds, 100 - g.ydl);
@@ -413,7 +413,7 @@ function applyResult(g, res, oc, dc, off, def, b) {
     if (res.tackler && !res.noTkl && g.ydl + yds < 100) { credit(res.tackler, 'tkl'); if (yds < 0) credit(res.tackler, 'tfl'); }
     if (res.assist && !res.noTkl && g.ydl + yds < 100) credit(res.assist, 'tkl');
     stop = !!res.oob && (g.q === 2 && g.clock <= 120 || g.q >= 4 && g.clock <= 300);
-    desc += ` for ${yds} yd${Math.abs(yds) === 1 ? '' : 's'}` + tackledBy(g, res, yds);
+    desc += ` for ${yds < 0 ? 'a loss of ' + -yds : yds} yd${Math.abs(yds) === 1 ? '' : 's'}` + tackledBy(g, res, yds);
     if (res.fumble && g.ydl + yds < 100) return fumbleLost(g, res, res.target, yds, txt, desc, b);
   } else if (res.kind === 'inc') {
     stop = true;
@@ -424,6 +424,7 @@ function applyResult(g, res, oc, dc, off, def, b) {
   } else if (res.kind === 'sack') {
     yds = Math.max(res.yds, -g.ydl);
     inc(g, res.qb.p, 'sacked'); inc(g, res.sacker.p, 'sck', res.sacker2 ? 0.5 : 1); inc(g, res.sacker.p, 'tkl'); inc(g, res.sacker.p, 'tfl');
+    for (const e of [res.sacker, res.sacker2]) if (e && res.rushers && !res.rushers.some(a => a.e === e)) inc(g, e.p, 'prs'); // a sack is a pressure, whoever got there first
     if (res.sacker2) { inc(g, res.sacker2.p, 'sck', 0.5); inc(g, res.sacker2.p, 'tkl'); }
     ts.sacks++; ts.sackY -= yds;
     if (res.fumble) {
@@ -801,6 +802,7 @@ function endPeriod(g) {
     g.q = 3; g.clock = 900; g.to = [3, 3];
     for (const id in g.ps) g.ps[id].fat = 0; // halftime
     if (g.pre || g.scrim) for (let s = 0; s < 2; s++) { g.side[s].active = g.scrim ? scrimActives(g.tids[s], g) : preseasonActives(g.tids[s], g); initSide(g, s); } // exhibition: the threes take over
+    halftimeNotes(g);
     pbpLog(g, 'Halftime', false);
     kickoff(g, g.recvFirst);
     return;

@@ -1,50 +1,35 @@
 'use strict';
 // =====================================================================
-//  THE STAFF AT WORK (DESIGN section 52)
-//  What the rebuilt coach ratings do between Sundays and on them:
-//    practice reps (head coach: Organizing Practice)        how much work reaches the second and third team
-//    install (head coach: Team Building, then the coordinator: Install)   how much of the playbook the unit holds
-//    chemistry (head coach: Team Building, then the position coach: Cohesion)
-//    season film (the caller's plan) and catching on during a game (specialists: Adjustments against the other side's Creativity)
-//    the green dot: the defender who makes the calls
+//  THE STAFF AT WORK (DESIGN sections 52 and 82)
+//  What the coach ratings do between Sundays:
+//    practice (set amounts by string; the head coach's Running Practice lifts the whole week)
+//    running camp (the coordinator: how ready his side is by the opener, and how fast a late arrival catches up)
+//    chemistry (head coach: Team Building, then the position coach: Unit Cohesion)
+//    season film, and the green dot: the defender who makes the calls
+//  What they do for a given opponent, and at halftime, is in prep.js. What they do for growth is in develop.js.
 // =====================================================================
 
-function specAvg(t, roles, key) { const v = roles.map(r => asst(t, r)).filter(Boolean).map(c => c[key]).filter(x => typeof x === 'number'); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 42; }
-function offCreativity(t) { return specAvg(t, ['PGC', 'RGC'], 'cre'); }
-function defCreativity(t) { return specAvg(t, ['DPC', 'DRC'], 'cre'); }
-function specVal(t, role, key) { const c = asst(t, role); return c && typeof c[key] === 'number' ? c[key] : 42; }
-
-// ---------- practice reps ----------
-// The week has an allowance of reps: 100 for an ordinary practice, 80 to 120 by how well the head coach runs one.
-// The first team takes its 60 whatever happens. What is left goes down the order: extra reps fill up the second team before
-// the third sees much, and a short week comes out of the third team first.
-function repAllowance(tid) { return clamp(100 + (knob(C(T(tid).hc), 'prac') - 50) * 0.5, 80, 120); }
-function repFactors(tid) { // how each team's reps compare with an ordinary week: [first, second, third]
-  const m = (repAllowance(tid) - 60) / 40;
-  let s2 = 0.5, s3 = 0.15;
-  if (m >= 1) { const extra = (m - 1) * 0.65; s2 += Math.min(0.5, extra * 0.75); s3 += extra * 0.25; }
-  else { const short = (1 - m) * 0.65; s3 = Math.max(0.03, 0.15 - short); s2 = 0.5 - Math.max(0, short - 0.12); }
-  return [1, s2 / 0.5, s3 / 0.15];
-}
-const REP_SHARE = [1, 0.5, 0.15]; // a full share, half of one, a taste
-function repShare(p) { const t = p.prac ? p.prac.t || 0 : 2, f = p.prac && p.prac.rf !== undefined ? p.prac.rf : 1; return p.tid < 0 && p.tid !== -3 ? 0.15 : REP_SHARE[t] * f; }
+// Practice: the first team takes its full share, the second team half of one, the third team a taste. The same everywhere.
+const REP_SHARE = [1, 0.5, 0.15];
+function repShare(p) { const t = p.prac ? p.prac.t || 0 : 2; return p.tid < 0 && p.tid !== -3 ? 0.15 : REP_SHARE[t]; }
 
 // ---------- how big a system is, and how much of it gets installed ----------
-// A bigger book has more answers in it and takes longer to learn. Creative specialists add to it.
+// A bigger book has more answers in it, gives an opponent more to prepare for (prep.js), and takes longer to learn.
 const OFF_SIZE_REF = 0.8;
 function offSize(t) {
   const tn = offTend(t), ft = formTraits(t);
   return round2(offInstalled(tn).length * 0.025 + // (each package he calls at least 5% of the time; 0.025 keeps the average book the size it was when fewer were counted)
-     (tn.motion || 0) * 0.25 + ((ft.doubles || 0) + (ft.wing || 0) + (ft.offI || 0)) * 0.12 + Math.max(0, (tn.rpo || 0) * 0.5 + (tn.trick || 0) * 1.5) + clamp((offCreativity(t) - 50) / 100, -0.2, 0.4) * 0.35);
+     (tn.motion || 0) * 0.25 + ((ft.doubles || 0) + (ft.wing || 0) + (ft.offI || 0)) * 0.12 + Math.max(0, (tn.rpo || 0) * 0.5 + (tn.trick || 0) * 1.5));
 }
-function defSize(t) { const pk = teamDefPk(t); return round2(libSize(pk && pk.lib) + clamp((defCreativity(t) - 50) / 100, -0.2, 0.4) * 0.35); }
+function defSize(t) { const pk = teamDefPk(t); return round2(libSize(pk && pk.lib)); }
 function sysSize(tid, side) { const t = T(tid); return t ? (side === 'O' ? offSize(t) : defSize(t)) : 0.4; }
 function sysLearn(tid, side) { return side === 'O' ? (1 + OFF_SIZE_REF) / (1 + offSize(T(tid))) : 1 / (1 + Math.max(0, defSize(T(tid)))); }
-// Two stages. The head coach's Team Building gets everybody to a working knowledge quickly. Past that the coordinator's Install
-// sets the pace, and a coordinator who installs poorly never gets all of a big system in: the unit stops short of it.
+// Running Camp. From the first day of camp the coordinator sets the pace at which his side learns the book. A man who runs a poor one
+// has them behind at the opener and still catching up in October; he has no ceiling, only a slow start.
+function campPace(c) { return c >= 50 ? 1 + (c - 50) * 0.028 : Math.max(0.3, 1 - (50 - c) * 0.03); }
 function installPlan(tid, side) {
-  const t = T(tid), tb = knob(C(t.hc), 'tb'), co = C(side === 'O' ? t.oc : t.dc), inst = knob(co, 'inst'), size = sysSize(tid, side);
-  return { lvl: 40 + tb * 0.35, fast: 0.75 + tb / 200, slow: 0.6 + inst / 125, cap: inst >= 60 ? 100 : clamp(100 - (60 - inst) * 0.7 * (0.5 + size), 60, 100) };
+  const t = T(tid), co = C(side === 'O' ? t.oc : t.dc), camp = knob(co, 'camp');
+  return { lvl: 58, fast: 1.1 * (0.15 + 0.85 * campPace(camp)), slow: campPace(camp), camp };
 }
 function installedPct(tid, side) { // what the unit actually knows, on the first team
   const ps = rosterOf(tid).filter(p => PRAC_SIDE[p.pos] === side && (!p.prac || !p.prac.t));
@@ -57,7 +42,7 @@ function trimOffCall(g, call, sit) {
   if (need <= U + 4) return;
   const must = (sit && (sit.hurry || g.down >= 3)) || (g.q >= 4 && g.score[g.poss] < g.score[1 - g.poss]);
   if (rand() < (must ? 0.35 : 0.8)) {
-    if (call.type === 'GADGET') { call.type = call.gadget === 'reverse' ? 'JET' : 'DEEP'; delete call.gadget; need = offNeed(call); } // the trick comes out first: a plain jet sweep, a plain shot
+    if (call.type === 'GADGET') { call.type = isRunCall(call) ? (jetAction(call) ? 'JET' : 'RUN') : 'DEEP'; delete call.gadget; delete call.trick; need = offNeed(call); } // the trick comes out first: a plain jet sweep or run, a plain shot
     for (const k of ['RPO', 'BOOT', 'PA', 'MOTION']) { if (need <= U + 4) break; if (call.tags.has(k) && !(k === 'MOTION' && jetAction(call))) { call.tags.delete(k); need = offNeed(call); } }
     for (const k of ['optrt', 'counter', 'nohud', 'duo', 'maxp']) { if (need <= U + 4) break; if (call[k]) { call[k] = false; need = offNeed(call); } }
     call.trimmed = true;
@@ -80,7 +65,7 @@ function trimDefCall(g, call, sit) {
 // How well a man knows the men he plays with. A room is a unit (line, linebackers, secondary, the kicking battery): each
 // player has his own number for it. A receiver, back or tight end has one with each quarterback.
 // It builds in two stages, like the playbook: Team Building gets a newcomer functional in weeks; from there his position
-// coach's Cohesion sets how far the room can go. Past that ceiling it all but stops, so full chemistry is rare: it takes
+// coach's Unit Cohesion sets how far the room can go. Past that ceiling it all but stops, so full chemistry is rare: it takes
 // an excellent coach, two seasons and very little turnover.
 const CH_UNIT = { OL: 'OL', DL: 'DL', LB: 'LB', CB: 'DB', S: 'DB', K: 'KB', P: 'KB' }, CH_START = 12;
 const CH_NAME = { OL: 'Offensive line', DL: 'Defensive line', LB: 'Linebackers', DB: 'Secondary', KB: 'Kicking battery', QB: 'Quarterback and his targets' };
@@ -169,20 +154,8 @@ function dotOnField(g, d, def) {
 // ---------- the caller, and the staffs catching on ----------
 // Play Calling is the caller's alone, all game: how sharply his choices follow what he knows of the matchups, the film and the day.
 function callGain(g, s, def) { return (def ? g.cx[s].dpc : g.cx[s].pc) / 99; }
-// Catching on. As a game goes on each staff works out what the other keeps doing, separately for the run game and the pass game.
-// One specialist's Adjustments works against the other side's Creativity: the pass-defense coordinator against the pass-game
-// coordinator and the reverse; the same for the run. Nothing has been seen at kickoff, so it starts at nothing and is at full
-// strength once that offense has run about twenty of that kind of play. It does not reset.
-// A unit that has not installed its book is running a short menu, and creativity cannot hide what is not there.
-function catchProg(g, o, run) { const n = g.typeN ? g.typeN[o][run ? 0 : 1] : 0; return run ? clamp((n - 3) / 13, 0, 1) : clamp((n - 4) / 17, 0, 1); }
-function effCre(g, s, off, run) { const cx = g.cx[s], c = off ? (run ? cx.rCre : cx.pCre) : (run ? cx.drCre : cx.dpCre); return c - (1 - variety(g, s, off ? 'O' : 'D')) * 25; }
-// how far the defense has caught on to this offense's run or pass game (positive: it has), and the offense to the defense
-function defCaught(g, o, d, run) { return (((run ? g.cx[d].drAdj : g.cx[d].dpAdj) - effCre(g, o, true, run)) / 100) * catchProg(g, o, run); }
-function offCaught(g, o, d, run) { return (((run ? g.cx[o].rAdj : g.cx[o].pAdj) - effCre(g, d, false, run)) / 100) * catchProg(g, o, run); }
-// The read of the play, as an edge for the defense: the two callers all game, and whoever has caught on to whom.
-function chessEdge(g, o, d, run) {
-  return (g.cx[d].dpc - g.cx[o].pc) * TUNE.callKey + (defCaught(g, o, d, run) - offCaught(g, o, d, run)) * TUNE.catchKey;
-}
+// The read of the play, as an edge for the defense: one caller against the other, all game.
+function chessEdge(g, o, d) { return (g.cx[d].dpc - g.cx[o].pc) * TUNE.callKey; }
 
 // ---------- season film and the game plan ----------
 // What a defense showed in a game is added to its film; older games count for less. A new defensive coordinator means no film.
@@ -195,6 +168,7 @@ function foldFilm(g) {
     // and what the offense did, by situation and grouping
     const of = t.film && t.film.s === state.season && t.film.oc === (offCaller(t) ? offCaller(t).id : -1) ? t.film : (t.film = { s: state.season, oc: offCaller(t) ? offCaller(t).id : -1 });
     for (const k in of) if (Array.isArray(of[k])) of[k] = [round2(of[k][0] * 0.8), round2(of[k][1] * 0.8)];
+    { const ts = g.ts[s], r = g.runY[s], add = (k, v) => { of[k] = round2((of[k] || 0) * 0.92 + v); }; add('pY', ts.passY); add('pA', ts.passA); add('rY', r[0]); add('rA', r[1]); } // and how well it worked: what the next defense is afraid of
     for (const k in g.liveFilm[s]) { const a = of[k] || [0, 0], b = g.liveFilm[s][k]; of[k] = [round2(a[0] + b[0]), round2(a[1] + b[1])]; }
   }
 }
@@ -203,7 +177,7 @@ function foldFilm(g) {
 function planTrust(g, s) { // s: the defense being studied
   const c = g.gp || (g.gp = {}); if (c['p' + s] !== undefined) return c['p' + s];
   const o = 1 - s, f = T(g.tids[s]).dfilm, n = f && f.s === state.season ? f.n : 0;
-  return c['p' + s] = clamp((g.cx[o].pc - 30) / 60, 0, 1) * (n / (n + 60)) * clamp(1.3 - g.cx[s].dcre / 100, 0.4, 1.1); // the caller's plan: how much of this defense's film he walks in knowing
+  return c['p' + s] = clamp((g.cx[o].pc - 30) / 60, 0, 1) * (n / (n + 60)) * 0.78; // the caller's plan: how much of this defense's film he walks in knowing
 }
 function seenWeight(g, s) { return 0.7 + 0.3 * variety(g, s, 'D'); } // a plain defense is learned sooner
 // the league's habits this season, from everybody's film: a game plan is knowing how this defense differs from the rest

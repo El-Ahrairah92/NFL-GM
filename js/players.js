@@ -111,7 +111,7 @@ function genVeteran(spotOrGroup, tier) {
 // the average starter but starved the top: over 18 seasons the league's 85+ players fell from 77 to 54, its 85+ quarterbacks
 // from 4 to 1. Both are set so the stars and the average starter at each position hold over 14 simulated seasons (DESIGN 70).
 const DRAFT_Q_ADJ = { QB: -1.7, RB: -0.5, FB: -0.3, WRX: -0.6, WRZ: -0.6, SLOT: -0.6, TEY: -1.15, TEH: -1.15, LT: -0.15, LG: -0.15, C: -0.15, RG: -0.15, RT: -0.15,
-  NT: -0.2, DT: -0.2, DE: -0.2, EDGE: -0.25, MLB: -0.95, WLB: -0.95, CB: -0.3, NCB: -0.3, FS: -0.3, SS: -0.3, K: 0, P: 0 };
+  NT: -0.2, DT: -0.2, DE: -0.2, EDGE: -0.25, MLB: -0.95, WLB: -0.95, CB: -0.3, NCB: -0.3, FS: -0.3, SS: -0.3, K: 0.65, P: 1.15 };
 const DRAFT_Q_SD = { QB: 1.3, TEY: 1.2, TEH: 1.2, MLB: 1.35, WLB: 1.35 }; // the spread of a class at a position, against DRAFT_Q.sd
 const DRAFT_Q = { mean: -0.45, sd: 1.2, bust: 0.21, bustF: 0.3, boom: 0.16, boomF: 1.9, raw: 1.2, udfa: -1.8, udfaSd: 0.85, slope: 0.25 };
 // The class is two populations on one board: the men every club has a draftable grade on, and the far larger group behind them
